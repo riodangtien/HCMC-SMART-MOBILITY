@@ -1,0 +1,10 @@
+{
+  "id":"03E.0-v2-new-s1-diagnostic",
+  "design":"Prospective seed holdout on the existing single provisional site; fixed and adjusted overlay share demand. No new controller, no tuning, no inferential claim.",
+  "cases":[{"id":"holdout500","profile":"afternoon","trips":500,"seed":83221},{"id":"holdout2500","profile":"afternoon","trips":2500,"seed":83222}],
+  "policies":["fixed","forecast-on"],
+  "registry_id":"7209a8cd27fc5d00395d8ee0f1226ff2d74880e6d5c124815ed23446f9545b8d",
+  "horizons_s":[300,900],
+  "accuracy":"S1 closed-minute target versus pinned HistGB and persistence. AVAILABLE plus exact t+h target only. Report failures, missing and coverage by controlled link.",
+  "stop":"Any actual safety failure halts further runs."
+}
