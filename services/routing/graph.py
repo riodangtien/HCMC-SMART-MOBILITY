@@ -197,7 +197,10 @@ class RouteGraph:
         h = None
         if astar and end in self.positions:
             scale = min(costs[e] / self.length[e] for e in costs) * self.metric_scale
-            h = lambda e: math.dist(self.positions[e], self.positions[end]) * scale
+
+            def h(edge):
+                return math.dist(self.positions[edge], self.positions[end]) * scale
+
         selected, staged, pending, valid = [], set(), [], []
 
         def find(origin, prefix=(), bans=frozenset()):

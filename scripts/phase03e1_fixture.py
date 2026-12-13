@@ -103,7 +103,7 @@ def build(path):
             "data_quality": "SYNTHETIC",
             "network_sha256": sha256(path / "network.net.xml"),
             "ancestor_sha256": sha256(original),
-            "signal": "native fixed in all arms, 13 s green short, 30 s crossing; 3 s yellow, 2 s all red",
+            "signal": "native fixed: 13s short green, 30s cross green, 3s yellow, 2s all-red",
             "change": "synthetic signal plan only compared with generated ancestor",
             "historical_network_modified": False,
         },

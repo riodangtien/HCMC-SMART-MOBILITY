@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hcmc-smart-mobility:routing:3",
+  "title": "S2 routing-only pilot and synthetic Citizen App projection",
+  "$defs": {
+    "hash":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+    "query":{"type":"object","required":["query_id","origin_edge","destination_edge","departure_s","vehicle_type","policy","network_version","network_sha256","snapshot_s","forecast_version","travel_modes","max_detour","data_quality","scenario_id","preference"],
+      "properties":{
+        "query_id":{"type":"string","minLength":1},"origin_edge":{"type":"string","minLength":1},"destination_edge":{"type":"string","minLength":1},
+        "departure_s":{"type":"integer","minimum":0},"vehicle_type":{"enum":["car","motorcycle","bus","ambulance"]},"policy":{"enum":["R0","R1","R2","R3"]},
+        "network_version":{"type":"string"},"network_sha256":{"$ref":"#/$defs/hash"},"snapshot_s":{"type":["integer","null"],"minimum":0},
+        "forecast_version":{"type":["string","null"]},"travel_modes":{"const":["road"]},"max_detour":{"type":"number","minimum":1,"maximum":4},
+        "data_quality":{"enum":["PROVISIONAL","SYNTHETIC"]},"scenario_id":{"const":"S2-ROUTING-PILOT"},"preference":{"enum":["fastest","reliable","greenest"]}
+      },"additionalProperties":false},
+    "route":{"type":"object","required":["route_id","edges","distance_m","eta_s","arrival_s","horizons_s","uncertainty_s","data_quality","network_version","model_version","edge_costs"],
+      "properties":{"route_id":{"type":"string"},"edges":{"type":"array","minItems":1,"uniqueItems":true,"items":{"type":"string"}},"distance_m":{"type":"number","minimum":0},
+        "eta_s":{"type":"number","minimum":0},"arrival_s":{"type":"number","minimum":0},"horizons_s":{"type":"array","items":{"enum":[300,900]}},
+        "uncertainty_s":{"type":["object","null"]},"model_version":{"type":["string","null"]},"edge_costs":{"type":"array","items":{"type":"object",
+          "required":["edge_id","seconds","source","reason","horizon_s"],"properties":{"seconds":{"type":"number","minimum":0},
+           "source":{"enum":["observed","observed_stopped_proxy","freeflow","histgb"]},"reason":{"type":["string","null"]},"horizon_s":{"enum":[300,900,null]}}}}}},
+    "card":{"type":"object","required":["status","route_id","reason"],"properties":{"status":{"enum":["AVAILABLE","BLOCKED","PROXY"]},
+      "route_id":{"type":["string","null"]},"reason":{"type":"string"}}},
+    "result":{"type":"object","required":["query","status","routes","options"],"properties":{"query":{"$ref":"#/$defs/query"},"status":{"enum":["OK","UNREACHABLE"]},
+      "routes":{"type":"array","items":{"$ref":"#/$defs/route"}},"options":{"type":"object","properties":{"fastest":{"$ref":"#/$defs/card"},
+       "reliable":{"$ref":"#/$defs/card"},"greenest":{"$ref":"#/$defs/card"}}}}},
+    "manifest":{"type":"object","required":["schema_version","scenario_id","run_id","network_sha256","demand_sha256","seed","routing_policy","signal_policy","participation","compliance","model_version","config","streams"],
+      "properties":{"schema_version":{"const":3},"scenario_id":{"const":"S2-ROUTING-PILOT"},"network_sha256":{"$ref":"#/$defs/hash"},"demand_sha256":{"$ref":"#/$defs/hash"},
+      "seed":{"type":"integer","minimum":0},"signal_policy":{"const":"native-fixed"},"participation":{"type":"number","minimum":0,"maximum":1},
+      "compliance":{"type":"number","minimum":0,"maximum":1},"model_version":{"type":["string","null"]},
+      "streams":{"type":"object","additionalProperties":{"$ref":"#/$defs/hash"}}}},
+    "event":{"type":"object","required":["kind"],"properties":{"kind":{"enum":["joined","initial_eta","update_eta","traci_rejected","connection_lost"]},
+      "vehicle":{"type":"string"},"time_s":{"type":"integer","minimum":0},"applied":{"type":"boolean"},"reason":{"type":"string"}}}
+  },
+  "$ref":"#/$defs/result"
+}

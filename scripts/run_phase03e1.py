@@ -192,7 +192,7 @@ def export(run, manifest, controller, routes, events, series):
     }
 
 
-def one(folder, shared, output, graph, protocol, case, arm):
+def one(folder, shared, output, graph, protocol, case, arm, *, extra_observed_edges=()):
     output.mkdir(parents=True)
     setup = time.perf_counter()
     manifest = {
@@ -230,6 +230,8 @@ def one(folder, shared, output, graph, protocol, case, arm):
             32
         )
     )
+    target_edges.update(extra_observed_edges)
+    manifest["observation_edges"] = sorted(target_edges)
     model = protocol["histgb_registry"] if graph.version == V2 and arm[0] == "R3" else None
     controller = None
     try:

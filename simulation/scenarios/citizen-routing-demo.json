@@ -1,0 +1,151 @@
+{
+  "query": {
+    "query_id": "demo-synthetic-od",
+    "origin_edge": "origin",
+    "destination_edge": "exit",
+    "departure_s": 180,
+    "vehicle_type": "car",
+    "policy": "R2",
+    "network_version": "route-choice-fixture-v1",
+    "network_sha256": "a2fa6951674759cfe242aa7ecc070d47adac2ac821eba58da69c20781fc55edc",
+    "snapshot_s": 180,
+    "forecast_version": null,
+    "travel_modes": [
+      "road"
+    ],
+    "max_detour": 1.8,
+    "data_quality": "SYNTHETIC",
+    "scenario_id": "S2-ROUTING-PILOT",
+    "preference": "fastest"
+  },
+  "status": "OK",
+  "routes": [
+    {
+      "route_id": "route-41066ef9650780c839e5",
+      "edges": [
+        "origin",
+        "long-in",
+        "long-out",
+        "exit"
+      ],
+      "distance_m": 946.14,
+      "eta_s": 122.99328593668298,
+      "arrival_s": 302.993285936683,
+      "horizons_s": [],
+      "uncertainty_s": null,
+      "data_quality": "SYNTHETIC",
+      "network_version": "route-choice-fixture-v1",
+      "network_sha256": "a2fa6951674759cfe242aa7ecc070d47adac2ac821eba58da69c20781fc55edc",
+      "model_version": null,
+      "edge_costs": [
+        {
+          "edge_id": "origin",
+          "seconds": 75.2642938503286,
+          "source": "observed",
+          "reason": null,
+          "horizon_s": null
+        },
+        {
+          "edge_id": "long-in",
+          "seconds": 16.527717782577394,
+          "source": "freeflow",
+          "reason": "observation_absent",
+          "horizon_s": null
+        },
+        {
+          "edge_id": "long-out",
+          "seconds": 16.527717782577394,
+          "source": "freeflow",
+          "reason": "observation_absent",
+          "horizon_s": null
+        },
+        {
+          "edge_id": "exit",
+          "seconds": 14.673556521199595,
+          "source": "observed",
+          "reason": null,
+          "horizon_s": null
+        }
+      ],
+      "sources": {
+        "observed": 2,
+        "freeflow": 2
+      },
+      "fallback_edges": 2
+    },
+    {
+      "route_id": "route-19bc1b07d5c8047fdb64",
+      "edges": [
+        "origin",
+        "short-in",
+        "short-out",
+        "exit"
+      ],
+      "distance_m": 823.0,
+      "eta_s": 371.9414065296536,
+      "arrival_s": 551.9414065296536,
+      "horizons_s": [],
+      "uncertainty_s": null,
+      "data_quality": "SYNTHETIC",
+      "network_version": "route-choice-fixture-v1",
+      "network_sha256": "a2fa6951674759cfe242aa7ecc070d47adac2ac821eba58da69c20781fc55edc",
+      "model_version": null,
+      "edge_costs": [
+        {
+          "edge_id": "origin",
+          "seconds": 75.2642938503286,
+          "source": "observed",
+          "reason": null,
+          "horizon_s": null
+        },
+        {
+          "edge_id": "short-in",
+          "seconds": 267.7596577759962,
+          "source": "observed",
+          "reason": null,
+          "horizon_s": null
+        },
+        {
+          "edge_id": "short-out",
+          "seconds": 14.243898382129235,
+          "source": "observed",
+          "reason": null,
+          "horizon_s": null
+        },
+        {
+          "edge_id": "exit",
+          "seconds": 14.673556521199595,
+          "source": "observed",
+          "reason": null,
+          "horizon_s": null
+        }
+      ],
+      "sources": {
+        "observed": 4
+      },
+      "fallback_edges": 0
+    }
+  ],
+  "options": {
+    "fastest": {
+      "status": "AVAILABLE",
+      "route_id": "route-41066ef9650780c839e5",
+      "reason": "lowest_estimated_time_in_candidates"
+    },
+    "reliable": {
+      "status": "BLOCKED",
+      "route_id": null,
+      "reason": "travel_time_uncertainty_not_calibrated"
+    },
+    "greenest": {
+      "status": "PROXY",
+      "route_id": "route-19bc1b07d5c8047fdb64",
+      "reason": "distance_only_no_emissions_claim"
+    }
+  },
+  "selected_route_id": "route-41066ef9650780c839e5",
+  "detour_limit_m": 1481.4,
+  "candidate_scope": "bounded_yen_search",
+  "mode": "DEMO_REPLAY_OBSERVATIONS",
+  "data_class": "synthetic_demo"
+}
