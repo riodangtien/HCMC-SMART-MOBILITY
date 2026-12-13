@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "S0 manifest v2",
+  "type": "object",
+  "required": [
+    "manifest_schema_version",
+    "run_id",
+    "scenario_id",
+    "seed",
+    "scope",
+    "status",
+    "python_version",
+    "sumo_version",
+    "source_revision",
+    "network_sha256",
+    "config_sha256",
+    "demand",
+    "started_utc",
+    "ended_utc",
+    "resources",
+    "runtime_seconds",
+    "steps",
+    "errors",
+    "kpi"
+  ],
+  "properties": {
+    "manifest_schema_version": {
+      "const": 2
+    },
+    "scenario_id": {
+      "const": "S0"
+    },
+    "scope": {
+      "const": "PROVISIONAL"
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "failed"
+      ]
+    },
+    "network_sha256": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "config_sha256": {
+      "type": [
+        "null",
+        "string"
+      ]
+    },
+    "kpi": {
+      "type": [
+        "null",
+        "object"
+      ]
+    },
+    "demand": {
+      "type": [
+        "null",
+        "object"
+      ]
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
