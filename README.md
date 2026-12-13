@@ -34,3 +34,9 @@ Chạy tại thư mục gốc của repo, dùng tên bundle và run ID mới. Nh
 ```
 
 Trong phiên Codex, socket TraCI loopback có thể cần phê duyệt lệnh. Không cần mạng sau khi có bundle và môi trường đã khóa. Xem [ranh giới](research/STUDY_BOUNDARY.md), [phương pháp KPI](research/S0_KPI_METHOD.md) và [báo cáo Phase 02](reports/phase02/PHASE_02_COMPLETION_REPORT.md).
+
+## Phase 03A–03B · dự báo tốc độ
+
+Đọc [bàn giao Phase 03AB](reports/phase03ab/PHASE_03AB_COMPLETION_REPORT.md) trước khi dùng dataset. Bằng chứng mô phỏng giữ ngoài Git. Dùng dataset và mô hình theo checksum của gói bàn giao, chạy trong venv đã khóa. Đầu vào CLI inference cần cạnh tại khoảng đủ 60 s và cả dataset hash/model version khớp; tập test và profile không thay đổi khi đánh giá.
+
+Các module: scripts.generate_traffic_batch, services.ai_engine.dataset, services.ai_engine.forecasting (train/forecast) và scripts.plot_forecasting. Lệnh có help và các giai đoạn được báo cáo riêng.

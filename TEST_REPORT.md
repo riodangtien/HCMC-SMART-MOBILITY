@@ -14,3 +14,7 @@ Lệnh, KPI fixture, phiên bản và điều kiện tái lập nằm trong [SMO
 ## Phase 02
 
 Bộ hồi quy đầu vào 5/5. Bộ cuối 14/14. Kiểm tra dựng lại network, lỗi đầu vào/kết nối, cohort chưa hoàn thành, định dạng, replay và benchmark. Nấc 10.000 không đạt chất lượng, giữ file và nguyên nhân. [Chi tiết Phase 02](reports/phase02/PHASE_02_TEST_REPORT.md).
+
+## Phase 03A–03B
+
+14 Phase 02 tests trước sửa, 23 tests full cuối, Ruff PASS. 4 parquet tái dựng cùng hash, 10 mô hình nạp lại và 1.305.600 dự báo lặp trong dung sai. [Kiểm thử chi tiết](reports/phase03ab/PHASE_03AB_TEST_REPORT.md).

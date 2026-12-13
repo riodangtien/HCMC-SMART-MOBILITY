@@ -25,3 +25,22 @@
 | M02.7 | Biểu đồ và benchmark | P1 | M02.6 | Đo, ghi nấc PASS/FAIL và hình | DONE đo | 5.000 PASS; 10.000 FAIL |
 | M02.8 | Nghiệm thu kỹ thuật và bàn giao | P1 | M02.7 | 12 tài liệu, bằng chứng, 18 tiêu chí có minh chứng | DONE, chờ người dùng | reports/phase02/PHASE_02_COMPLETION_REPORT.md |
 | P03-01 | Chốt nguồn và kế hoạch AI | P0 | Nghiệm thu Phase 02, GVHD khi dùng dữ liệu quan sát | Pipeline theo thời gian và baseline có tiêu chí | CHỜ DUYỆT | PHASE_03_AI_DEVELOPMENT_PLAN |
+
+## Milestones Phase 03A–03B
+
+| ID | Mô tả | Trạng thái | Phụ thuộc / chứng cứ nghiệm thu |
+|---|---|---|---|
+| M03A.1 | Preflight | DONE | Phase 02 đã duyệt, 14/14 trước chỉnh |
+| M03A.2 | Quá tải | DONE | Một thay đổi cutoff, giữ tất cả run và log |
+| M03A.3 | Chất lượng | DONE | 39.160 bản ghi nguồn, kiểm null/partial/coverage |
+| M03A.4 | Generator | DONE | Plan seed phiên bản hóa và ledger nhận/từ chối |
+| M03A.5 | Pilot | DONE | Pilot 4/4 rồi mở rộng; 16 accepted |
+| M03A.6 | Version/split | DONE | 8/4/4, 4 checksum lặp |
+| M03B.1 | Feature | DONE | Graph index, lags, target exact và signal |
+| M03B.2 | Baseline CPU | DONE | 5 model ở 2 horizon |
+| M03B.3 | Forecast engine | DONE | Model save/load và CLI |
+| M03B.4 | Evaluation | DONE | 2 horizon, common test, các nhóm và coverage |
+| M03B.5 | Visuals | DONE | Biểu đồ đo và bản đồ |
+| M03B.6 | QA/repro | DONE | 23/23, 1.305.600 dự báo khớp tolerance |
+| M03B.7 | Bàn giao | DONE kỹ thuật | 15 hồ sơ, ZIP, Git và kế hoạch 03C |
+| M03C.1 | Thêm dữ liệu và nghiên cứu nâng cao | CHỜ DUYỆT | Người dùng nghiệm thu, nguồn và phạm vi |

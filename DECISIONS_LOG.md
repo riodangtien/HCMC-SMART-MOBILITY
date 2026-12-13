@@ -25,3 +25,14 @@
 | D-016 | Sửa tau 0,95 thành 1,0 vì bước 1 s; giữ lịch sử thử | SUMO cảnh báo và có va chạm trong benchmark đầu. Đã test lại cùng cổng. |
 | D-017 | Giữ các nấc 100–10.000 và đánh dấu nấc cuối FAIL | 6.045 hoàn thành, 410 teleport. Kết luận giới hạn mô hình, không phải phần cứng. |
 | D-018 | Chỉ chọn Matplotlib 3.11.2 vào group plotting cho hình đo | Không đổi package Phase 01 |
+
+## Phase 03A–03B
+
+| ID | Quyết định | Cơ sở |
+|---|---|---|
+| D-019 | Giữ nguyên Phase 02, thêm chẩn đoán 10.000 chỉ kéo cutoff lên 6.300 s | Tách tác động cửa sổ; cả hai run ngoài dataset |
+| D-020 | Gate nhận dữ liệu và seed khác nhau giữa run | Chốt trong phase03ab-pilot.json; giữ 3 lượt bị loại |
+| D-021 | Bổ sung test chiều 2.500 seed 3105 trước fit, không đổi hai lượt chiều 5.000 thiếu chất lượng | Đủ coverage profile, load 5.000 trong test vẫn còn trống |
+| D-022 | Chỉ full minute và dùng exact feature/label, không zero-fill nguồn thiếu | Audit Phase 02 cho thấy khoảng cuối dài 2 giây và 6 speed null |
+| D-023 | 5 baseline CPU, 2 horizon, thống kê mô tả theo run | Không dùng test để tuning hoặc cài framework/GPU |
+| D-024 | Giữ lineage, dùng Parquet và model checksum | Tái dựng byte-identical dataset và toàn bộ predictions trong dung sai |

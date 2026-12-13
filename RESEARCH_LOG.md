@@ -7,3 +7,7 @@ Tạo một giao lộ hư cấu nhằm kiểm tra đèn, tuyến và tám phươ
 ## 13/12/2026 · Phase 02
 
 Nhận nghiệm thu Phase 01. Chạy lại 5 test. Thu snapshot đường OSM công khai, lưu giấy phép, thời điểm và checksum. Xây mạng, phân biệt tag thực tế với giả định. Đo S0 tổng hợp theo tải và giữ cả lần thất bại. Nấc 10.000 chưa hoàn tất 3.955 chuyến tại giờ cắt; giữ chúng trong cohort. Hai seed 42 tái lập và seed 73 thay đổi lịch. Chưa thu khảo sát hoặc số đếm thực địa. Xem [báo cáo](reports/phase02/PHASE_02_COMPLETION_REPORT.md).
+
+## Phase 03A–03B
+
+Người dùng nghiệm thu kỹ thuật Phase 02. Audit bản forecast gốc, nonzero/zero/null và khoảng cuối. Chẩn đoán thêm với cutoff 6.300 s, không can thiệp cấu hình demand hay xóa lượt trước. Phê duyệt kỹ thuật pilot và ghi 19 lượt sinh, gồm 16 được nhận. Thiết kế đánh giá toàn run độc lập, đào tạo CPU. Phân tích bootstrap theo run mô tả; chưa có ý nghĩa thống kê hay kết luận thực địa. [Bàn giao](reports/phase03ab/PHASE_03AB_COMPLETION_REPORT.md).

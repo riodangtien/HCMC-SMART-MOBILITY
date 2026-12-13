@@ -13,3 +13,8 @@
 | R8 | Xem 5.000 chuyến đạt cổng như năng lực đường | Cao | Ghi điều kiện profile/seed, 34 teleport và 10.000 FAIL. Không dùng thay hiệu chỉnh. |
 | R9 | Giờ áp dụng cấm rẽ và chu kỳ tín hiệu OSM/SUMO thiếu dữ liệu | Cao | Chặn bảo thủ khi sinh tuyến và đánh dấu cần xác minh thực địa. |
 | R10 | Horizon AI dài làm lệch chia tập trên một run ngắn | Trung bình | Embargo, giữ trạng thái thiếu và thu đủ dữ liệu trước Phase 03. |
+
+| R11 | Thống kê mô phỏng bị diễn giải là cải thiện giao thông thực | Cao | Chỉ báo mô tả trên 4 test run, đóng mác PROVISIONAL/simulated |
+| R12 | MAPE méo vì tốc độ gần 0 và coverage thấp | Cao | MAE/RMSE/WAPE, công bố ngưỡng MAPE và hai mẫu số coverage |
+| R13 | Thiếu test tải 5.000, lựa chọn bằng gate có thể gây selection bias | Cao | Lưu run bị loại, không mở rộng tuyên bố test beyond 2.500 |
+| R14 | Nạp nhầm model hoặc nhầm thứ tự graph | Trung bình | Dataset/feature/version/checksum và trusted-local, kiểm tra keys |

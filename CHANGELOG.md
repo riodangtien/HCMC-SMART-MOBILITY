@@ -13,3 +13,10 @@
 - Thêm demand theo seed, bốn vehicle type, S0 TraCI, KPI, xuất dữ liệu, snapshot và bộ chuẩn bị đặc trưng.
 - Giữ kết quả chẩn đoán tau cũ, chuỗi benchmark 100 đến 10.000, đối chiếu seed và gói bằng chứng.
 - Ghi tiêu chí đã kiểm thử, giới hạn học thuật và kế hoạch Phase 03.
+
+## Phase 03A–03B
+
+- Chẩn đoán stress bằng thay cutoff, giữ bằng chứng cũ và các run không đạt.
+- Thêm dataset generator, kiểm tra coverage, feature đúng thời gian và split holdout run.
+- Huấn luyện 5 mô hình CPU ở 5/15 phút, đánh giá, lưu/nạp và xuất graph/hình/bằng chứng.
+- Tạo 2 skill, thêm 9 bài kiểm thử và chuẩn bị kế hoạch Phase 03C. Không mở giai đoạn tiếp.

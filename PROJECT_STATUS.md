@@ -1,13 +1,13 @@
 # Trạng thái HCMC Smart Mobility
 
-**Phase 01 đã được người dùng nghiệm thu. Phase 02 đã hoàn thành phần nền tảng kỹ thuật và chờ nghiệm thu.** Hướng C dài hạn. Văn Thánh PROVISIONAL.
+**Phase 02 đã được nghiệm thu kỹ thuật. Phase 03A–03B đã thực hiện xong phần dữ liệu mô phỏng và dự báo CPU, chờ người dùng nghiệm thu.** Văn Thánh PROVISIONAL.
 
-| Mục | Trạng thái | Dấu vết |
+| Khu vực | Trạng thái | Bằng chứng |
 |---|---|---|
-| M02.1–M02.6 Môi trường, GIS, SUMO, nhu cầu, S0, KPI | DONE | Phase 01 5/5 trước sửa, pytest cuối 14/14. `reports/phase02/PHASE_02_COMPLETION_REPORT.md` |
-| M02.7 trực quan và benchmark | DONE đo. 5.000 PASS, 10.000 FAIL | `reports/phase02/SIMULATION_BENCHMARK.md` |
-| M02.8 bàn giao | DONE trong phạm vi kỹ thuật | Bằng chứng, kế hoạch Phase 03, commit cục bộ |
-| Địa bàn, dữ liệu hiện trường và hiệu chỉnh | OPEN/BLOCKED cho hiện trạng thực | `docs/RESEARCH_SCOPE_DECISIONS.md` |
-| Phase 03 | Chưa mở, chờ người dùng | `reports/phase02/PHASE_03_AI_DEVELOPMENT_PLAN.md` |
+| M03A.1–M03A.6 | DONE kỹ thuật | 14 regression trước chỉnh source, audit dữ liệu, 16 run được nhận, cùng checksum dataset |
+| M03B.1–M03B.7 | DONE kỹ thuật | 5 model × 2 horizon, so sánh trên 4 run test, 23/23, kiểm riêng inference |
+| Test 5.000 chiều | BLOCKED | Hai run bị loại theo cổng; test đủ bốn profile sau lượt chiều 2.500 đã đăng ký |
+| Nguồn quan sát và xác nhận địa bàn | BLOCKED cho hiện trạng thật | Chờ GVHD/nguồn được phép |
+| Phase 03C | Chưa mở | Chờ nghiệm thu và quyết định riêng |
 
-[Báo cáo Phase 01](reports/PHASE_01_SETUP_REPORT.md) · [Báo cáo Phase 02](reports/phase02/PHASE_02_COMPLETION_REPORT.md) · [Bàn giao](AI_HANDOFF.md).
+[Báo cáo Phase 02](reports/phase02/PHASE_02_COMPLETION_REPORT.md) · [Báo cáo Phase 03AB](reports/phase03ab/PHASE_03AB_COMPLETION_REPORT.md) · [Bàn giao AI](AI_HANDOFF.md).
