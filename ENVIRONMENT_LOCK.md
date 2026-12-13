@@ -1,0 +1,12 @@
+# Môi trường đã khóa
+
+**Windows 11 Pro x64 · 13/12/2026 (Asia/Bangkok)**
+
+- Workspace `C:/Users/Admin/Documents/Codex/HCMC-SMART-MOBILITY`. Python `3.12.15` x64 do uv `0.13.1` quản lý. Cài dưới `.runtime/python/` và interpreter dự án ở `.venv/Scripts/python.exe`. Codex Primary Runtime chỉ dùng hỗ trợ đọc nguồn và kiểm tra.
+- `.python-version` ghim bản patch. `pyproject.toml` giới hạn `>=3.12,<3.13`. `uv.lock` khóa 29 mục tính cả project, 28 gói đã cài trong Windows x64. SHA-256 của lockfile `78bf4268476bbd86a50211b66d0ae0e44efae04f1f688dd1fe5d846c909a135c`.
+- Cả `eclipse-sumo`, `traci`, `sumolib` và `sumo-data` dùng `1.29.0`. Cho Git giữ fixture dạng LF để hash byte ổn định giữa các checkout.
+- `scripts/setup.ps1` thiết lập `UV_CACHE_DIR` và `UV_PYTHON_INSTALL_DIR` chỉ trong lệnh hiện tại, gọi `uv python install --no-bin --no-registry` rồi `uv sync --locked --group simulation`, không đăng ký Windows/PATH.
+- Lần tái kiểm thử dùng `UV_OFFLINE=1` với cache đã có. Cài lần đầu cần HTTPS tới Astral/GitHub và PyPI chính thức. Kiểm thử TraCI chỉ dùng loopback; phiên Codex sandbox có thể cần phê duyệt riêng cho lệnh dùng socket.
+- Chỉ thêm gói qua `uv.lock` khi có task, ghi phiên bản trước và sau, rồi chạy nhóm test liên quan. Mốc hiện tại không cần cấu hình toàn cục cho Codex hoặc môi trường hệ thống.
+
+Tái tạo: chạy `./scripts/setup.ps1` từ gốc repo, sau đó `uv --no-config run --offline --locked --no-sync --group simulation python -m pytest -q` khi đã cài và có quyền loopback. [Tài liệu uv](https://docs.astral.sh/uv/concepts/projects/sync/).
