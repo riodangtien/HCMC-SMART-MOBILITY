@@ -28,3 +28,5 @@ So sánh S0/S3 bằng cùng seed và demand; giữ mọi cặp thất bại tron
 Lấy hai scenario từ scenarios.json, trình bày bảng ghép run và điều kiện loại khi một cặp lỗi.
 
 Tài liệu chính thức: [SciPy stats](https://docs.scipy.org/doc/scipy/reference/stats.html).
+
+So sánh S1 ghép cùng demand/cutoff và giữ phiếu cược xấu. Theo dõi cả thời gian toàn scheduled cohort lẫn P95 theo hướng. Forecast-off phải cùng policy/weights; đối chiếu thêm actual timeline để tách chất lượng dự báo khỏi tác động điều khiển. [Pilot](../../../reports/phase03d/CLOSED_LOOP_EXPERIMENT_REPORT.md)

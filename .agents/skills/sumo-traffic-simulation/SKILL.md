@@ -28,3 +28,5 @@ Chạy fixture S0 với seed 42; lưu tripinfo, log và metrics theo run ID duy 
 Chạy test_repeatability_and_export; xác nhận signal center và tám chuyến hoàn thành trong cả hai run.
 
 Tài liệu chính thức: [SUMO Scenario Guide](https://eclipse.dev/sumo/docs/Tutorials/ScenarioGuide.html).
+
+Với Phase 03D, dùng `scripts.run_signal_experiment fixture` rồi chạy smoke pilot có logging actual mỗi giây. Cùng SUMO network/demand/cutoff cho mọi policy. [Kiểm thử](../../../reports/phase03d/SIGNAL_SAFETY_TEST_REPORT.md)

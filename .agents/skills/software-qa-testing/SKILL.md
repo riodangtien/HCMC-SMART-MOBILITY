@@ -28,3 +28,5 @@ Kiểm tra duplicate run ID từ chối ghi đè, và cap hai bước lưu manif
 Chạy Ruff check/format và pytest; phân loại lỗi nếu port loopback bị chặn.
 
 Tài liệu chính thức: [pytest](https://docs.pytest.org/en/stable/) và [Ruff](https://docs.astral.sh/ruff/).
+
+Phase 03D, chạy `python -B -m pytest tests/test_phase03d.py`, phân biệt fixtures tổng hợp, lỗi socket thực và analyst assertions. Kiểm actual SUMO states cùng log Gate, giữ manifest failed.

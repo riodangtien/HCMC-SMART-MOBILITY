@@ -28,3 +28,5 @@ Bài thử giới hạn hai bước lưu manifest failed và nguyên nhân.
 Chạy pytest với test_failed_run_writes_evidence và xác nhận lỗi được ghi, không sinh KPI completed.
 
 Tài liệu chính thức: [SUMO TraCI Python](https://eclipse.dev/sumo/docs/TraCI/Interfacing_TraCI_from_Python.html).
+
+Với đèn S1, đọc actual state theo bước, khóa clearance và chỉ cập nhật remaining duration sau Safety Gate. Test fixture tiêm stale và ngắt socket có ghi manifest. [TraCI signal changes](https://sumo.dlr.de/docs/TraCI/Change_Traffic_Lights_State.html)

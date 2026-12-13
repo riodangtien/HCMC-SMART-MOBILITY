@@ -61,6 +61,25 @@
 | M03C.10 | Inference offline có fallback | DONE |
 | M03C.11 | 34/34 và reproducibility | DONE |
 | M03C.12 | 19 báo cáo, chỉ mục, ZIP và local Git | DONE kỹ thuật |
-| M03D.1 | Kế hoạch controller SUMO và xác nhận ràng buộc | Chờ nghiệm thu và phê duyệt |
+
 
 [Báo cáo nghiệm thu Phase 03C](reports/phase03c/PHASE_03C_COMPLETION_REPORT.md)
+
+## Milestones Phase 03D
+
+| ID | Mốc | Trạng thái |
+|---|---|---|
+| M03D.1 | Preflight 34/34, khóa registry Phase 03C | DONE |
+| M03D.2 | Audit 52 controller, 1 site đủ cổng | DONE |
+| M03D.3 | TraCI observer, queue/quality và minute close | DONE |
+| M03D.4 | Safety Gate, native clearance, actual timeline | DONE |
+| M03D.5 | Fixed-time giữ program và đầu vào S0 | DONE |
+| M03D.6 | Actuated theo detector/queue | DONE |
+| M03D.7 | Max-pressure có giới hạn | DONE |
+| M03D.8 | HistGB H5 + H15 theo dõi, forecast-off đối chứng | DONE |
+| M03D.9 | 25 paired pilot runs + 1 repeat | DONE một nút |
+| M03D.10 | Phân tích KPI, fairness, forecast effect và limits | DONE |
+| M03D.11 | Fault injection và suite 53/53 | DONE |
+| M03D.12 | CLI live và recorded replay offline | DONE |
+| M03D.13 | Báo cáo và ZIP | DONE kỹ thuật |
+| M03E.1 | Kế hoạch chốt audit/cụm và ràng buộc nghiên cứu | Chờ phê duyệt |

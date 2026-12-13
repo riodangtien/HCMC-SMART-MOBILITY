@@ -14,3 +14,5 @@ Ví dụ: khi t=600, horizon 300, ghép nhãn đúng t=900 của cùng run/edge.
 Chạy V2 với `dataset_v2.py`, dùng `advanced_train.py` để khóa registry train/validation và dùng `advanced_evaluate.py` để mở holdout độc lập. Giữ 12 run train/validation cũ, loại toàn bộ test đã công bố. Audited allowlist không nhận profile, tổng nhu cầu, seed, giờ giả lập mã hóa hoặc nhãn. Dùng LSTM nhỏ CPU, ARIMA và biến thể STGCN phục vụ nghiên cứu, giữ model engine theo validation. Xác minh artifact theo registry được ghim. Dùng [quy trình PyTorch reproducibility](https://docs.pytorch.org/docs/2.9/notes/randomness.html).
 
 Phép thử `python -B -m pytest tests/test_phase03c.py -k "feature or target or inference or version"`; chạy `scripts.verify_phase03c_handoff` trên artifact thực. Báo cả MAE/RMSE/coverage theo cohort và seed.
+
+Trong vòng điều khiển, đánh giá key phút đã đóng và TTL. Pin model registry, đo support S0→S1, log forecast off/on và assert actual signal trajectory. Tham khảo `test_forecast_outlier_and_shift_use_current_feedback_only`.

@@ -10,3 +10,7 @@
 | Thực nghiệm/bảo vệ | Kế hoạch phân tích, chạy đã duyệt, UX thật, báo cáo | Giữ bằng chứng, kết quả không đạt, hạn chế và tài liệu nguồn |
 
 Lộ trình Word đề xuất 20 tuần và các milestone G1–G11. Kế hoạch học thuật trong đề cương ghi 12/2026–06/2027. Chốt lịch và sản phẩm nghiệm thu với GVHD trước khi dùng lịch kỹ thuật như cam kết. [Nguồn](REFERENCES.md).
+
+## Research Defense Mode
+
+Phase 03D đã có CLI offline tạo run S0/S1, chọn controller, profile, trips và seed, hiển thị tiến độ và xuất replay theo thời gian. Mốc sau bổ sung trải nghiệm hai kịch bản cạnh nhau, replay không cần chạy SUMO, state và quyết định có quality, provenance và timestamp, cùng export. Mode LIVE SIMULATION và RECORDED REPLAY phải có tên rõ. Thiếu tài nguyên hoặc gặp lỗi thì hiển thị trạng thái, cho phép chuyển sang recording đã kiểm checksum. [Đặc tả](../reports/phase03d/RESEARCH_DEFENSE_MODE_SPEC.md)

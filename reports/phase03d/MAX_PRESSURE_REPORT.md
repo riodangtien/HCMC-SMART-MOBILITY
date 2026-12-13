@@ -1,0 +1,5 @@
+# S1-B biến thể Max-pressure có giới hạn
+
+Varaiya (2013) mô tả pressure theo queue movement vào/ra, tỷ lệ rẽ và công suất xả của pha đã biết. Pilot dùng biến thể giảm bậc, điều chỉnh thời lượng của hai pha tuần tự. Với movement có chung làn vào, trọng số bằng 1 chia số movement của làn trong pha; queue vào/ra là halting trên làn. Proxy age là min(mean waiting của xe hiện diện, 60 s)/60 s. Điểm pha là tổng có trọng số của queue vào + age − queue ra. Tỷ lệ rẽ thực nghiệm và saturation flow hiện trường chưa có, nên dùng tỷ trọng đều và hệ số xả đơn vị, không sử dụng làm ước lượng năng lực thực.
+
+Target xanh là native 39 s cộng 3 × chênh pressure của pha hiện tại và kế tiếp, kẹp theo Gate. Downstream storage và occupancy bảo vệ trước khi gia hạn hay rút ngắn. Giới hạn đỏ và thứ tự pha chống bỏ qua hướng yếu. Kết quả dùng thống kê mô tả, các giả thiết của chứng minh ổn định lý thuyết gốc không được xác nhận cho topology hiện tại. [Varaiya 2013](https://doi.org/10.1016/j.trc.2013.08.014) · [Grégoire và cộng sự về finite capacity](https://arxiv.org/abs/1309.6484)

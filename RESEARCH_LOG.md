@@ -15,3 +15,9 @@ Người dùng nghiệm thu kỹ thuật Phase 02. Audit bản forecast gốc, n
 ## 13/12/2026 · Phase 03C
 
 Dataset mô phỏng V2 tăng từ 16 run của V1 lên 30 run với holdout mới năm run. Tập tám mô hình có 4.555/3.074 khóa. LSTM H5 và STGCN H15 có MAE thấp nhất trên khóa chung; ablation chưa củng cố lợi ích graph. Lưu phân tích cluster run và coverage riêng trước khi suy luận. ARIMA, LSTM và STGCN có implementation nội bộ hoặc API chính thức, GRU và DCRNN để đọc mở rộng. [Báo cáo phương pháp](reports/phase03c/STGCN_ARCHITECTURE.md) · [Phân tích](reports/phase03c/AI_STATISTICAL_ANALYSIS.md)
+
+## Phase 03D · 13/12/2026
+
+Trong phạm vi một site, 25 lượt ghép seed, cùng nhu cầu. Hai teleport ở S0 dense; 25/25 run hoàn tất, 0 vi phạm tín hiệu quan sát. Chiều 2.500 trips pressure/forecast-on tăng cận dưới thời gian toàn cohort 21,064 s. Forecast-on/off không đổi actual lights hoặc KPI trong 5 cặp. Kết quả phản ánh cấu hình mô phỏng và cho thấy cần kiểm độ phủ phân biệt pha trước khi thêm H5 vào thiết kế thử độc lập.
+
+[So sánh](reports/phase03d/S0_S1_COMPARISON.md) · [Ablation](reports/phase03d/FORECAST_ABLATION_REPORT.md)

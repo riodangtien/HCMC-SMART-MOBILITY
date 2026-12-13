@@ -22,3 +22,7 @@ Bộ hồi quy đầu vào 5/5. Bộ cuối 14/14. Kiểm tra dựng lại netwo
 ## Phase 03C · 13/12/2026
 
 Preflight 23/23. Suite cuối 34/34 với PATH riêng của tiến trình cho env DL. Dựng lại 4/4 Parquet trùng hash, neural replay sai khác 0 m/s. Smoke artifact thực và coverage kết quả đạt. Giữ lỗi trung gian cùng log chạy lại. [Báo cáo Phase 03C](reports/phase03c/PHASE_03C_TEST_REPORT.md)
+
+## Phase 03D · 13/12/2026
+
+Preflight 34/34. Suite cuối 53/53, có fixture native all-red, dữ liệu stale và ngắt socket TraCI. 25 lượt pilot và 1 lượt lặp, 0 vi phạm quan sát, replay 8/8 điều kiện. [Kiểm thử và log](reports/phase03d/PHASE_03D_TEST_REPORT.md)

@@ -30,3 +30,15 @@
 | Artifact joblib | Có thể chạy code nếu sai nguồn | Chỉ artifact nội bộ, pin registry và SHA-256 trước load |
 
 [Giới hạn Phase 03C](reports/phase03c/REMAINING_BLOCKERS.md)
+
+## Phase 03D
+
+| Rủi ro | Xử lý hiện tại |
+|---|---|
+| 51 site thiếu program phù hợp hoặc mapping/detector | Giữ native, audit vòng sau, chưa mở cụm |
+| Forecast có một cạnh đo và triệt tiêu giữa hai pha | Giữ kết quả null, kiểm observability trước preregistration mới |
+| Proxy halting/lane và thời gian đỏ | Báo công bằng theo hướng, chưa khẳng định theo movement/person |
+| Tải chiều 2.500 xấu hơn S0 | Giữ cả cặp, đo nhiều seed tại cùng load/profile ở mốc sau |
+| Model hoặc kết nối mất | Feedback nếu model mất, native nếu state thiếu, dừng nếu mất TraCI hoặc actual safety mismatch |
+
+[Giới hạn Phase 03D](reports/phase03d/REMAINING_BLOCKERS.md)

@@ -44,3 +44,12 @@
 - Chỉ số graph và mẫu số holdout công bố cùng sai số. Không xem MAE là kết quả can thiệp.
 
 [Registry và lựa chọn](reports/phase03c/MODEL_SELECTION_REPORT.md)
+
+## Phase 03D · 13/12/2026
+
+- Giữ network S0. Audit chỉ xác nhận `2146838337` đủ hai pha protected và detector. Dùng native sequence và điều chỉnh duy nhất remaining duration xanh, monitoring actual mỗi giây.
+- Pilot 25 lượt ghép và 1 lặp. Pressure sử dụng equal-turn và unit-discharge proxies. Mỗi cặp giữ inputs giống nhau, chấp nhận giữ kết quả bất lợi.
+- Vẫn ghim HistGB 03C. Một cạnh downstream có speed, penalty forecast triệt tiêu giữa hai pha. Không retune từ pilot này.
+- Dùng 5 case mô tả, không mở cụm với 51 site chưa đủ audit. Research Defense Mode bắt đầu bằng CLI/replay và nguồn thật từ mô phỏng.
+
+[Phase 03D](reports/phase03d/PHASE_03D_COMPLETION_REPORT.md)

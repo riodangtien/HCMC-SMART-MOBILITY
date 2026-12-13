@@ -1,11 +1,11 @@
-# Bàn giao AI · Phase 03C
+# Bàn giao AI · Phase 03D
 
-Repo `C:/Users/Admin/Documents/Codex/HCMC-SMART-MOBILITY`, nhánh main. Dùng `git rev-parse HEAD` cho commit bàn giao. Đọc AGENTS, PROJECT_STATUS, TASK_BACKLOG và `docs/RESEARCH_SCOPE_DECISIONS.md`.
+Repo `C:/Users/Admin/Documents/Codex/HCMC-SMART-MOBILITY`, nhánh main. Lấy commit bàn giao bằng `git rev-parse HEAD`. Đọc AGENTS, PROJECT_STATUS, TASK_BACKLOG và `docs/RESEARCH_SCOPE_DECISIONS.md`. Phase 03C đã được người dùng nghiệm thu.
 
-- Dataset `traffic03c-v2-d5f271f0b4b27868` ở `outputs/phase03c-dataset-v2`, 18/7/5 run và 888.110 dòng. Test V1 loại khỏi V2. Hai kế hoạch seed và coverage ở `simulation/configs/phase03c-v2-*`. Bản dựng lại khớp 4/4 SHA-256.
-- Train chọn qua validation. Registry offline `7209a8cd27fc5d00395d8ee0f1226ff2d74880e6d5c124815ed23446f9545b8d` trong `outputs/phase03c-models-v2-ready`. Chỉ nạp artifact đáng tin do local training tạo. HistGB cho toàn mạng, Persistence fallback với tốc độ hợp lệ; không biết tốc độ trả UNKNOWN.
-- Báo cáo `outputs/phase03c-evaluation-ready` và hình `outputs/phase03c-figures`. Holdout toàn mạng có 143.543/116.914 khóa. Khóa tám mô hình H5/H15 có 4.555/3.074, dense chỉ có H5. Ứng viên neural chạy subgraph 64 cạnh. Ablation graph chưa cho lợi ích ổn định.
-- Môi trường riêng `.runtime/phase03c-dl`, torch 2.9.1+cpu. Test 34/34, hồi quy trước thay đổi 23/23. LSTM/STGCN lặp seed 381 khớp. Skill discovery 14/14, 0 lỗi.
-- Trước Phase 03D chờ phê duyệt riêng, bàn với GVHD về địa bàn, nguồn, sensor, ràng buộc tín hiệu và paired seeds. Thiết kế controller ở báo cáo Phase 03D. VNeID thật, dữ liệu định danh, điều khiển thực, S1–S3, 120 run chính, Dashboard, Citizen App và Unity ở ngoài phạm vi thực nghiệm này.
+- `services/signal_control` và `scripts/run_signal_experiment.py` thêm điều khiển loopback. Một site `2146838337` đủ audit, giữ 51 site native. Safety Gate chỉ cho đổi remaining duration của pha xanh. Đo actual timeline từng giây.
+- `simulation/configs/phase03d-pilot.json` khóa 5 case và 5 policy. Bằng chứng `outputs/phase03d-pilot`, `outputs/phase03d-evaluation-ready`, `outputs/phase03d-figures-ready`. 25 lượt + 1 lặp, completion 100%, 0 violation, 0 vehicle collisions, 2 teleports S0 dense. Suite 53/53 (trước sửa 34/34).
+- Registry HistGB `7209a8cd27fc5d00395d8ee0f1226ff2d74880e6d5c124815ed23446f9545b8d`. Dataset `traffic03c-v2-d5f271f0b4b27868`. Dùng artifact trusted và giữ Phase 03C; không fit lại.
+- Forecast-on/off giống nhau ở tất cả cặp pilot. Term duy nhất có speed downstream triệt tiêu giữa hai pha. Kịch bản chiều 2.500 làm tăng thời gian toàn cohort khoảng 7,44% với pressure và forecast-on so với S0. Kết quả đầy đủ có các hướng thực nghiệm khác chiều.
+- Phase 03E chờ phê duyệt. Chốt địa bàn, phase/crossing, storage, turning ratios, observable forecast và plan nhiều seed. Công việc chỉ trong SUMO, chưa mở S2/S3, VNeID thật, dữ liệu cá nhân, 120 lượt chính, Dashboard hoàn chỉnh hoặc Unity.
 
-[Phase 03C](reports/phase03c/PHASE_03C_COMPLETION_REPORT.md) · [Chỉ mục](reports/phase03c/EVIDENCE_INDEX.md) · [Lịch sử Phase 03AB](reports/phase03ab/PHASE_03AB_COMPLETION_REPORT.md)
+[Phase 03D](reports/phase03d/PHASE_03D_COMPLETION_REPORT.md) · [Chỉ mục](reports/phase03d/EVIDENCE_INDEX.md) · [Phase 03C](reports/phase03c/PHASE_03C_COMPLETION_REPORT.md)
