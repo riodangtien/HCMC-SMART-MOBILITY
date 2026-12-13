@@ -10,3 +10,7 @@
 | Kiểm tra artefact và Git | PASS | Chỉ tracking code/docs/fixture, loại venv, cache và kết quả |
 
 Lệnh, KPI fixture, phiên bản và điều kiện tái lập nằm trong [SMOKE_TEST_REPORT.md](reports/SMOKE_TEST_REPORT.md).
+
+## Phase 02
+
+Bộ hồi quy đầu vào 5/5. Bộ cuối 14/14. Kiểm tra dựng lại network, lỗi đầu vào/kết nối, cohort chưa hoàn thành, định dạng, replay và benchmark. Nấc 10.000 không đạt chất lượng, giữ file và nguyên nhân. [Chi tiết Phase 02](reports/phase02/PHASE_02_TEST_REPORT.md).

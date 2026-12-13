@@ -1,11 +1,10 @@
-# Bàn giao AI · Phase 01
+# Bàn giao AI · Phase 02
 
-Repo `C:/Users/Admin/Documents/Codex/HCMC-SMART-MOBILITY`, nhánh `main`, Git cục bộ. Hai tài liệu cần đọc đầu tiên là `AGENTS.md` và `docs/RESEARCH_SCOPE_DECISIONS.md`, sau đó `PROJECT_STATUS.md`, `TASK_BACKLOG.md` và `ENVIRONMENT_LOCK.md`. Lấy commit hiện tại bằng `git rev-parse HEAD`.
+Repo `C:/Users/Admin/Documents/Codex/HCMC-SMART-MOBILITY`, nhánh main. Đọc AGENTS, PROJECT_STATUS, TASK_BACKLOG, docs/RESEARCH_SCOPE_DECISIONS và reports/phase02 trước khi lập trình. Commit của các run nghiệm thu là `3234095`. Commit hồ sơ bàn giao lấy bằng `git rev-parse HEAD`.
 
-- Hướng C là định hướng kỹ thuật. Mục tiêu học thuật và phạm vi có bất đồng chờ GVHD. Dữ liệu mô phỏng và nguồn gián tiếp giữ nhãn riêng.
-- Python riêng 3.12.15 x64, uv lock 28 gói runtime đã cài. SUMO/TraCI 1.29.0. Lệnh setup trong README và `scripts/setup.ps1`.
-- Fixture S0 trong `simulation/`, runner/compare trong `scripts/`, status/manifest lỗi và 3 định dạng KPI dưới `outputs/`. Registry S1–S3 chỉ là kế hoạch. Bằng chứng nghiệm thu trong `reports/SMOKE_TEST_REPORT.md`.
-- Codex nhận diện 11 skill ưu tiên. Dùng `sumo-traffic-simulation`, `traci-integration` và `scientific-research` khi chuyển sang hành lang thật được phép. Không thêm MCP, remote hoặc tài khoản trong Phase 01.
-- Phê duyệt tiếp theo: xác nhận bàn giao Phase 01, rồi chốt địa bàn, nguồn dữ liệu, mục tiêu khảo sát và mốc S0. Không tiếp tục Phase 02 chỉ dựa vào tài liệu lộ trình.
-
-Quyền Phase 01 chỉ áp dụng phần setup trong repo mới. Không truy cập dữ liệu định danh, không gửi quyền điều phối ra đường thật và không sửa các dự án có sẵn.
+- Phase 01 đã được người dùng nghiệm thu. Phase 02 dựng mạng SUMO nguyên mẫu Văn Thánh **PROVISIONAL** từ OpenStreetMap và chạy S0 bằng nhu cầu tổng hợp. Chưa có dữ liệu quan sát được duyệt, nên không tuyên bố hiện trạng xác thực.
+- Mạng v2 lưu cục bộ trong `datasets/processed/van-thanh-v2`. Raw XML ở `datasets/raw/van-thanh.osm.xml`, metadata ở `datasets/metadata/van-thanh-study.json`; lấy lại được từ ZIP bàn giao. Không thêm raw/caches/outputs vào Git.
+- Chạy `services.simulation.engine`. `scripts.compare_s0` xác nhận hai run dùng seed 42. Test 14/14; SUMO headless Linux/Windows khác chưa xác minh ngoài máy hiện tại. TraCI loopback trong Codex cần phê duyệt theo lệnh nếu bị chặn.
+- Benchmark tốt nhất qua cổng là 5.000 chuyến, 34 teleport. 10.000 FAIL và chỉ 6.045 hoàn thành. Không loại 3.955 chuyến chưa xong khỏi bảng cohort.
+- AI: graph 1.016 node, 1.942 edge, 2.926 adjacency, đặc trưng theo phút. Handoff ở `outputs/phase02-forecast-handoff`. Phân chia 5 phút 37/9/9, horizon 15 phút thiếu validation/test trên một run. Kế hoạch trong `reports/phase02/PHASE_03_AI_DEVELOPMENT_PLAN.md`.
+- Chờ người dùng nghiệm thu Phase 02 và đồng ý bước tiếp. GVHD cần xác nhận địa bàn, nguồn và cách kiểm chứng trước thực nghiệm hiện trường. Chưa triển khai AI, VNeID thật, Unity realtime hoặc 120 lượt chính.

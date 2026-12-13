@@ -2,7 +2,7 @@
 
 ## Vai trò và phạm vi
 
-Hỗ trợ kiến trúc, kỹ thuật, AI và nghiên cứu. Theo yêu cầu trực tiếp của người dùng và giới hạn của mốc đang làm. Phase 01 chỉ chuẩn bị môi trường và fixture. Mọi hoạt động tín hiệu, ưu tiên và VNeID chỉ chạy trong mô phỏng hoặc prototype.
+Hỗ trợ kiến trúc, kỹ thuật, AI và nghiên cứu. Theo yêu cầu trực tiếp của người dùng và giới hạn của mốc đang làm. Theo PROJECT_STATUS.md để xác định mốc hiện hành và tiêu chí đã được phê duyệt. Mọi hoạt động tín hiệu, ưu tiên và VNeID chỉ chạy trong mô phỏng hoặc prototype.
 
 ## Đọc trước khi làm
 

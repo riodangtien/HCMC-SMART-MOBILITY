@@ -11,3 +11,17 @@
 | P02-01 | Chốt trạng thái đề cương và địa bàn | P0 Phase 02 | Người dùng/GVHD | Quyết định và nguồn hợp lệ | OPEN | `docs/RESEARCH_SCOPE_DECISIONS.md` |
 | P02-02 | S0 hành lang hiệu chỉnh | P1 Phase 02 | P02-01 | S0 tái lập và có baseline tài nguyên | DEFERRED | `reports/PHASE_02_DEVELOPMENT_PLAN.md` |
 | P02-03 | AI/API/UI/DB/Unity theo cửa mốc | P2+ | S0 và yêu cầu/đồng thuận riêng | Bài thử cụ thể theo lớp | DEFERRED | `docs/MASTER_ROADMAP.md` |
+
+## Milestone Phase 02
+
+| ID | Mô tả | Ưu tiên | Phụ thuộc | Tiêu chí | Trạng thái | Minh chứng |
+|---|---|---|---|---|---|---|
+| M02.1 | Xác minh môi trường/phạm vi | P0 | Phase 01 | Regression, vùng đánh dấu | DONE | 5/5, research/AREA_SELECTION.md |
+| M02.2 | Chuẩn hóa GIS | P0 | M02.1 | Source/hash/CRS/bundle | DONE | GIS_DATA_REPORT |
+| M02.3 | Mạng SUMO | P0 | M02.2 | Hướng, pha, route và topology | DONE | NETWORK_VALIDATION_REPORT |
+| M02.4 | Xe và nhu cầu | P1 | M02.3 | 4 loại và 4 profile | DONE | VEHICLE_MODEL_REPORT; TRAFFIC_DEMAND_REPORT |
+| M02.5 | Engine/S0 | P1 | M02.4 | Chạy TraCI, snapshot, manifest | DONE | S0_BASELINE_REPORT |
+| M02.6 | KPI và export | P1 | M02.5 | Công thức, test và 3 định dạng | DONE | KPI_VALIDATION_REPORT |
+| M02.7 | Biểu đồ và benchmark | P1 | M02.6 | Đo, ghi nấc PASS/FAIL và hình | DONE đo | 5.000 PASS; 10.000 FAIL |
+| M02.8 | Nghiệm thu kỹ thuật và bàn giao | P1 | M02.7 | 12 tài liệu, bằng chứng, 18 tiêu chí có minh chứng | DONE, chờ người dùng | reports/phase02/PHASE_02_COMPLETION_REPORT.md |
+| P03-01 | Chốt nguồn và kế hoạch AI | P0 | Nghiệm thu Phase 02, GVHD khi dùng dữ liệu quan sát | Pipeline theo thời gian và baseline có tiêu chí | CHỜ DUYỆT | PHASE_03_AI_DEVELOPMENT_PLAN |

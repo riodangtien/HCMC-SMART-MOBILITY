@@ -12,3 +12,7 @@
 | RD-08 | LR dẫn báo cáo Word 102 trang, thư mục hiện có chỉ ba DOCX | Nguồn gián tiếp ghi riêng, xin bản gốc khi cần kiểm chứng. Không coi đã đọc văn bản không được cung cấp. |
 
 Ghi nhận từ ba tài liệu ở [REFERENCES.md](REFERENCES.md). Quyết định Phase 01 dựa trên yêu cầu người dùng trực tiếp. Các vấn đề GVHD là điều kiện của công việc nghiên cứu tiếp theo.
+
+## Phase 02
+
+Người dùng đã nghiệm thu Phase 01 và phê duyệt nền tảng Phase 02. Văn Thánh với 7 cụm khảo sát và 5 trục đề xuất có trạng thái PROVISIONAL. OSM được giữ như nguồn địa lý công khai ODbL, demand là synthetic và đầu ra là simulated. Không có hiệu chỉnh hoặc xác minh hiện trường. Các vấn đề RD-02, RD-03, RD-04, RD-06 vẫn chờ GVHD hoặc người dùng xác nhận theo thẩm quyền. [Phạm vi](../research/STUDY_BOUNDARY.md).

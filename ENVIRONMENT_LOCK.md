@@ -10,3 +10,7 @@
 - Chỉ thêm gói qua `uv.lock` khi có task, ghi phiên bản trước và sau, rồi chạy nhóm test liên quan. Mốc hiện tại không cần cấu hình toàn cục cho Codex hoặc môi trường hệ thống.
 
 Tái tạo: chạy `./scripts/setup.ps1` từ gốc repo, sau đó `uv --no-config run --offline --locked --no-sync --group simulation python -m pytest -q` khi đã cài và có quyền loopback. [Tài liệu uv](https://docs.astral.sh/uv/concepts/projects/sync/).
+
+## Bổ sung Phase 02
+
+Môi trường Python/SUMO/TraCI/GIS của Phase 01 giữ nguyên. Nhóm plotting mới ghim Matplotlib 3.11.2 và khóa 6 phụ thuộc bổ sung; đối chiếu các version package từ lock trước/sau cho 0 version cũ thay đổi. Khi cần biểu đồ, dùng uv sync --locked --group simulation --group plotting. Pha kiểm thử mô phỏng chạy offline sau khi có raw, bundle và cache.

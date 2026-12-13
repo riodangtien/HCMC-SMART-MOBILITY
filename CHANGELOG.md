@@ -6,3 +6,10 @@
 - Chuyển ba tài liệu nguồn thành tài liệu nghiệp vụ, kiến trúc và phương pháp nghiên cứu.
 - Tạo cấu hình Python, quy trình setup, mạng thử, kịch bản kiểm tra và bộ skill ưu tiên.
 - Ghi trạng thái môi trường thực tế ở `ENVIRONMENT_LOCK.md` và `TEST_REPORT.md`.
+
+## Phase 02 · 2026-12-13
+
+- Tiếp tục repo Phase 01, dựng và kiểm tra mạng Văn Thánh provisional từ OSM.
+- Thêm demand theo seed, bốn vehicle type, S0 TraCI, KPI, xuất dữ liệu, snapshot và bộ chuẩn bị đặc trưng.
+- Giữ kết quả chẩn đoán tau cũ, chuỗi benchmark 100 đến 10.000, đối chiếu seed và gói bằng chứng.
+- Ghi tiêu chí đã kiểm thử, giới hạn học thuật và kế hoạch Phase 03.

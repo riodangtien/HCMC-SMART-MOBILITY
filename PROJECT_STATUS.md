@@ -1,14 +1,13 @@
-# Trạng thái dự án
+# Trạng thái HCMC Smart Mobility
 
-**Phase 01: hoàn thành trong phạm vi đã duyệt, chờ người dùng nghiệm thu.** Phương án C là hướng dài hạn. Repo mới có tri thức, 11 skill được Codex nhận diện, Python riêng và SUMO/TraCI/GIS tối thiểu kiểm thử được.
+**Phase 01 đã được người dùng nghiệm thu. Phase 02 đã hoàn thành phần nền tảng kỹ thuật và chờ nghiệm thu.** Hướng C dài hạn. Văn Thánh PROVISIONAL.
 
-| Khu vực | Trạng thái | Minh chứng |
+| Mục | Trạng thái | Dấu vết |
 |---|---|---|
-| Python/Git/Ruff/pytest | DONE | `ENVIRONMENT_LOCK.md` và `TEST_REPORT.md` |
-| SUMO/GIS và seed lặp | DONE | `reports/SMOKE_TEST_REPORT.md` |
-| Tài liệu & skill | DONE trong phạm vi Phase 01 | 20 tài liệu, `reports/SKILLS_SETUP_REPORT.md` |
-| MCP mới | N/A | Official docs và CLI/SDK đáp ứng P0/P1 |
-| S1/S2/S3 và sản phẩm | DEFERRED | Registry kế hoạch; Phase 02 cần phê duyệt |
-| Xác nhận nghiên cứu | OPEN | `docs/RESEARCH_SCOPE_DECISIONS.md` |
+| M02.1–M02.6 Môi trường, GIS, SUMO, nhu cầu, S0, KPI | DONE | Phase 01 5/5 trước sửa, pytest cuối 14/14. `reports/phase02/PHASE_02_COMPLETION_REPORT.md` |
+| M02.7 trực quan và benchmark | DONE đo. 5.000 PASS, 10.000 FAIL | `reports/phase02/SIMULATION_BENCHMARK.md` |
+| M02.8 bàn giao | DONE trong phạm vi kỹ thuật | Bằng chứng, kế hoạch Phase 03, commit cục bộ |
+| Địa bàn, dữ liệu hiện trường và hiệu chỉnh | OPEN/BLOCKED cho hiện trạng thực | `docs/RESEARCH_SCOPE_DECISIONS.md` |
+| Phase 03 | Chưa mở, chờ người dùng | `reports/phase02/PHASE_03_AI_DEVELOPMENT_PLAN.md` |
 
-Xem [backlog](TASK_BACKLOG.md), [báo cáo](reports/PHASE_01_SETUP_REPORT.md) và [bàn giao](AI_HANDOFF.md).
+[Báo cáo Phase 01](reports/PHASE_01_SETUP_REPORT.md) · [Báo cáo Phase 02](reports/phase02/PHASE_02_COMPLETION_REPORT.md) · [Bàn giao](AI_HANDOFF.md).

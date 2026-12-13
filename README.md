@@ -33,4 +33,4 @@ Chạy tại thư mục gốc của repo, dùng tên bundle và run ID mới. Nh
   ./.venv/Scripts/python.exe -m services.simulation.engine --bundle datasets/processed/van-thanh-rebuild-new --run-id s0-new --profile morning --trips 100 --seed 42
 ```
 
-Trong phiên Codex, socket TraCI loopback có thể cần phê duyệt lệnh. Không cần mạng sau khi có bundle và môi trường đã khóa. Xem [ranh giới](research/STUDY_BOUNDARY.md), [phương pháp KPI](research/S0_KPI_METHOD.md) và [báo cáo Phase 02](reports/PHASE_02_COMPLETION_REPORT.md).
+Trong phiên Codex, socket TraCI loopback có thể cần phê duyệt lệnh. Không cần mạng sau khi có bundle và môi trường đã khóa. Xem [ranh giới](research/STUDY_BOUNDARY.md), [phương pháp KPI](research/S0_KPI_METHOD.md) và [báo cáo Phase 02](reports/phase02/PHASE_02_COMPLETION_REPORT.md).

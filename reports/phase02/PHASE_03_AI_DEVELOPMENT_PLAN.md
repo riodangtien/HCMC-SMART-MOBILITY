@@ -1,0 +1,7 @@
+# Kế hoạch Phase 03 · chờ phê duyệt
+
+1. **Chốt dữ liệu và địa bàn.** Xác nhận J1–J7, nguồn OSM đã đánh dấu, kế hoạch quan sát hợp lệ và khoảng thời gian độc lập cho hiệu chỉnh và kiểm chứng. Giữ pipeline S0 có version, dùng nhiều ngày/seed khi phù hợp. Tiếp tục phân biệt bản đồ, nhu cầu tổng hợp và đo hiện trường.
+2. **Chuẩn hóa dataset.** Sử dụng `edge-series.parquet`, graph nút/cạnh/kết nối có hướng, `network_sha256` và các khoảng 60 s. Khóa trường `edge_id`, `begin_s/end_s`, tốc độ, density, entered/left và coverage. Khi densify edge-time đánh dấu thiếu dữ liệu; 0 tốc độ và không có mẫu là hai trường hợp khác nhau.
+3. **Chia theo thời gian.** Nhãn tại đúng `t+h` trên cùng cạnh, dùng embargo ít nhất bằng horizon quanh ranh train/validation/test. Fit chuẩn hóa/điền thiếu trên train. Kiểm tra split test riêng ở run hoặc ngày muộn hơn. Nếu 15/30/60 phút làm partition rỗng trên run hiện tại, thu đủ dữ liệu trước khi huấn luyện hoặc thu hẹp horizon theo phê duyệt.
+4. **Baseline và mô hình ứng viên.** Bắt đầu persistence và median theo thời gian. So với một mô hình CPU nhỏ từ scikit-learn sau thẩm định. Ghi MAE/RMSE, coverage, quy tắc MAPE gần 0, latency và seed. Chưa huấn luyện ST-GCN, dùng GPU hay triển khai điều phối.
+5. **Cửa nghiệm thu.** Phân biệt chất lượng dự báo với tác động điều khiển. Kết quả Phase 02 không có độ chính xác dự báo và không chứng minh giảm ùn tắc. Giữ S1/S2/S3 chưa triển khai cho đến khi có phạm vi được duyệt.

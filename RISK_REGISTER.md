@@ -9,3 +9,7 @@
 | R5 | RAM/VRAM hạn chế khi chạy Unity đồng thời huấn luyện | Trung bình | Baseline CPU, replay offline, đo hành lang trước mở rộng |
 | R6 | Thay đổi version GIS/SUMO làm lệch kết quả | Trung bình | Khóa phiên bản và checksum, fingerprint cấu hình, smoke cặp seed |
 | R7 | UX test thiếu đại diện hoặc có hiệu ứng học | Trung bình | Cân bằng thứ tự, công bố recruitment, mẫu thiếu và giới hạn |
+
+| R8 | Xem 5.000 chuyến đạt cổng như năng lực đường | Cao | Ghi điều kiện profile/seed, 34 teleport và 10.000 FAIL. Không dùng thay hiệu chỉnh. |
+| R9 | Giờ áp dụng cấm rẽ và chu kỳ tín hiệu OSM/SUMO thiếu dữ liệu | Cao | Chặn bảo thủ khi sinh tuyến và đánh dấu cần xác minh thực địa. |
+| R10 | Horizon AI dài làm lệch chia tập trên một run ngắn | Trung bình | Embargo, giữ trạng thái thiếu và thu đủ dữ liệu trước Phase 03. |
