@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "data_class": "simulated",
+  "table": "edge-series.parquet",
+  "unit": "one directed edge and one SUMO interval",
+  "columns": {
+    "begin_s": "inclusive simulation second",
+    "end_s": "exclusive simulation second",
+    "edge_id": "directed key in frozen network version",
+    "vehicle_seconds": "exposure for aggregation",
+    "speed_mps": "nullable, SUMO interval mean",
+    "density_veh_km": "nullable, SUMO edge density",
+    "entered_veh": "edge upstream crossing count",
+    "left_veh": "edge downstream crossing proxy",
+    "arrived_veh": "vehicles terminating on edge",
+    "waiting_vehicle_s": "nullable SUMO aggregate"
+  },
+  "partition_identity": [
+    "network_sha256",
+    "run_id",
+    "edge_id",
+    "end_s"
+  ],
+  "split_rule": "chronological within a run using interval end; final evaluation on later independent runs when available",
+  "missing_policy": "SUMO excludes empty edges; absence is not evidence of zero speed, densify against graph/time with a coverage marker",
+  "leakage_guard": "no future windows in features or fit statistics, embargo at least forecast horizon; fit on train only"
+}
