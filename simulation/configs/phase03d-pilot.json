@@ -1,0 +1,30 @@
+{
+  "version": "phase03d-pilot-1",
+  "network_sha256": "76ec65afc81fc219875c07853e5c5fbd0e2a330b76f24088c1f25fb2f5392dd5",
+  "junction": "2146838337",
+  "registry_id": "7209a8cd27fc5d00395d8ee0f1226ff2d74880e6d5c124815ed23446f9545b8d",
+  "settings": {
+    "green_min_s": 24,
+    "green_max_s": 48,
+    "yellow_s": 6,
+    "all_red_s": null,
+    "waiting_limit_s": 60,
+    "spillback_occupancy_pct": 70,
+    "period_s": 5,
+    "forecast_period_s": 60,
+    "forecast_ttl_s": 60,
+    "forecast_weight": 2.5
+  },
+  "limits": {"wall_s": 155, "controller_p95_ms": 120, "min_completion_smoke": 0.95, "max_sim_s": 4500},
+  "policies": ["fixed", "actuated", "pressure", "forecast-off", "forecast-on"],
+  "cases": [
+    {"id": "smoke", "profile": "morning", "trips": 100, "seed": 7101},
+    {"id": "offpeak", "profile": "offpeak", "trips": 500, "seed": 7102},
+    {"id": "morning", "profile": "morning", "trips": 1000, "seed": 7103},
+    {"id": "afternoon", "profile": "afternoon", "trips": 2500, "seed": 7104},
+    {"id": "dense", "profile": "dense", "trips": 1000, "seed": 7105}
+  ],
+  "additional_replay": {"case": "morning", "policy": "forecast-on"},
+  "expansion_gate": "No additional sites unless separately qualified. Main pilot requires verified fixture and smoke of all five variants with zero observed safety violations, no collisions, completion >= 95%, p95 decision latency <= 120 ms. Controller-specific congestion or trip failures remain in paired pilot.",
+  "registration_notes": "Timing limits are synthetic bounds for this exact two-green program; its six-second native yellow and lack of all-red are preserved. Fairness limit bounds configured red service, not individual trip waiting. Policies adjust green duration only. No warm-up is dropped; identical 4500 s maximum, with natural completion allowed."
+}

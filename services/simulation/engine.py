@@ -146,6 +146,7 @@ def drive(
     limit_s: int,
     wall_deadline: float,
     snapshot_limit: int,
+    control=None,
 ) -> tuple[list, dict]:
     events = {"teleport_starts": 0, "collision_vehicle_involvements": 0}
     series = []
@@ -164,6 +165,8 @@ def drive(
                 raise TimeoutError("Wall-clock simulation budget exceeded.")
             link.simulationStep()
             manifest["steps"] = second
+            if control is not None:
+                control.step(second)
             started = len(link.simulation.getDepartedIDList())
             finished = len(link.simulation.getArrivedIDList())
             teleports = link.simulation.getStartingTeleportIDList()
@@ -212,7 +215,13 @@ def drive(
 
 
 def simulate(
-    output: Path, bundle: Path, manifest: dict, limit_s: int, wall_limit: float, snapshot_limit: int
+    output: Path,
+    bundle: Path,
+    manifest: dict,
+    limit_s: int,
+    wall_limit: float,
+    snapshot_limit: int,
+    control=None,
 ) -> tuple[list, dict]:
     port = getFreeSocketPort()
     if port is None:
@@ -261,11 +270,29 @@ def simulate(
             link = connection_to_sumo(port, process)
             try:
                 manifest["traci_version"] = list(link.getVersion())
+                if control is not None:
+                    control.start(link, output, manifest)
                 result = drive(
-                    link, resource_proc, output, bundle, manifest, limit_s, deadline, snapshot_limit
+                    link,
+                    resource_proc,
+                    output,
+                    bundle,
+                    manifest,
+                    limit_s,
+                    deadline,
+                    snapshot_limit,
+                    control,
                 )
+            except (OSError, traci.exceptions.FatalTraCIError) as exc:
+                if control is not None:
+                    control.connection_lost(exc)
+                raise
             finally:
-                link.close(wait=False)
+                try:
+                    link.close(wait=False)
+                except (OSError, traci.exceptions.FatalTraCIError):
+                    if not manifest.get("signal_stop_reason"):
+                        raise
             if process.wait(timeout=15) != 0:
                 raise RuntimeError(f"SUMO exited {process.returncode}. See sumo.log.")
         finally:
@@ -285,6 +312,8 @@ def run(
     max_sim_s: int | None = None,
     wall_limit: float = 240,
     snapshot_limit: int = 120,
+    *,
+    control=None,
 ) -> dict:
     if not re.fullmatch(r"[a-z][a-z0-9-]{0,63}", run_id):
         raise ValueError("Invalid run ID.")
@@ -366,7 +395,12 @@ def run(
                 "snapshot_limit": str(snapshot_limit),
             }
         )
-        series, events = simulate(output, bundle, manifest, limit, wall_limit, snapshot_limit)
+        if control is not None:
+            manifest["signal_bundle"] = str(bundle.resolve())
+            manifest["signal_output"] = str(output.resolve())
+        series, events = simulate(
+            output, bundle, manifest, limit, wall_limit, snapshot_limit, control
+        )
         manifest["kpi"] = export_results(bundle, output, manifest["steps"], events, series)
         if manifest["kpi"]["scheduled_vehicles"] != trips:
             raise RuntimeError("Exported cohort differs from requested demand count.")
@@ -375,6 +409,10 @@ def run(
         manifest["errors"].append(f"{type(error).__name__}: {error}")
         raise
     finally:
+        if control is not None and "signal_output" in manifest:
+            control.close(manifest)
+            manifest.pop("signal_bundle", None)
+            manifest.pop("signal_output", None)
         manifest["ended_utc"] = datetime.now(UTC).isoformat()
         manifest["runtime_seconds"] = round(time.perf_counter() - start, 6)
         manifest["output_bytes_without_manifest"] = sum(
