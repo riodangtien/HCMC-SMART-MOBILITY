@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "HCMC simulation run manifest",
+  "type": "object",
+  "required": [
+    "run_id",
+    "scenario_id",
+    "seed",
+    "status",
+    "data_source",
+    "output_data_class",
+    "started_utc",
+    "source_revision",
+    "config_sha256",
+    "sumo_version",
+    "runtime_seconds",
+    "resources",
+    "observed_vehicles",
+    "kpi",
+    "errors"
+  ],
+  "properties": {
+    "run_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,63}$"
+    },
+    "scenario_id": {
+      "enum": [
+        "S0",
+        "S1",
+        "S2",
+        "S3"
+      ]
+    },
+    "seed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "status": {
+      "enum": [
+        "completed",
+        "failed"
+      ]
+    },
+    "source_revision": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "config_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "sumo_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "data_source": {
+      "type": "object"
+    },
+    "output_data_class": {
+      "const": "simulated"
+    },
+    "started_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "runtime_seconds": {
+      "type": "number",
+      "minimum": 0
+    },
+    "resources": {
+      "type": "object"
+    },
+    "observed_vehicles": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "kpi": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "errors": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

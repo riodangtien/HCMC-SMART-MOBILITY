@@ -1,0 +1,14 @@
+# Quyết định và chênh lệch phạm vi nghiên cứu
+
+| ID | Chênh lệch trong nguồn | Xử lý hiện tại và điều kiện chốt |
+|---|---|---|
+| RD-01 | ĐC ưu tiên UX/Figma và 3D giới hạn; KB/LR mô tả hệ tích hợp | Người dùng duyệt hướng C dài hạn. Giữ sản phẩm học thuật theo đề cương/GVHD. Phase 01 chỉ nền tảng. Xác nhận với GVHD trước thêm sản phẩm bắt buộc. |
+| RD-02 | ĐC nêu khu vực kết nối ga Văn Thánh; LR dùng hành lang 5–10 nút/3–5 trục, quy mô báo cáo gốc lớn hơn | Địa bàn, ranh giới và quyền dữ liệu chưa xác nhận. Đo fixture tổng hợp trước, chốt hành lang và quy mô cùng GVHD. |
+| RD-03 | ĐC dự kiến 100–200 khảo sát, 5–10 phỏng vấn, hai vòng UX. LR dự kiến 200–300 khảo sát và 20–30 UX | Giữ thông số đề cương làm tham chiếu làm việc. Chốt đề cương, phân tích mẫu và cách tuyển trước thu thật. |
+| RD-04 | ĐC nêu SUS ≥70, hiểu ≥80%, hoàn thành ≥85%; KB/LR dùng H6 SUS ≥75 và chấp nhận ≥50% | Lưu cả hai bộ mục tiêu với xuất xứ. GVHD cần chọn ngưỡng chính, phụ và định nghĩa acceptance trước phân tích. |
+| RD-05 | KB ghi BPR trung mô, 120 nút, 48 trục, 500.000 tác tử của nguồn S1; LR đề xuất SUMO vi mô nhỏ | Xem quy mô/hiệu quả nguồn S1 là số liệu tham chiếu. Không dùng thay dữ liệu quan sát hoặc kết quả chạy mới. Calibration và cách đối chiếu phương pháp chờ dữ liệu. |
+| RD-06 | LR đề xuất 30 seed × 4 scenario và mốc 20 tuần, ĐC tập trung kiểm thử UX và lịch học thuật | Giữ 120 lượt ngoài Phase 01. Chốt kế hoạch thí nghiệm, độ chính xác mong muốn và kinh phí/thời gian trước đăng ký chạy. |
+| RD-07 | KB/LR mô tả CMS/DPLA với ngưỡng và quy tắc chi tiết, có mục đánh dấu đề xuất | Giữ nghiên cứu giả lập. Chưa duyệt ánh xạ CMS, ngưỡng tắt, biên không thua kém và ràng buộc ưu tiên. |
+| RD-08 | LR dẫn báo cáo Word 102 trang, thư mục hiện có chỉ ba DOCX | Nguồn gián tiếp ghi riêng, xin bản gốc khi cần kiểm chứng. Không coi đã đọc văn bản không được cung cấp. |
+
+Ghi nhận từ ba tài liệu ở [REFERENCES.md](REFERENCES.md). Quyết định Phase 01 dựa trên yêu cầu người dùng trực tiếp. Các vấn đề GVHD là điều kiện của công việc nghiên cứu tiếp theo.

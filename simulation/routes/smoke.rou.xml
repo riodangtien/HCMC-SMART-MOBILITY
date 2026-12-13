@@ -1,0 +1,13 @@
+<routes>
+  <vType id="test_car" vClass="passenger" speedFactor="1" sigma="0"/>
+  <route id="horizontal" edges="west_in east_out"/>
+  <route id="vertical" edges="south_in north_out"/>
+  <vehicle id="car_01" type="test_car" route="horizontal" depart="0"/>
+  <vehicle id="car_02" type="test_car" route="vertical" depart="1"/>
+  <vehicle id="car_03" type="test_car" route="horizontal" depart="3"/>
+  <vehicle id="car_04" type="test_car" route="vertical" depart="4"/>
+  <vehicle id="car_05" type="test_car" route="horizontal" depart="6"/>
+  <vehicle id="car_06" type="test_car" route="vertical" depart="7"/>
+  <vehicle id="car_07" type="test_car" route="horizontal" depart="9"/>
+  <vehicle id="car_08" type="test_car" route="vertical" depart="10"/>
+</routes>

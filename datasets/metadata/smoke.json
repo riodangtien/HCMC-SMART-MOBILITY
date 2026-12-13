@@ -1,0 +1,13 @@
+{
+  "dataset_id": "phase01-smoke-fixture",
+  "data_class": "synthetic",
+  "source": "Hand-authored fictional traffic fixture and independent GeoJSON CRS sample",
+  "contains_personal_data": false,
+  "real_world_study_area": false,
+  "inputs": [
+    "simulation/networks/smoke.nod.xml",
+    "simulation/networks/smoke.edg.xml",
+    "simulation/routes/smoke.rou.xml",
+    "datasets/synthetic/smoke.geojson"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "protocol_version": 1,
+  "scenarios": [
+    {
+      "id": "S0",
+      "inherits": null,
+      "policy": "fixed-time",
+      "status": "fixture-ready",
+      "config": "simulation/configs/smoke.sumocfg"
+    },
+    {
+      "id": "S1",
+      "inherits": "S0",
+      "policy": "adaptive-signal",
+      "status": "planned"
+    },
+    {
+      "id": "S2",
+      "inherits": "S1",
+      "policy": "routing-and-departure-advice",
+      "status": "planned"
+    },
+    {
+      "id": "S3",
+      "inherits": "S2",
+      "policy": "dynamic-journey-priority",
+      "status": "planned"
+    }
+  ]
+}

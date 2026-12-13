@@ -1,0 +1,14 @@
+<configuration>
+  <input>
+    <net-file value="smoke.net.xml"/>
+    <route-files value="smoke.rou.xml"/>
+  </input>
+  <time>
+    <begin value="0"/>
+    <end value="240"/>
+    <step-length value="1"/>
+  </time>
+  <processing>
+    <time-to-teleport value="-1"/>
+  </processing>
+</configuration>
