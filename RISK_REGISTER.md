@@ -1,0 +1,11 @@
+# Sổ rủi ro
+
+| ID | Rủi ro | Mức | Giảm thiểu và chủ thể quyết định |
+|---|---|---|---|
+| R1 | Đề cương và lộ trình khác sản phẩm/cỡ mẫu/SUS | Cao | Giữ bất đồng trong RD-01–RD-08; nhóm/GVHD xác nhận trước thực nghiệm |
+| R2 | Mạng hư cấu bị hiểu là giao thông TP.HCM | Cao | Fixture và manifest gắn nhãn, tách khỏi datasets quan sát; nhóm nghiên cứu giữ truy xuất nguồn |
+| R3 | Tải package/loopback bị giới hạn theo phiên | Trung bình | Giữ cache, uv.lock, thực hiện phép thử offline dưới phê duyệt lệnh khi cần. |
+| R4 | Bộ phận giao diện hoặc ưu tiên tiết lộ thông tin cá nhân | Cao | Dùng tài khoản và hành trình tổng hợp; phê duyệt riêng cho khảo sát thật |
+| R5 | RAM/VRAM hạn chế khi chạy Unity đồng thời huấn luyện | Trung bình | Baseline CPU, replay offline, đo hành lang trước mở rộng |
+| R6 | Thay đổi version GIS/SUMO làm lệch kết quả | Trung bình | Khóa phiên bản và checksum, fingerprint cấu hình, smoke cặp seed |
+| R7 | UX test thiếu đại diện hoặc có hiệu ứng học | Trung bình | Cân bằng thứ tự, công bố recruitment, mẫu thiếu và giới hạn |

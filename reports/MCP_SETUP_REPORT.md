@@ -1,0 +1,18 @@
+# Đánh giá và thiết lập MCP
+
+**HCMC Smart Mobility · Phase 01 · 13/12/2026 (Asia/Bangkok)**
+
+**Quyết định: thêm 0 server.** P0/P1 dùng hướng dẫn chính thức, Git, SUMO/TraCI và GeoPandas cục bộ. File `.codex/config.toml` cấp repo được tạo với ghi chú, không chứa server, hay override sandbox/approval. OpenAI hỗ trợ cấu hình này với repository đáng tin cậy. Không có cấu hình cũ ở workspace mới để sao lưu. Lần thay đổi tương lai phải lưu bản cấu hình liên quan trong phạm vi được phép và dùng bản phát hành ghim. [Tài liệu Codex MCP](https://developers.openai.com/codex/mcp).
+
+| Nhu cầu | Nguồn / phiên bản quan sát | Cách tích hợp được xác minh từ tài liệu | Quyết định Phase 01 |
+|---|---|---|---|
+| Tra cứu tài liệu | Upstash Context7 MCP `4.9.9`, MIT | Package `@upstash/context7-mcp`, stdio hoặc dịch vụ bên ngoài theo tài liệu. Release trên repo của nhà cung cấp. [Nguồn](https://github.com/upstash/context7). [Release](https://github.com/upstash/context7/releases/tag/@upstash/context7-mcp@4.9.9). | Dùng Web công khai và docs gốc. Chỉ cân nhắc MCP nếu có nhu cầu lặp lại và phê duyệt outbound. |
+| GitHub | GitHub MCP Server `2.3.0`, MIT | Remote chính thức hoặc server cục bộ từ release, cần quyền GitHub. [Nguồn](https://github.com/github/github-mcp-server). [Release](https://github.com/github/github-mcp-server/releases/tag/v2.3.0). | Git local đủ, chưa cấu hình remote hoặc đăng nhập. |
+| Playwright | Microsoft MCP `0.0.87`, Apache-2.0 | `@playwright/mcp` qua npm/stdio, pin version. Browser binary tương ứng cần được thử riêng. [Release](https://github.com/microsoft/playwright-mcp/releases/tag/v0.0.87). | Hoãn. Ưu tiên `@playwright/test` và browser của repo ở mốc UI. |
+| Figma | Hosted/desktop do Figma cung cấp, không thấy bản semver hosted; chỉ điều khoản nhà cung cấp áp dụng trong phạm vi khảo sát | Remote `mcp.figma.com` hoặc server desktop theo docs; có giới hạn tài khoản và quyền. [Figma MCP](https://developers.figma.com/docs/figma-mcp-server/). | Hoãn tài khoản và MCP. Nhóm có thể dùng thiết kế trực tiếp ở mốc UX. |
+| Unity | Unity hướng dẫn CLI thay cho in-Editor MCP trong `com.unity.ai.assistant`; nền Editor Phase 00 là `6000.3.6f1` | Kiểm tra Unity CLI/Pipeline chính thức và khả năng tương thích Editor khi mở mốc 3D. Chưa chọn phiên bản package, giấy phép hoặc chi phí cần rà soát ở mốc đó. [Unity](https://docs.unity.com/en-us/unity-cli/replace-mcp-server-unity-cli). | Chưa mở Hub, Editor, CLI hay cài MCP. |
+| PostgreSQL/PostGIS | PostgreSQL License; PostGIS nguồn upstream. Chưa chọn bản DB | Dùng SQL/psql hoặc driver được duyệt vào instance thử có giới hạn quyền. [PostgreSQL](https://www.postgresql.org/about/licence/). [PostGIS](https://postgis.net/documentation/). | Chưa có DB mục tiêu, chưa chọn MCP. File đủ cho Phase 01. |
+| GIS | GeoPandas `1.2.1`, BSD-3-Clause, nguồn package chính thức | Python/CLI đọc file trong repo, GeoPandas và pyogrio thực thi kiểm tra I/O/CRS. [GeoPandas](https://geopandas.org/en/stable/getting_started/install.html). | SDK local đã dùng. |
+| SUMO/TraCI | Eclipse SUMO `1.29.0`, upstream EPL-2.0; xem điều khoản thay thế/GPL tại upstream khi phân phối | Wheel Windows khóa bản, dùng CLI và TraCI loopback, không cần MCP. [SUMO source](https://github.com/eclipse-sumo/sumo). [TraCI](https://eclipse.dev/sumo/docs/TraCI/). | Dùng SDK/CLI, ghi kết quả trong smoke report. |
+
+Node REPL và Web có sẵn là công cụ tái dùng. Blender và InDesign giữ trạng thái bridge lỗi ghi nhận ở Phase 00, ngoài đường găng. Bài kiểm thử kết nối server mới có trạng thái **N/A** vì không thêm server. Không gọi login, không lưu token, không chạy package MCP từ tìm kiếm.
