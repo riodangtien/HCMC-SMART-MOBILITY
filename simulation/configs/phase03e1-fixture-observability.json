@@ -1,0 +1,9 @@
+{
+  "id":"03E.1-fixture-full-edge-observability",
+  "seed":85121,
+  "load":360,
+  "arms":[["R1",0,0],["R2",0.75,0.50],["R2",1,1]],
+  "scope":"Separate prospective diagnostic after the primary pilot. Same fixture and demand procedure, alternate branches both subscribed. No tuning and no merge with primary pilot.",
+  "measures":["short-in","short-out","long-in","long-out"],
+  "report":"Entries, total stopped seconds from SUMO edgeData and halted vehicles sampled every closed minute. Congestion movement may occur with or without lower total delay."
+}
