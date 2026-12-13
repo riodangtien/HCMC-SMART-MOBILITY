@@ -19,3 +19,17 @@ Script setup cài Python và phụ thuộc vào thư mục dự án. Cần mạn
 - [Điểm vào](docs/PROJECT_OVERVIEW.md), [kiến trúc](docs/SYSTEM_ARCHITECTURE.md) và [lộ trình](docs/MASTER_ROADMAP.md).
 - [Giao thức thí nghiệm](docs/EXPERIMENT_PROTOCOL.md), [KPI](docs/KPI_DEFINITIONS.md) và [nguồn tham chiếu](docs/REFERENCES.md).
 - [Trạng thái](PROJECT_STATUS.md), [backlog](TASK_BACKLOG.md) và [bàn giao](AI_HANDOFF.md).
+
+## Phase 02 · S0 Văn Thánh
+
+Phạm vi PROVISIONAL. Nhu cầu và đội xe là giả định tổng hợp, kết quả thuộc lớp mô phỏng. Dữ liệu OSM gốc có SHA-256 trong datasets/metadata/van-thanh-study.json; có thể đặt lại tệp từ gói bàn giao trong datasets/raw/van-thanh.osm.xml.
+
+From the repo root, activate the locked environment (add plotting only for report generation).
+  uv sync --locked --group simulation --group plotting
+
+Rebuild with new bundle and run IDs:
+  ./.venv/Scripts/python.exe -m scripts.prepare_network --target datasets/processed/van-thanh-rebuild-new
+  ./.venv/Scripts/python.exe -m scripts.validate_network --bundle datasets/processed/van-thanh-rebuild-new --raw datasets/raw/van-thanh.osm.xml
+  ./.venv/Scripts/python.exe -m services.simulation.engine --bundle datasets/processed/van-thanh-rebuild-new --run-id s0-new --profile morning --trips 100 --seed 42
+
+Trong phiên Codex, socket TraCI loopback có thể cần phê duyệt lệnh. Không cần mạng sau khi có bundle và môi trường đã khóa. Xem [ranh giới](research/STUDY_BOUNDARY.md), [phương pháp KPI](research/S0_KPI_METHOD.md) và [báo cáo Phase 02](reports/PHASE_02_COMPLETION_REPORT.md).
