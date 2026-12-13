@@ -1,0 +1,14 @@
+{
+  "version": "phase03c-v2-coverage-plan-v1",
+  "data_class": "simulated",
+  "condition": "Registered after observing only simulation quality gates, before any forecast fit or final scoring. Independently add missing morning profile at 2500 and replicate eligible off-peak 5000. Retain both failed morning 5000 cases in the original ledger.",
+  "resource_limits": {"min_host_ram_gib": 1.5, "min_disk_gib": 10, "wall_s_per_run": 160},
+  "phases": {"pilot_min_accepted": 1, "pilot_total_wall_s_max": 160},
+  "quality": {"completion_min": 0.95, "teleports_per_trip_max": 0.02, "collision_vehicle_involvements_max": 0},
+  "cases": [
+    {"stage": "pilot", "split": "train", "profile": "morning", "trips": 2500, "seed": 4201, "fallback_seed": 24201},
+    {"stage": "extension", "split": "validation", "profile": "offpeak", "trips": 2500, "seed": 5201, "fallback_seed": 25201},
+    {"stage": "extension", "split": "test", "profile": "morning", "trips": 2500, "seed": 6201, "fallback_seed": 26201},
+    {"stage": "extension", "split": "test", "profile": "offpeak", "trips": 5000, "seed": 6202, "fallback_seed": 26202}
+  ]
+}
