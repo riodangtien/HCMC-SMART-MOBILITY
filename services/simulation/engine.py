@@ -3,6 +3,7 @@
 import argparse
 import hashlib
 import json
+import math
 import platform
 import re
 import shutil
@@ -287,7 +288,12 @@ def run(
 ) -> dict:
     if not re.fullmatch(r"[a-z][a-z0-9-]{0,63}", run_id):
         raise ValueError("Invalid run ID.")
-    if (max_sim_s is not None and max_sim_s < 1) or wall_limit <= 0 or snapshot_limit < 0:
+    if (
+        (max_sim_s is not None and max_sim_s < 1)
+        or not math.isfinite(wall_limit)
+        or wall_limit <= 0
+        or snapshot_limit < 0
+    ):
         raise ValueError("Invalid runtime limits.")
     output = output_root / run_id
     output.mkdir(parents=True, exist_ok=False)

@@ -1,11 +1,13 @@
 """Export a directed graph and a leakage-aware split plan for later forecasting."""
 
 import argparse
+import json
 from pathlib import Path
 
 import pandas as pd
 import sumolib
 
+from scripts.prepare_network import sha256
 from scripts.run_smoke import write_json
 from services.simulation.kpi import export_frame
 
@@ -40,7 +42,11 @@ def chronological_plan(timestamps: list[int], horizon_s: int) -> dict:
 
 
 def prepare_features(bundle: Path, run: Path, output: Path, horizon_s: int) -> dict:
-    graph = sumolib.net.readNet(str(bundle / "network.net.xml"))
+    network_path = bundle / "network.net.xml"
+    manifest = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
+    if manifest["status"] != "completed" or manifest["network_sha256"] != sha256(network_path):
+        raise ValueError("Feature export requires a completed run from this network.")
+    graph = sumolib.net.readNet(str(network_path))
     nodes = pd.DataFrame(
         [
             {"node_id": node.getID(), "x_m": node.getCoord()[0], "y_m": node.getCoord()[1]}
@@ -76,7 +82,8 @@ def prepare_features(bundle: Path, run: Path, output: Path, horizon_s: int) -> d
         ("edge-features", frame),
     ):
         export_frame(output, name, table)
-    plan["source_run_id"] = run.name
+    plan["source_run_id"] = manifest["run_id"]
+    plan["network_sha256"] = manifest["network_sha256"]
     plan["graph"] = {"nodes": len(nodes), "edges": len(links), "adjacencies": len(adjacency)}
     write_json(output / "temporal-split.json", plan)
     return plan

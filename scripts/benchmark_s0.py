@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 from scripts.run_smoke import ROOT, write_json
@@ -35,6 +36,8 @@ def evaluate(manifest: dict) -> list[str]:
 
 
 def benchmark(bundle: Path, output_root: Path, prefix: str, profile: str, seed: int) -> dict:
+    if not re.fullmatch(r"[a-z][a-z0-9-]{0,56}", prefix):
+        raise ValueError("Invalid benchmark prefix.")
     loads = load_inputs()[1]["load_steps"]
     result_path = output_root / f"{prefix}-benchmark.json"
     with result_path.open("x", encoding="utf-8") as output:
