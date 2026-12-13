@@ -1,0 +1,7 @@
+# Giao diện dự báo offline
+
+`ForecastEngine.load(path, registry_id=..., trusted_local=True)` tải artifact HistGB H5/H15 đã chọn. Yêu cầu đường dẫn local có provenance nội bộ, Registry ID được ghim bên ngoài, xác minh SHA-256, containment thư mục, data/graph/model version và Python/scikit-learn version. Chỉ đọc joblib sau các bước đó. Torch dùng state_dict weights_only trong workflow đánh giá offline.
+
+`validate(request)` kiểm tra timestamp ISO 8601 có offset, gốc ở phút tròn, `feature_end ≤ as_of ≤ feature_end + 2 phút`, ID cạnh, horizon, version/checksum và schema. Clock Historical Median lấy giờ địa phương theo offset do caller cung cấp. Caller phải cung cấp feature đã đóng theo thời gian và đúng graph. Python `predict(request)` và `batch_predict(requests)` trả kết quả cùng thứ tự, gom theo horizon. Artifact lỗi, dự báo lỗi hoặc thiếu coverage tĩnh hạ cấp Persistence nếu tốc độ gốc hợp lệ. Thiếu tốc độ trả UNKNOWN. Payload, phiên bản, timestamp hoặc ID sai trả UNAVAILABLE. UNKNOWN và UNAVAILABLE có `speed_mps: null`. Logger chỉ ghi loại lỗi và horizon.
+
+Smoke với artifact thực trả AVAILABLE cho H5/H15, UNKNOWN khi tốc độ thiếu, UNAVAILABLE khi checksum graph sai. Khi model chính vắng, cùng feature tốc độ 9,82 m/s trả FALLBACK 9,82 m/s. Tốc độ 0 hợp lệ được kiểm riêng. Train và holdout đồ thị giữ interface offline, không mở API hoặc dịch vụ. [Bài kiểm thử](PHASE_03C_TEST_REPORT.md)

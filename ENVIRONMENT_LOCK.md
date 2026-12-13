@@ -14,3 +14,7 @@ Tái tạo: chạy `./scripts/setup.ps1` từ gốc repo, sau đó `uv --no-conf
 ## Bổ sung Phase 02
 
 Môi trường Python/SUMO/TraCI/GIS của Phase 01 giữ nguyên. Nhóm plotting mới ghim Matplotlib 3.11.2 và khóa 6 phụ thuộc bổ sung; đối chiếu các version package từ lock trước/sau cho 0 version cũ thay đổi. Khi cần biểu đồ, dùng uv sync --locked --group simulation --group plotting. Pha kiểm thử mô phỏng chạy offline sau khi có raw, bundle và cache.
+
+## Lock Phase 03C · 13/12/2026
+
+Group `deep-learning` khóa `torch==2.9.1+cpu` cho Windows AMD64, index PyTorch CPU chỉ dùng cho torch. Env `.runtime/phase03c-dl` tách `.venv`. Python 3.12.15, SUMO/TraCI 1.29.0, scikit-learn 1.10.0. Lockfile hiện tại SHA-256 `9ac3c2b047a14c0f5a03bf2f10b5503b73678cb956ba3ee43209dcdcf2440536`. Dòng lock ở phần trước ghi mốc Phase 01. [Lệnh tái tạo](reports/phase03c/EVIDENCE_INDEX.md) · [Báo cáo môi trường](reports/phase03c/DEEP_LEARNING_ENVIRONMENT.md)

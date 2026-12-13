@@ -18,3 +18,15 @@
 | R12 | MAPE méo vì tốc độ gần 0 và coverage thấp | Cao | MAE/RMSE/WAPE, công bố ngưỡng MAPE và hai mẫu số coverage |
 | R13 | Thiếu test tải 5.000, lựa chọn bằng gate có thể gây selection bias | Cao | Lưu run bị loại, không mở rộng tuyên bố test beyond 2.500 |
 | R14 | Nạp nhầm model hoặc nhầm thứ tự graph | Trung bình | Dataset/feature/version/checksum và trusted-local, kiểm tra keys |
+
+## Phase 03C · rủi ro còn lại
+
+| Vấn đề | Tác động | Theo dõi |
+|---|---|---|
+| Cổng chất lượng loại run tải lớn | Thiên lệch về run đủ cổng và thiếu morning/afternoon 5.000 | Giữ ledger, chỉ định tải và profile độc lập cho đợt bổ sung sau |
+| Chỉ bốn run có H15 trong cohort tám mô hình | Bootstrap mang tính mô tả | Báo cáo run-level và coverage, tăng replication đã đăng ký |
+| J1–J7 provisional, spatial có thể đi ngang cao độ | Liên kết dự báo chưa mô tả đúng đường thực | Chốt khảo sát và vùng với GVHD |
+| Snapshot pha và telemetry thiếu | Fallback hoặc UNKNOWN | Đo source availability/latency trước tích hợp |
+| Artifact joblib | Có thể chạy code nếu sai nguồn | Chỉ artifact nội bộ, pin registry và SHA-256 trước load |
+
+[Giới hạn Phase 03C](reports/phase03c/REMAINING_BLOCKERS.md)

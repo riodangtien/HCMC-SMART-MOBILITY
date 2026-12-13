@@ -28,3 +28,7 @@ An toàn: Không phát hành bộ khảo sát/quan sát có thể nhận diện;
 Đọc KPI trong fixture và mô tả cohort, thời gian, units và ý nghĩa của so sánh kỹ thuật.
 
 Tài liệu chính thức: [Pandas User Guide](https://pandas.pydata.org/docs/user_guide/index.html).
+
+## Phase 03C
+
+Ghép khóa theo run, cạnh, thời điểm và horizon trước khi tính sai số, kiểm số mẫu chung và chỉ loại dòng theo quy tắc đã đăng ký. Báo sai số ghép cặp theo run. Bootstrap cả run, ghi mẫu nhỏ là mô tả. Chốt vị trí, nhóm, mẫu số grid và quy tắc MAPE trước khi đọc holdout. Dùng `python -B -m pytest tests/test_phase03c.py -k "metrics or exact_target or independent"`. [Forecast accuracy](https://otexts.com/fpp3/accuracy.html).

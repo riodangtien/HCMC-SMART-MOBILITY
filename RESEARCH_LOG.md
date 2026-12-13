@@ -11,3 +11,7 @@ Nhận nghiệm thu Phase 01. Chạy lại 5 test. Thu snapshot đường OSM c�
 ## Phase 03A–03B
 
 Người dùng nghiệm thu kỹ thuật Phase 02. Audit bản forecast gốc, nonzero/zero/null và khoảng cuối. Chẩn đoán thêm với cutoff 6.300 s, không can thiệp cấu hình demand hay xóa lượt trước. Phê duyệt kỹ thuật pilot và ghi 19 lượt sinh, gồm 16 được nhận. Thiết kế đánh giá toàn run độc lập, đào tạo CPU. Phân tích bootstrap theo run mô tả; chưa có ý nghĩa thống kê hay kết luận thực địa. [Bàn giao](reports/phase03ab/PHASE_03AB_COMPLETION_REPORT.md).
+
+## 13/12/2026 · Phase 03C
+
+Dataset mô phỏng V2 tăng từ 16 run của V1 lên 30 run với holdout mới năm run. Tập tám mô hình có 4.555/3.074 khóa. LSTM H5 và STGCN H15 có MAE thấp nhất trên khóa chung; ablation chưa củng cố lợi ích graph. Lưu phân tích cluster run và coverage riêng trước khi suy luận. ARIMA, LSTM và STGCN có implementation nội bộ hoặc API chính thức, GRU và DCRNN để đọc mở rộng. [Báo cáo phương pháp](reports/phase03c/STGCN_ARCHITECTURE.md) · [Phân tích](reports/phase03c/AI_STATISTICAL_ANALYSIS.md)

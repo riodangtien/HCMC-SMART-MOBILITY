@@ -43,4 +43,24 @@
 | M03B.5 | Visuals | DONE | Biểu đồ đo và bản đồ |
 | M03B.6 | QA/repro | DONE | 23/23, 1.305.600 dự báo khớp tolerance |
 | M03B.7 | Bàn giao | DONE kỹ thuật | 15 hồ sơ, ZIP, Git và kế hoạch 03C |
-| M03C.1 | Thêm dữ liệu và nghiên cứu nâng cao | CHỜ DUYỆT | Người dùng nghiệm thu, nguồn và phạm vi |
+
+
+## Milestones Phase 03C
+
+| ID | Kết quả | Trạng thái |
+|---|---|---|
+| M03C.1 | Preflight và audit, 23/23 | DONE |
+| M03C.2 | Dataset V2, 30 run | DONE |
+| M03C.3 | Quality gate và final holdout 5 run | DONE với giới hạn coverage |
+| M03C.4 | Runtime deep-learning CPU riêng | DONE |
+| M03C.5 | ARIMA, 41 cạnh đủ fit | DONE |
+| M03C.6 | LSTM CPU | DONE |
+| M03C.7 | STGCN 64 cạnh | DONE |
+| M03C.8 | Ablation và learning curve validation | DONE |
+| M03C.9 | 8 mô hình trên cohort chung | DONE |
+| M03C.10 | Inference offline có fallback | DONE |
+| M03C.11 | 34/34 và reproducibility | DONE |
+| M03C.12 | 19 báo cáo, chỉ mục, ZIP và local Git | DONE kỹ thuật |
+| M03D.1 | Kế hoạch controller SUMO và xác nhận ràng buộc | Chờ nghiệm thu và phê duyệt |
+
+[Báo cáo nghiệm thu Phase 03C](reports/phase03c/PHASE_03C_COMPLETION_REPORT.md)

@@ -36,3 +36,11 @@
 | D-022 | Chỉ full minute và dùng exact feature/label, không zero-fill nguồn thiếu | Audit Phase 02 cho thấy khoảng cuối dài 2 giây và 6 speed null |
 | D-023 | 5 baseline CPU, 2 horizon, thống kê mô tả theo run | Không dùng test để tuning hoặc cài framework/GPU |
 | D-024 | Giữ lineage, dùng Parquet và model checksum | Tái dựng byte-identical dataset và toàn bộ predictions trong dung sai |
+
+## Phase 03C · 13/12/2026
+
+- Chia whole-run, loại test AB và chọn bằng validation trước khi mở holdout V2. Giữ cả lượt fail, mở đợt bổ sung theo cổng mô phỏng để phủ morning 2.500 và offpeak 5.000.
+- Giữ HistGB toàn mạng theo ngưỡng validation, Persistence chỉ khi tốc độ gốc hợp lệ. Chạy LSTM/STGCN quy mô 64 cạnh trên CPU, DCRNN/GRU và controller ở mức nghiên cứu hoặc thiết kế tiếp.
+- Chỉ số graph và mẫu số holdout công bố cùng sai số. Không xem MAE là kết quả can thiệp.
+
+[Registry và lựa chọn](reports/phase03c/MODEL_SELECTION_REPORT.md)

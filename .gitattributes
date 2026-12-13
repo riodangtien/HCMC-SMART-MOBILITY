@@ -2,3 +2,6 @@
 *.png binary
 *.zip binary
 *.docx binary
+# These two plans were registered by their original file bytes in immutable run ledgers.
+simulation/configs/phase03c-v2-plan.json -text whitespace=cr-at-eol
+simulation/configs/phase03c-v2-coverage-plan.json -text whitespace=cr-at-eol
