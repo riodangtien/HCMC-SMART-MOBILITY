@@ -1,0 +1,23 @@
+{
+  "version": "03E.0.1",
+  "network": "synthetic-chain-v1",
+  "profiles": {"morning": [0.67, 0.48], "afternoon": [0.30, 0.53]},
+  "loads": [500, 1000, 2500],
+  "policies": ["fixed", "actuated", "pressure", "forecast-off", "forecast-on"],
+  "development": [{"profile":"morning","load":500,"seed":83201}],
+  "validation": [{"profile":"afternoon","load":1000,"seed":83202}],
+  "independent_seeds": [83211, 83212],
+  "demand_horizon_s": 1500,
+  "max_steps": 2400,
+  "wall_limit_s": 100,
+  "snapshot_limit": 40,
+  "coordinate": {"threshold": 0.55, "max_penalty": 2.5},
+  "forecast": {"identity":"synthetic-edge-minute-persistence","control_horizon_min":5,"evaluation_horizons_min":[5,15],"weight":2.5,"minimum_vehicle_samples":15,"ttl_s":60,"period_s":60,"min_phase_contrast":0.10},
+  "timings": {"green_min_s":10,"green_max_s":26,"yellow_s":3,"all_red_s":2,"waiting_limit_s":36,"spillback_occupancy_pct":70,"period_s":5},
+  "occupancy": {"car":1.5,"motorcycle":1.1,"bus":22,"ambulance":2},
+  "sensitivity_weights": {"car":1,"motorcycle":1,"bus":1.25,"ambulance":1},
+  "capacity": {"headway_s":2.0},
+  "primary": "scheduled_to_arrival_mean_s over completed cohort with completion and all-scheduled restricted delay lower bound",
+  "fail_gate": "Stop expansion on dev or validation failure, actual signal violation, collision or missing cohort and timeline. Incomplete trips and teleports reported. Independent actual safety failure stops subsequent cases.",
+  "exclusions": "5000 and 10000 excluded. HistGB pinned to Văn Thánh V2. Pressure is local. Forecast-off/on share downstream coordination. No route or class priority control."
+}
