@@ -76,3 +76,18 @@
 | E0-08 | Catalog/replay v2 có kiểm hash, hỗ trợ v1 theo chế độ đọc. |
 | E0-09 | Chuẩn bị Track A, chưa tuyển hoặc thu thập. |
 | E0-10 | Dừng ở nghiệm thu 03E.0. Mở 03E.1 cần phê duyệt. |
+
+## Phase 03E.1
+
+| Mã | Quyết định |
+|---|---|
+| E1-01 | Giữ nguyên Word, V2, lock, HistGB và bằng chứng Phase 03E.0. |
+| E1-02 | Graph có hướng theo lane connection, vClass và guards OSM; A*/Yen có budget. |
+| E1-03 | Định tuyến theo snapshot tại query; zero tốc độ có penalty ghi rõ. |
+| E1-04 | HistGB pin trên V2, fallback theo cạnh. Fixture không chạy model V2. |
+| E1-05 | ETA theo cohort/censoring; ổn định BLOCKED, xanh proxy chiều dài. |
+| E1-06 | TraCI giữ destination, stop, lane-current/turn, cooldown và fail-stop. |
+| E1-07 | 40 run ghép cặp, tách participation/compliance và hai mạng. |
+| E1-08 | Giữ kết quả bất lợi, đo concentration và branch queues riêng. |
+| E1-09 | S2-ROUTING-PILOT và replay v3, S2 đầy đủ còn planned. |
+| E1-10 | Dừng 03E.1; Track A giữ chuẩn bị, 03E.2 chờ duyệt. |

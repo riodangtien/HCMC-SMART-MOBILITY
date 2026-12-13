@@ -30,3 +30,7 @@ Preflight 34/34. Suite cuối 53/53, có fixture native all-red, dữ liệu sta
 ## Phase 03D.5 · regression audit
 
 53 passed in 24.87s, Python 3.12.15 / SUMO-TraCI 1.29.0. Model H5/H15 và ZIP Phase 03C/03D khớp SHA. Không đổi source code. [Báo cáo audit](reports/phase03d5/PROJECT_PROGRESS_AUDIT.md)
+
+## Phase 03E.1
+
+67/67 trước thay đổi, 78/78 cuối kỳ. Chạy riêng route legality, ETA, choice eligibility và legacy replay. Chạy replica fixture, ngắt socket TraCI thật và đối chiếu hash, 40 run độc lập với output giữ nguyên. Xem [báo cáo test](reports/phase03e1/PHASE_03E1_TEST_REPORT.md).

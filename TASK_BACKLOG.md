@@ -100,3 +100,7 @@
 ## Phase 03E.0
 
 M03E0.1–M03E0.14 có Requirement ID, acceptance, tình trạng trước/sau và nguồn commit trong [ledger](reports/phase03e0/RTM_MILESTONES.csv). M03E0.5 chỉ qua gate nhiều nút tổng hợp. M03E0.13 chỉ hoàn tất tài liệu. M03E0.14 chờ người dùng nghiệm thu. 03E.1 chưa bắt đầu.
+
+## Phase 03E.1
+
+M03E1.1–M03E1.14 ghi tại [RTM milestone ledger](reports/phase03e1/RTM_MILESTONES.csv). Routing-only đạt kiểm thử kỹ thuật; thẻ ổn định BLOCKED, xanh nhất proxy, H15 chưa nghiệm thu pilot. Nghiệm thu 03E.1 và duyệt 03E.2 còn chờ người dùng.

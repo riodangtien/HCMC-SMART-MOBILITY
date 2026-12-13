@@ -31,3 +31,7 @@ Trong phạm vi một site, 25 lượt ghép seed, cùng nhu cầu. Hai teleport
 ## Phase 03E.0 · 13/12/2026
 
 OSM/SUMO audit ánh xạ 7 điểm, 52 TLS và một site đủ điều kiện. 53/53 preflight, 67/67 sau code. 60 runs độc lập fixture, 4 runs bổ sung HistGB tại một nút V2. Forecast-on có 36 approval khác tại feedback giống nhau nhưng thời gian trung bình chuyến hoàn thành tăng 3,746 s so với forecast-off. Phase 03D seed 7104 duy trì kết quả bất lợi và không quy nguyên nhân khi thiếu trajectory hoàn chỉnh. Người tham gia Track A chưa được tuyển.
+
+## Phase 03E.1 · 14/12/2026
+
+40 lượt pilot độc lập ghép theo seed và lịch, cả hai mạng giữ đèn cố định. R2 cải thiện cohort trên fixture, nhưng trên V2 R2 không áp reroute; R3 áp năm lần và mean cặp +0,127 s so R2. Các kết quả đều thuộc mô phỏng, giữ 03E.0 và hai nguồn Word nguyên trạng.

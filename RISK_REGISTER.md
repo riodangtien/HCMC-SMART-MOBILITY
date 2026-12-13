@@ -64,3 +64,14 @@
 | Occupancy và sức chứa thiếu nguồn thực | Giữ null cho tham số thực địa, giả định fixture đăng ký và có provenance. |
 | Bằng chứng cũ và code đổi giữa thử nghiệm | Giữ artifacts, ghi Git và tái lập hai arms theo code bàn giao. |
 | Thu thập Track A khi chưa duyệt | Chỉ lưu mẫu trống; chờ ethics và GVHD. |
+
+## Phase 03E.1
+
+| Rủi ro | Kiểm soát |
+|---|---|
+| Tuyến rẽ hoặc làn không hợp lệ | Kết nối có hướng, vClass, attention current edge/lane, prefix và SUMO acceptance. |
+| Chuyển ùn tắc khi nhiều phương tiện cùng chọn | EdgeData, queue từng nhánh, paired-group effect và cohort chưa hoàn thành. |
+| HistGB có miền phủ hẹp | Giữ pin V2, H5/H15 tách cổng, log fallback từng cạnh. |
+| ETA muộn có MAE nhỏ do chọn mẫu | Báo riêng ETA đầu và ETA update; chưa hiệu chuẩn khoảng tin cậy. |
+| Dùng proxy xanh như CO₂ | Nhãn khoảng cách và không đưa số CO₂ chưa kiểm chứng. |
+| Dùng baseline tĩnh làm đại diện thực địa | V2 PROVISIONAL, giữ gate 03E.0 BLOCKED, mở thu dữ liệu sau duyệt. |
