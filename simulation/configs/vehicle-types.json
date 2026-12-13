@@ -1,0 +1,61 @@
+{
+  "source_status": "synthetic assumptions for technical verification; dimensions in m, speed in m/s, acceleration in m/s²; no real fleet calibration",
+  "types": {
+    "motorcycle": {
+      "vClass": "motorcycle",
+      "length": 2,
+      "width": 0.8,
+      "maxSpeed": 16.67,
+      "accel": 2.4,
+      "decel": 4.5,
+      "minGap": 1,
+      "tau": 0.95,
+      "lcStrategic": 1,
+      "lcCooperative": 1,
+      "lcSpeedGain": 1.2,
+      "lcKeepRight": 0.8
+    },
+    "car": {
+      "vClass": "passenger",
+      "length": 4.5,
+      "width": 1.8,
+      "maxSpeed": 16.67,
+      "accel": 2.2,
+      "decel": 4.5,
+      "minGap": 2,
+      "tau": 1,
+      "lcStrategic": 1,
+      "lcCooperative": 1,
+      "lcSpeedGain": 1,
+      "lcKeepRight": 1
+    },
+    "bus": {
+      "vClass": "bus",
+      "length": 10.5,
+      "width": 2.5,
+      "maxSpeed": 13.89,
+      "accel": 1.1,
+      "decel": 3,
+      "minGap": 2.5,
+      "tau": 1.3,
+      "lcStrategic": 1,
+      "lcCooperative": 1,
+      "lcSpeedGain": 0.5,
+      "lcKeepRight": 1
+    },
+    "ambulance": {
+      "vClass": "emergency",
+      "length": 5.6,
+      "width": 2.1,
+      "maxSpeed": 16.67,
+      "accel": 2,
+      "decel": 4,
+      "minGap": 2,
+      "tau": 1.05,
+      "lcStrategic": 1,
+      "lcCooperative": 1,
+      "lcSpeedGain": 1,
+      "lcKeepRight": 1
+    }
+  }
+}
