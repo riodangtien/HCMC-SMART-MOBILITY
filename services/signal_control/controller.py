@@ -81,18 +81,7 @@ class SignalController:
         if actual_links != expected_links:
             raise SafetyViolation("live_controlled_links_differ_from_audit")
         target_edges = {r["to_edge"] for links in self.site["links"].values() for r in links}
-        self.forecast = (
-            ForecastAdapter(
-                self.artifacts,
-                self.dataset,
-                self.plan["registry_id"],
-                self.plan["network_sha256"],
-                target_edges,
-                manifest["demand"]["profile"],
-            )
-            if self.policy == "forecast-on"
-            else None
-        )
+        self.forecast = self.make_forecast(target_edges, manifest)
         edges = self.forecast.required_edges() if self.forecast else target_edges
         # SUMO meanData density is per edge length, independent of lane count.
         from sumolib import net
@@ -103,6 +92,21 @@ class SignalController:
         self.process = psutil.Process()
         self.rss = self.process.memory_info().rss
         self.observe_actual(0)
+
+    def make_forecast(self, target_edges, manifest):
+        if self.policy != "forecast-on":
+            return None
+        return ForecastAdapter(
+            self.artifacts,
+            self.dataset,
+            self.plan["registry_id"],
+            self.plan["network_sha256"],
+            target_edges,
+            manifest["demand"]["profile"],
+        )
+
+    def propose_policy(self, state):
+        return propose(self.policy, state, self.gate)
 
     def observe_actual(self, second):
         tls = self.link.trafficlight
@@ -218,7 +222,7 @@ class SignalController:
             )
             if failure is None:
                 try:
-                    plan = propose(self.policy, state, self.gate)
+                    plan = self.propose_policy(state)
                 except Exception as exc:
                     failure = f"policy_exception:{type(exc).__name__}"
         approval = self.gate.validate(state, plan, failure)

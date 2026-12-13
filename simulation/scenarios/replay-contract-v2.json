@@ -1,0 +1,18 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"urn:hcmc-smart-mobility:replay:2",
+  "title":"Phase 03E.0 sparse replay record definitions",
+  "$ref":"#/$defs/manifest",
+  "$defs":{
+    "hash":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+    "timestamp":{"type":"integer","minimum":0,"description":"simulation second"},
+    "manifest":{"type":"object","required":["schema_version","run_id","scenario_id","status","network_sha256","plan_sha256","seed","config","streams"],"properties":{"schema_version":{"const":2},"run_id":{"type":"string"},"scenario_id":{"enum":["S0-FIXTURE","S1-FIXTURE"]},"status":{"enum":["completed","failed"]},"network_sha256":{"$ref":"#/$defs/hash"},"plan_sha256":{"$ref":"#/$defs/hash"},"seed":{"type":"integer"},"config":{"$ref":"#/$defs/config"},"streams":{"type":"object","additionalProperties":{"$ref":"#/$defs/hash"}}}},
+    "config":{"type":"object","required":["version","network","profiles","loads","max_steps","timings","forecast"],"properties":{"version":{"type":"string"},"network":{"type":"string"},"profiles":{"type":"object"},"loads":{"type":"array","items":{"type":"integer","minimum":1}},"max_steps":{"type":"integer","minimum":1},"timings":{"type":"object"},"forecast":{"type":"object"}}},
+    "signal":{"type":"object","required":["time_s","phase","lamps","program_id","spent_s","remaining_s"],"properties":{"time_s":{"$ref":"#/$defs/timestamp"},"phase":{"type":"integer","minimum":0},"lamps":{"type":"string"},"program_id":{"type":"string"},"spent_s":{"type":"number"},"remaining_s":{"type":"number"}}},
+    "snapshot":{"type":"object","required":["run_id","sim_time_s","entities"],"properties":{"run_id":{"type":"string"},"sim_time_s":{"$ref":"#/$defs/timestamp"},"entities":{"type":"array","items":{"type":"object"}}}},
+    "forecast":{"type":"object","required":["time_s","metrics","forecasts"],"properties":{"time_s":{"$ref":"#/$defs/timestamp"},"metrics":{"type":"object","additionalProperties":{"type":["object","null"]}},"forecasts":{"type":"object","additionalProperties":{"type":"object","required":["status","used","as_of_s"]}}}},
+    "decision":{"type":"object","required":["time_s","junction_id","proposal","approval","execution","forecast"],"properties":{"time_s":{"$ref":"#/$defs/timestamp"},"junction_id":{"type":"string"},"proposal":{"type":"object","required":["target_green_s","reason"],"properties":{"target_green_s":{"type":["number","null"]},"reason":{"type":"string"}}},"approval":{"type":"object","required":["remaining_s","reason","accepted","fallback"],"properties":{"remaining_s":{"type":["number","null"]},"accepted":{"type":"boolean"},"fallback":{"type":"boolean"}}},"execution":{"type":"string"},"forecast":{"type":"object"}}},
+    "kpi":{"type":"object","required":["scheduled","completed","mean_completed_s","vehicle_delay_s","person_delay_s","by_class","actual_safety_violations"],"properties":{"scheduled":{"type":"integer","minimum":0},"completed":{"type":"integer","minimum":0},"mean_completed_s":{"type":["number","null"]},"vehicle_delay_s":{"type":"number"},"person_delay_s":{"type":["number","null"]},"by_class":{"type":"object"},"actual_safety_violations":{"type":"integer","minimum":0}}},
+    "event":{"type":"object","required":["sim_time_s","departures","arrivals","teleport_vehicle_ids","collision_vehicle_ids"],"properties":{"sim_time_s":{"$ref":"#/$defs/timestamp"},"departures":{"type":"integer"},"arrivals":{"type":"integer"},"teleport_vehicle_ids":{"type":"array","items":{"type":"string"}},"collision_vehicle_ids":{"type":"array","items":{"type":"string"}}}}
+  }
+}

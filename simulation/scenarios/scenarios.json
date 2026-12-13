@@ -1,30 +1,13 @@
 {
-  "protocol_version": 1,
+  "protocol_version": 2,
+  "replay_contract": "simulation/scenarios/replay-contract-v2.json",
   "scenarios": [
-    {
-      "id": "S0",
-      "inherits": null,
-      "policy": "fixed-time",
-      "status": "fixture-ready",
-      "config": "simulation/configs/smoke.sumocfg"
-    },
-    {
-      "id": "S1",
-      "inherits": "S0",
-      "policy": "adaptive-signal",
-      "status": "planned"
-    },
-    {
-      "id": "S2",
-      "inherits": "S1",
-      "policy": "routing-and-departure-advice",
-      "status": "planned"
-    },
-    {
-      "id": "S3",
-      "inherits": "S2",
-      "policy": "dynamic-journey-priority",
-      "status": "planned"
-    }
+    {"id":"S0","inherits":null,"policy":"fixed-time","status":"implemented","config":"simulation/configs/smoke.sumocfg"},
+    {"id":"S1","inherits":"S0","policy":"adaptive-signal","status":"pilot-implemented","scope":"one eligible provisional Văn Thánh V2 site"},
+    {"id":"S1-MULTI","inherits":"S1","policy":"multi-junction","status":"conditional-blocked","scope":"Văn Thánh requires three connected eligible sites and evidence"},
+    {"id":"S0-FIXTURE","inherits":"S0","policy":"fixed","status":"synthetic-fixture","config":"simulation/configs/phase03e0-preregister.json"},
+    {"id":"S1-FIXTURE","inherits":"S0-FIXTURE","policy":"actuated, pressure, forecast-off, forecast-on","status":"synthetic-fixture","config":"simulation/configs/phase03e0-preregister.json"},
+    {"id":"S2","inherits":"S1","policy":"routing-and-departure-advice","status":"planned"},
+    {"id":"S3","inherits":"S2","policy":"dynamic-journey-priority","status":"planned"}
   ]
 }
