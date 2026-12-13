@@ -1,0 +1,148 @@
+{
+  "version": "phase03ab-plan-v1",
+  "data_class": "simulated",
+  "condition": "normal (synthetic demand, no weather or incident changes)",
+  "resource_limits": {
+    "min_host_ram_gib": 1.5,
+    "min_disk_gib": 10,
+    "wall_s_per_run": 160
+  },
+  "phases": {
+    "pilot_min_accepted": 3
+  },
+  "quality": {
+    "completion_min": 0.95,
+    "teleports_per_trip_max": 0.02,
+    "collision_vehicle_involvements_max": 0
+  },
+  "cases": [
+    {
+      "stage": "pilot",
+      "split": "train",
+      "profile": "offpeak",
+      "trips": 500,
+      "seed": 1101,
+      "fallback_seed": 11101
+    },
+    {
+      "stage": "pilot",
+      "split": "train",
+      "profile": "morning",
+      "trips": 1000,
+      "seed": 1102,
+      "fallback_seed": 11102
+    },
+    {
+      "stage": "pilot",
+      "split": "train",
+      "profile": "afternoon",
+      "trips": 2500,
+      "seed": 1103,
+      "fallback_seed": 11103
+    },
+    {
+      "stage": "pilot",
+      "split": "train",
+      "profile": "dense",
+      "trips": 500,
+      "seed": 1104,
+      "fallback_seed": 11104
+    },
+    {
+      "stage": "extension",
+      "split": "train",
+      "profile": "offpeak",
+      "trips": 5000,
+      "seed": 1105,
+      "fallback_seed": 11105
+    },
+    {
+      "stage": "extension",
+      "split": "train",
+      "profile": "morning",
+      "trips": 2500,
+      "seed": 1106,
+      "fallback_seed": 11106
+    },
+    {
+      "stage": "extension",
+      "split": "train",
+      "profile": "afternoon",
+      "trips": 500,
+      "seed": 1107,
+      "fallback_seed": 11107
+    },
+    {
+      "stage": "extension",
+      "split": "train",
+      "profile": "dense",
+      "trips": 1000,
+      "seed": 1108,
+      "fallback_seed": 11108
+    },
+    {
+      "stage": "extension",
+      "split": "validation",
+      "profile": "offpeak",
+      "trips": 1000,
+      "seed": 2101,
+      "fallback_seed": 12101
+    },
+    {
+      "stage": "extension",
+      "split": "validation",
+      "profile": "morning",
+      "trips": 5000,
+      "seed": 2102,
+      "fallback_seed": 12102
+    },
+    {
+      "stage": "extension",
+      "split": "validation",
+      "profile": "afternoon",
+      "trips": 500,
+      "seed": 2103,
+      "fallback_seed": 12103
+    },
+    {
+      "stage": "extension",
+      "split": "validation",
+      "profile": "dense",
+      "trips": 2500,
+      "seed": 2104,
+      "fallback_seed": 12104
+    },
+    {
+      "stage": "extension",
+      "split": "test",
+      "profile": "offpeak",
+      "trips": 2500,
+      "seed": 3101,
+      "fallback_seed": 13101
+    },
+    {
+      "stage": "extension",
+      "split": "test",
+      "profile": "morning",
+      "trips": 500,
+      "seed": 3102,
+      "fallback_seed": 13102
+    },
+    {
+      "stage": "extension",
+      "split": "test",
+      "profile": "afternoon",
+      "trips": 5000,
+      "seed": 3103,
+      "fallback_seed": 13103
+    },
+    {
+      "stage": "extension",
+      "split": "test",
+      "profile": "dense",
+      "trips": 1000,
+      "seed": 3104,
+      "fallback_seed": 13104
+    }
+  ]
+}

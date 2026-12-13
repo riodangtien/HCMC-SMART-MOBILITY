@@ -1,0 +1,12 @@
+{
+  "version": "phase03ab-test-coverage-followup-v1",
+  "base_plan": "phase03ab-pilot.json",
+  "purpose": "Add independent afternoon coverage before fitting any model, while retaining both rejected afternoon 5000 attempts and their level-specific gap.",
+  "case": {
+    "split": "test",
+    "profile": "afternoon",
+    "trips": 2500,
+    "seed": 3105
+  },
+  "no_retry": true
+}
