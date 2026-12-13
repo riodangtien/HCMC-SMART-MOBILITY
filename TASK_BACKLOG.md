@@ -92,7 +92,11 @@
 | M03D5.2 | RTM 111 yêu cầu, 18 quyết định | DONE audit |
 | M03D5.3 | Năm mô hình, design spec, Dashboard/app/Twin, UX protocol | DONE đặc tả |
 | M03D5.4 | Hai nhánh, master roadmap, evidence và bàn giao | DONE audit |
-| M03E.0 | Audit v3 và cổng nhiều nút | Chờ phê duyệt, mở rộng BLOCKED ở v2 |
+| M03E.0 | Audit V2, fixture và cổng nhiều nút | Kỹ thuật đã kiểm tra, mở rộng Văn Thánh BLOCKED |
 | M03E.1/.2/.3 | Routing, departure, clustering | Chờ phê duyệt và cổng nguồn |
 
 [Master roadmap](reports/phase03d5/REVISED_MASTER_ROADMAP.md)
+
+## Phase 03E.0
+
+M03E0.1–M03E0.14 có Requirement ID, acceptance, tình trạng trước/sau và nguồn commit trong [ledger](reports/phase03e0/RTM_MILESTONES.csv). M03E0.5 chỉ qua gate nhiều nút tổng hợp. M03E0.13 chỉ hoàn tất tài liệu. M03E0.14 chờ người dùng nghiệm thu. 03E.1 chưa bắt đầu.

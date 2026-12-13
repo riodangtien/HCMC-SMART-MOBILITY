@@ -1,0 +1,28 @@
+variable,source,type,allowed,missing,notes
+consent,filter,boolean,yes/no,blank,no or blank terminates
+Q01,P980,ordinal,0-5,NA,0 under 18 terminates
+Q02,P981,categorical,1-9,NA,option order in questionnaire
+Q03,P982,categorical,approved area codes only,NA,no coordinates or address
+Q04,P983,categorical,approved area codes only,NA,no coordinates or address
+Q05,P985,categorical,1-7,NA,option order
+Q06,P986,ordinal,1-4,NA,not applicable stored separately
+Q07,P987,ordinal,1-5,NA,morning time interval not exact time
+Q08,P988,ordinal,1-5,NA,minutes band
+Q09,P989,ordinal,1-5,NA,distance band
+Q10,P990,ordinal,0-3,NA,last seven days
+Q11,P991,ordinal,1-4,NA,flexibility interval
+Q12,P993,ordinal,0-4,NA,self-report no VNeID account identifier
+Q13,P994,ordinal,0-3,NA,map app frequency
+Q14,B.1,ordinal,1-5,NA,willingness to share
+Q15,B.1,ordinal,1-5,NA,privacy concern do not silently reverse
+Q16,B.1,ordinal,1-5,NA,trust in AI advice
+Q17,B.1,ordinal,1-5,NA,incentive-related departure flexibility
+Q18,B.1,ordinal,1-5,NA,mode switch
+Q19,B.1,ordinal,1-5,NA,public service traffic priority
+Q20,B.1,ordinal,1-5,NA,accessibility attitude
+Q21,B.1,ordinal,1-5,NA,dynamic lane acceptance
+Q22,B.1,ordinal,1-5,NA,fairness and disclosure
+Q23,B.1,ordinal,1-5,NA,control and deletion
+Q24,P1000,text,redacted free text,NA,qualitative coding only
+Q25,P1001,text,redacted free text,NA,qualitative coding only
+missing_reason,derived,categorical,skipped/unknown/not_applicable/withdrawn/not_collected,NA,never replace with zero

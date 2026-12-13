@@ -61,3 +61,18 @@
 - 03E chưa triển khai. Đề xuất audit remap J1–J7 và chốt nguồn trước mở cụm, giữ v2 và đầy đủ pilot bất lợi. Phần học thuật, chuẩn dữ liệu và policy còn mở trong D5-01–D5-18.
 
 [Sổ mâu thuẫn](reports/phase03d5/RESEARCH_CONFLICTS_AND_DECISIONS.md)
+
+## Phase 03E.0
+
+| ID | Quyết định |
+|---|---|
+| E0-01 | Giữ nguồn Word, Git intake, lock, HistGB và dữ liệu lịch sử có hash. |
+| E0-02 | Chỉ đủ một TLS tại V2; không đánh đồng gần về hình học với cùng node hoặc kết nối trực tiếp. |
+| E0-03 | Dùng fixture riêng và per-site gate; không tạo Văn Thánh V3 khi thiếu nguồn. |
+| E0-04 | Tách dự báo có support movement, giữ trọng số đăng ký, kiểm tra holdout V2 riêng. |
+| E0-05 | Capacity/occupancy là tham số fixture. Hiện trường V/C và TTI vẫn unknown. |
+| E0-06 | 12 cohort độc lập, 60 runs, báo cận censoring và từng kết quả bất lợi. |
+| E0-07 | Chốt một owner TraCI, monitor thực, native fallback và fail-stop. |
+| E0-08 | Catalog/replay v2 có kiểm hash, hỗ trợ v1 theo chế độ đọc. |
+| E0-09 | Chuẩn bị Track A, chưa tuyển hoặc thu thập. |
+| E0-10 | Dừng ở nghiệm thu 03E.0. Mở 03E.1 cần phê duyệt. |

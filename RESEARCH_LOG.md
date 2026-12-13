@@ -27,3 +27,7 @@ Trong phạm vi một site, 25 lượt ghép seed, cùng nhu cầu. Hai teleport
 Đọc nguồn gốc 104 trang và đề cương 12 trang theo metadata Word. RTM 111 dòng. Regression đọc-only về code đạt 53/53. So lại 2.500 chuyến chiều theo ID cùng lịch, pressure delta +21,064 s toàn cohort, median +1 s và P95 +203 s; mô tả ở một seed. GIS xác minh pilot cách J5 104,5 m theo geodesic, không khớp controller trực tiếp với J1–J7. Kiểm feasibility H30/H60 bằng nhãn t+h exact, không train. Các giá trị BC là tham chiếu, không thay cho khảo sát hoặc pilot hiện tại.
 
 [Phân tích Phase 03D](reports/phase03d5/PHASE_03D_LIMITATIONS_AND_REMEDIATION.md) · [Kế hoạch kiểm chứng](reports/phase03d5/SCIENTIFIC_VALIDATION_PLAN.md)
+
+## Phase 03E.0 · 13/12/2026
+
+OSM/SUMO audit ánh xạ 7 điểm, 52 TLS và một site đủ điều kiện. 53/53 preflight, 67/67 sau code. 60 runs độc lập fixture, 4 runs bổ sung HistGB tại một nút V2. Forecast-on có 36 approval khác tại feedback giống nhau nhưng thời gian trung bình chuyến hoàn thành tăng 3,746 s so với forecast-off. Phase 03D seed 7104 duy trì kết quả bất lợi và không quy nguyên nhân khi thiếu trajectory hoàn chỉnh. Người tham gia Track A chưa được tuyển.

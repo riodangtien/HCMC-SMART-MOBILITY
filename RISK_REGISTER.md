@@ -53,3 +53,14 @@
 | Hai track lệch tiến độ | Chốt token và screens Figma với GVHD, đồng bộ schemas và cổng UX thật |
 
 [Blockers](reports/phase03d5/REMAINING_BLOCKERS.md) · [Nợ kỹ thuật](reports/phase03d5/TECHNICAL_DEBT_REGISTER.md)
+
+## Phase 03E.0
+
+| Vấn đề | Trạng thái và kiểm soát |
+|---|---|
+| Suy rộng ba nút fixture sang Văn Thánh | BLOCKED, báo cách ly nguồn và danh mục site 1/52. |
+| KPI tập hoàn thành thiên lệch ở 2.500 chuyến | Giữ cohort và cutoff, báo person-delay cận dưới, completion và nhóm. |
+| Tác động forecast không ổn định | Giữ mọi cặp, báo proposal/approval/actual/KPI và accuracy theo miền hỗ trợ. |
+| Occupancy và sức chứa thiếu nguồn thực | Giữ null cho tham số thực địa, giả định fixture đăng ký và có provenance. |
+| Bằng chứng cũ và code đổi giữa thử nghiệm | Giữ artifacts, ghi Git và tái lập hai arms theo code bàn giao. |
+| Thu thập Track A khi chưa duyệt | Chỉ lưu mẫu trống; chờ ethics và GVHD. |

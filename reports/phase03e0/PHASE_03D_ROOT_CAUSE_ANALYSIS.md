@@ -1,0 +1,13 @@
+# Điều tra kết quả bất lợi seed 7104
+
+Ở afternoon 2.500 chuyến, S0 scheduled→arrival trung bình 282,933 s. Actuated +24,214 s. Pressure, forecast-off và forecast-on +21,064 s, tương đương khoảng +7,44%. Cả 2.500 chuyến ghép bằng ID, lớp xe và lịch xuất phát. Pressure làm 1.272 chuyến chậm hơn, 1.032 nhanh hơn, 196 bằng, trung vị +1 s, P95 chênh lệch theo chuyến +203 s.
+
+| Giả thuyết | Bằng chứng kiểm tra | Cách tách tiếp nếu được duyệt |
+|---|---|---|
+| Chậm chèn xe | Mean departure delta actuated +0,0164 s; pressure +0,0092 s. Mean in-network tăng lần lượt +24,1972 và +21,0548 s. | Ghép lịch→departure theo route và bucket đoạn 10 phút. Trong một lần chạy có kiểm soát, đo riêng xe chưa chèn và chuẩn thời điểm giải phóng cạnh đầu tuyến. |
+| Đổi phân bổ green và hàng chờ cục bộ | Với pressure, edge 1508462064 giảm 1.170,22 veh·s, 525277407 tăng 606 veh·s. Bảng approaches có queue/occupancy/flow được phân theo lane, phase, cửa sổ. | Cố định các yếu tố còn lại, replay native và duration sequence thu từ pressure, theo dõi giây phục vụ và dòng xả cho từng movement. |
+| Spillback hoặc nút thắt nội bộ | Edge 1344797775 tăng 17.363 veh·s với pressure và 20.053,77 với actuated. Bảng downstream có occupancy và halted theo link; link nội và route dự kiến được truy từ graph. Mẫu snapshot không cung cấp trajectory đầy đủ, sự trùng vị trí không xác lập chiều nhân quả. | Đếm chuyển động thực, quan sát hàng chờ đến mặt cắt, saturation, internal occupancy và cụm xe nối tiếp. Tách thử storage hạ lưu/phase sequence theo fixture có đối chứng. |
+| Sai khác demand hoặc route phân công trước | Cùng hash demand XML; bảng scheduled movements xác định các cặp cạnh và link khả dĩ. Một cặp edge có nhiều link theo lane, nên số route không được cộng như đếm qua link. | Xuất trajectory đầy đủ riêng cho nhóm mục tiêu, ghép trace theo ID và qua lane/link. |
+| Forecast gây tác động | Năm cohort Phase 03D có cùng target, approved, timeline và KPI giữa forecast-on/off, kể cả seed 7104. | Kiểm tra lại support ở hai ứng viên pha, replay same-feedback proposal và dùng holdout S1 mới; không nới trọng số. |
+
+Các số đọc từ dữ liệu Phase 03D nguyên trạng. `historical-7104-trips.csv`, `historical-7104-edge-wait.csv`, `historical-7104-approaches.csv`, `historical-7104-downstream.csv`, `historical-7104-scheduled-movements.csv` và `historical-decision-status.csv` là các phép kiểm tra tách biệt. Ghi throughput, collision, teleport và completion từ KPI lịch sử; chênh lệch cục bộ và toàn mạng cùng tồn tại. Chẩn đoán quan sát này loại được cách giải thích dựa chủ yếu vào thời điểm chèn xe, chưa xác định cơ chế nhân quả cho edge xa nút.

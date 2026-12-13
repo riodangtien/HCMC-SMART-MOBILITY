@@ -1,0 +1,5 @@
+# Giám sát tín hiệu trong SUMO
+
+74 lượt fixture bình thường và tiêm lỗi quan trắc hoàn thành, gồm 5 development, 5 validation, 60 independent và 4 fault trial. Không phát hiện vi phạm trace trong 60 lượt pilot độc lập. Không có collision involvement hoặc teleport trong tập độc lập. Mỗi lần điều khiển đọc chương trình và controlled links từ TraCI lúc khởi động. Trace từ giây 0 kiểm tra pha, đèn thực, thứ tự, min/max green 10–26 s, yellow 3 s, all-red 2 s và red service gap tối đa 36 s. Giá trị red gap lớn nhất đo được ở pilot là 36 s.
+
+`PhaseTransitionManager` dừng khi trace mâu thuẫn hoặc mất nhịp. Với trạng thái lỗi giả lập, unit tests kiểm tra xung đột, nhảy pha, hở giây, green quá ngắn/dài, yellow/all-red sai và red service quá ngưỡng. Proposal không được ghi thẳng vào chương trình. Safety gate chỉ điều chỉnh duration sau khi xét tắc hạ lưu và state hợp lệ. Tiêm ngắt socket thật dừng ở giây 60 và ghi bằng chứng partial. Tải cao vẫn có chuyến chưa hoàn thành do cutoff, khác với phát hiện deadlock. Chưa chứng minh loại trừ deadlock với topology phức tạp hoặc ngoài horizon đã chạy.
