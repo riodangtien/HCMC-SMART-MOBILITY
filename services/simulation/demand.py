@@ -24,6 +24,7 @@ CORRIDORS = {
     "Xô Viết Nghệ Tĩnh",
     "Nguyễn Gia Trí",
 }
+STEP_S = 1
 TYPES = ("motorcycle", "car", "bus", "ambulance")
 CLASS_BY_TYPE = dict(zip(TYPES, ("motorcycle", "passenger", "bus", "emergency"), strict=True))
 
@@ -55,6 +56,8 @@ def load_inputs() -> tuple[dict, dict]:
         valid = ("length", "width", "maxSpeed", "accel", "decel", "minGap", "tau")
         if any(not np.isfinite(data[key]) or data[key] <= 0 for key in valid):
             raise ValueError(f"Vehicle {kind} requires positive, finite physical parameters.")
+        if data["tau"] < STEP_S:
+            raise ValueError(f"Vehicle {kind} tau must be at least the simulation step.")
     return vehicles, demand
 
 

@@ -1,7 +1,7 @@
 import pandas as pd
 import pytest
 
-from services.simulation.demand import allocate, load_inputs
+from services.simulation.demand import STEP_S, allocate, load_inputs
 from services.simulation.features import chronological_plan
 from services.simulation.kpi import (
     cohort_summary,
@@ -86,6 +86,7 @@ def test_vehicle_models_and_allocations():
     for total in config["load_steps"]:
         counts = allocate(total, list(config["default_vehicle_weights"].values()))
         assert sum(counts) == total and min(counts) > 0
+    assert all(vehicle["tau"] >= STEP_S for vehicle in types.values())
     assert types["bus"]["length"] > types["car"]["length"]
     assert types["ambulance"]["vClass"] == "emergency"
     with pytest.raises(ValueError):

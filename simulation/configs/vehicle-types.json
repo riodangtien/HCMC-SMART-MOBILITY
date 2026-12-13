@@ -9,7 +9,7 @@
       "accel": 2.4,
       "decel": 4.5,
       "minGap": 1,
-      "tau": 0.95,
+      "tau": 1.0,
       "lcStrategic": 1,
       "lcCooperative": 1,
       "lcSpeedGain": 1.2,
@@ -57,5 +57,6 @@
       "lcSpeedGain": 1,
       "lcKeepRight": 1
     }
-  }
+  },
+  "numerical_constraint": "Every tau is at least the fixed 1 s S0 simulation step; the first 0.95 s synthetic motorcycle setting caused an explicit SUMO compatibility warning and was retired."
 }

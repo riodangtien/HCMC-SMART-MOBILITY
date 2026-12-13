@@ -20,7 +20,7 @@ from sumolib.miscutils import getFreeSocketPort
 
 from scripts.prepare_network import sha256
 from scripts.run_smoke import ROOT, fingerprint, git_state, sample_sumo_rss, sumo_binary, write_json
-from services.simulation.demand import write_demand
+from services.simulation.demand import STEP_S, write_demand
 from services.simulation.kpi import export_results
 
 SNAPSHOT_VERSION = 1
@@ -235,7 +235,7 @@ def simulate(
         "--seed",
         str(manifest["seed"]),
         "--step-length",
-        "1",
+        str(STEP_S),
         "--time-to-teleport",
         "300",
         "--tripinfo-output",
