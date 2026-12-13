@@ -1,0 +1,65 @@
+{
+  "status": "PROVISIONAL",
+  "bbox_wgs84": [
+    106.708,
+    10.7885,
+    106.725,
+    10.8033
+  ],
+  "source": "OpenStreetMap Overpass",
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "retrieved_utc": "2026-12-13T04:44:10.8501007Z",
+  "osm_base": "2026-12-13T04:42:50Z",
+  "raw_sha256": "d0b390f525d324857946742c147ac679d9ccdc39f9d6a4a8ef23ebc6f271d1c8",
+  "license": "ODbL 1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "transit": {
+    "metro_osm_node": "11586280298",
+    "bus_stop_osm_node": "8359535961",
+    "east_metro_osm_node": "11586280299"
+  },
+  "focus": [
+    {
+      "id": "J1",
+      "name": "Hàng Xanh",
+      "osm_node": "2030638872",
+      "reason": "Giao cắt nhiều nhánh và cầu vượt; khảo sát theo cao độ"
+    },
+    {
+      "id": "J2",
+      "name": "Điện Biên Phủ – Nguyễn Gia Trí",
+      "osm_node": "729523408",
+      "reason": "Nhánh kết nối khu dân cư lên trục chính"
+    },
+    {
+      "id": "J3",
+      "name": "Điện Biên Phủ – hẻm 602",
+      "osm_node": "2022539300",
+      "reason": "Đường nhánh kết nối khu vực ga Văn Thánh"
+    },
+    {
+      "id": "J4",
+      "name": "Điện Biên Phủ – Nguyễn Văn Thương",
+      "osm_node": "7975327079",
+      "reason": "Kết nối khu vực trạm buýt và đường nhánh"
+    },
+    {
+      "id": "J5",
+      "name": "Nhánh Điện Biên Phủ – Nguyễn Hữu Cảnh",
+      "osm_node": "2028465981",
+      "reason": "Cụm nhập/tách dòng phía tây cầu Sài Gòn"
+    },
+    {
+      "id": "J6",
+      "name": "Điện Biên Phủ – Ung Văn Khiêm / Tân Cảng",
+      "osm_node": "728690586",
+      "reason": "Cụm giao thông nhiều lớp gần ga Tân Cảng"
+    },
+    {
+      "id": "J7",
+      "name": "Nguyễn Hữu Cảnh – Ngô Tất Tố",
+      "osm_node": "1774287489",
+      "reason": "Nhánh phía nam; kiểm tra hàng chờ và cao độ"
+    }
+  ]
+}
