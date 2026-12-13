@@ -1,11 +1,11 @@
-# Bàn giao AI · Phase 03D
+# Bàn giao AI · Phase 03D.5
 
-Repo `C:/Users/Admin/Documents/Codex/HCMC-SMART-MOBILITY`, nhánh main. Lấy commit bàn giao bằng `git rev-parse HEAD`. Đọc AGENTS, PROJECT_STATUS, TASK_BACKLOG và `docs/RESEARCH_SCOPE_DECISIONS.md`. Phase 03C đã được người dùng nghiệm thu.
+Repo `C:/Users/Admin/Documents/Codex/HCMC-SMART-MOBILITY`, main. Đọc AGENTS, PROJECT_STATUS, TASK_BACKLOG, `docs/RESEARCH_SCOPE_DECISIONS.md` và bản bàn giao Phase 03D.5 trong reports. Dùng `git rev-parse HEAD` để xem commit hiện tại.
 
-- `services/signal_control` và `scripts/run_signal_experiment.py` thêm điều khiển loopback. Một site `2146838337` đủ audit, giữ 51 site native. Safety Gate chỉ cho đổi remaining duration của pha xanh. Đo actual timeline từng giây.
-- `simulation/configs/phase03d-pilot.json` khóa 5 case và 5 policy. Bằng chứng `outputs/phase03d-pilot`, `outputs/phase03d-evaluation-ready`, `outputs/phase03d-figures-ready`. 25 lượt + 1 lặp, completion 100%, 0 violation, 0 vehicle collisions, 2 teleports S0 dense. Suite 53/53 (trước sửa 34/34).
-- Registry HistGB `7209a8cd27fc5d00395d8ee0f1226ff2d74880e6d5c124815ed23446f9545b8d`. Dataset `traffic03c-v2-d5f271f0b4b27868`. Dùng artifact trusted và giữ Phase 03C; không fit lại.
-- Forecast-on/off giống nhau ở tất cả cặp pilot. Term duy nhất có speed downstream triệt tiêu giữa hai pha. Kịch bản chiều 2.500 làm tăng thời gian toàn cohort khoảng 7,44% với pressure và forecast-on so với S0. Kết quả đầy đủ có các hướng thực nghiệm khác chiều.
-- Phase 03E chờ phê duyệt. Chốt địa bàn, phase/crossing, storage, turning ratios, observable forecast và plan nhiều seed. Công việc chỉ trong SUMO, chưa mở S2/S3, VNeID thật, dữ liệu cá nhân, 120 lượt chính, Dashboard hoàn chỉnh hoặc Unity.
+- Người dùng đã nghiệm thu Phase 03D trong phạm vi một site và fixture. Phase 03D.5 rà soát hai Word gốc, ma trận 111 yêu cầu, 18 quyết định, kế hoạch hai track và 30 tài liệu. Hồi quy hiện hành 53/53, môi trường và model khóa giữ nguyên.
+- BC trực tiếp nằm ở Downloads, tên không hậu tố `(1)`, metadata 104 trang. ĐC được chỉ định ở OneDrive, tên không hậu tố `(2)`, metadata 12 trang. [Nguồn và SHA](reports/phase03d5/FULL_RESEARCH_DOCUMENT_ANALYSIS.md).
+- V2 với 30 run và 888.110 dòng. HistGB H5/H15 pin `7209a8cd27fc5d00395d8ee0f1226ff2d74880e6d5c124815ed23446f9545b8d`. Pilot `2146838337` duy nhất đủ gate, 0/7 J1–J7 khớp TLS trực tiếp. Forecast-on/off triệt tiêu giữa hai pha. Giữ toàn bộ kết quả, gồm +7,44% trong case chiều 2.500.
+- Trước mở Phase 03E, chờ người dùng. Đề xuất 03E.0 kiểm nguồn GIS, detector, phase và gate từng site. Track A ưu tiên xin duyệt ethics, tuyển ≥18, khảo sát 100–200, phỏng vấn 5–10, hai vòng UX thật. Không dùng kết quả mock/BPR của BC thay cho dữ liệu mới.
+- Quyền triển khai giới hạn ở mô phỏng và mock. Chưa phù hợp tuyên bố hiệu quả thành phố, DPLA thật, VNeID thật hoặc người dùng thật đã khảo sát. S2/S3, API, Dashboard/App, Unity còn ở kế hoạch. [Kế hoạch 03E](reports/phase03d5/PHASE_03E_REVISED_DEVELOPMENT_PLAN.md).
 
-[Phase 03D](reports/phase03d/PHASE_03D_COMPLETION_REPORT.md) · [Chỉ mục](reports/phase03d/EVIDENCE_INDEX.md) · [Phase 03C](reports/phase03c/PHASE_03C_COMPLETION_REPORT.md)
+[Bàn giao đầy đủ](reports/phase03d5/PHASE_03D5_COMPLETION_REPORT.md) · [Ma trận yêu cầu](reports/phase03d5/RESEARCH_REQUIREMENTS_TRACEABILITY.md) · [Lịch sử 03D](reports/phase03d/PHASE_03D_COMPLETION_REPORT.md)

@@ -42,3 +42,14 @@
 | Model hoặc kết nối mất | Feedback nếu model mất, native nếu state thiếu, dừng nếu mất TraCI hoặc actual safety mismatch |
 
 [Giới hạn Phase 03D](reports/phase03d/REMAINING_BLOCKERS.md)
+
+## Phase 03D.5
+
+| Vấn đề | Kiểm soát |
+|---|---|
+| Nhầm nguồn BC với output repo hoặc khảo sát thật | Provenance theo data class, SHA hai nguồn, giữ tham chiếu riêng |
+| Pilot không đại diện J1–J7 và mô hình đối xử theo điện thoại/giãn giờ | Audit v3 có link proof, chốt fairness trước 03F và không xếp điểm công dân |
+| H60 ít nhãn, drift S0→S1 và penalty triệt tiêu | Feasibility trước cam kết, held-out mới, support từng movement |
+| Hai track lệch tiến độ | Chốt token và screens Figma với GVHD, đồng bộ schemas và cổng UX thật |
+
+[Blockers](reports/phase03d5/REMAINING_BLOCKERS.md) · [Nợ kỹ thuật](reports/phase03d5/TECHNICAL_DEBT_REGISTER.md)

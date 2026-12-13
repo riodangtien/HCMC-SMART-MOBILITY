@@ -26,3 +26,7 @@ Preflight 23/23. Suite cuối 34/34 với PATH riêng của tiến trình cho en
 ## Phase 03D · 13/12/2026
 
 Preflight 34/34. Suite cuối 53/53, có fixture native all-red, dữ liệu stale và ngắt socket TraCI. 25 lượt pilot và 1 lượt lặp, 0 vi phạm quan sát, replay 8/8 điều kiện. [Kiểm thử và log](reports/phase03d/PHASE_03D_TEST_REPORT.md)
+
+## Phase 03D.5 · regression audit
+
+53 passed in 24.87s, Python 3.12.15 / SUMO-TraCI 1.29.0. Model H5/H15 và ZIP Phase 03C/03D khớp SHA. Không đổi source code. [Báo cáo audit](reports/phase03d5/PROJECT_PROGRESS_AUDIT.md)

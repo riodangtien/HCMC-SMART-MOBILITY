@@ -1,15 +1,15 @@
 # Trạng thái HCMC Smart Mobility
 
-**Phase 03C đã được người dùng nghiệm thu kỹ thuật. Phase 03D đã hoàn thành kỹ thuật trong SUMO và chờ người dùng nghiệm thu.** Văn Thánh PROVISIONAL. Phase 03E ở mức kế hoạch.
+**Phase 03D được người dùng nghiệm thu kỹ thuật trong fixture và một nút pilot. Phase 03D.5 hoàn thành rà soát nguồn, mã và lộ trình, đang bàn giao.** Văn Thánh PROVISIONAL. Phase 03E.0 ở mức kế hoạch chờ phê duyệt.
 
 | Khu vực | Trạng thái | Bằng chứng |
 |---|---|---|
-| Phase 02 S0 | DONE kỹ thuật | Baseline, graph, KPI và benchmark |
-| Phase 03A–03B | DONE kỹ thuật | Dataset V1, năm model CPU, test lịch sử |
-| Phase 03C | ĐÃ NGHIỆM THU | Dataset V2 30 run, registry HistGB toàn mạng |
-| Phase 03D | DONE kỹ thuật | Một site đủ audit, 25 pilot + 1 repeat, 53/53 tests, 0 vi phạm actual signal trong pilot |
-| Forecast gia tăng và điều phối cụm | Kết quả trung tính / BLOCKED mở rộng | Forecast-on/off giống nhau trên 5 cặp; 51 site còn lại thiếu điều kiện |
-| Nguồn quan sát và xác nhận địa bàn | BLOCKED | Chờ GVHD và nguồn hợp lệ |
-| Phase 03E | Kế hoạch chờ phê duyệt | Xác nhận nguồn, sensor, phase và replication |
+| Phase 02 S0 và Phase 03AB | Đã hoàn thành kỹ thuật | GIS/S0, baseline CPU và bộ dữ liệu lịch sử |
+| Phase 03C | Đã nghiệm thu kỹ thuật | Dataset V2, registry HistGB H5/H15 |
+| Phase 03D | Đã nghiệm thu kỹ thuật giới hạn | 25 pilot + repeat, actual signal safety tại một site và fixture. Chưa nghiệm thu hiệu quả, forecast uplift hoặc multi-site. |
+| Phase 03D.5 | Hoàn thành audit | Hai Word gốc đã đọc, 111 RTM, 18 quyết định, 53/53 regression |
+| 03E.0 multi-site | BLOCKED mở rộng theo bằng chứng v2, kế hoạch chờ duyệt | Chỉ 1/52 site qua audit |
+| Track A và nguồn quan sát | Chờ điều kiện | Duyệt địa bàn/ethics, người dùng thật và prototype Figma |
+| S2/S3 và full-stack | Kế hoạch | Roadmap cập nhật và các cổng nghiệm thu |
 
-[Phase 02](reports/phase02/PHASE_02_COMPLETION_REPORT.md) · [Phase 03AB](reports/phase03ab/PHASE_03AB_COMPLETION_REPORT.md) · [Phase 03C](reports/phase03c/PHASE_03C_COMPLETION_REPORT.md) · [Phase 03D](reports/phase03d/PHASE_03D_COMPLETION_REPORT.md)
+[03D.5](reports/phase03d5/PHASE_03D5_COMPLETION_REPORT.md) · [Roadmap](reports/phase03d5/REVISED_MASTER_ROADMAP.md) · [Lịch sử 03D](reports/phase03d/PHASE_03D_COMPLETION_REPORT.md)

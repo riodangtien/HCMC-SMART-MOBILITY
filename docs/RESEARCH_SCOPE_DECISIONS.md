@@ -16,3 +16,7 @@ Ghi nhận từ ba tài liệu ở [REFERENCES.md](REFERENCES.md). Quyết đị
 ## Phase 02
 
 Người dùng đã nghiệm thu Phase 01 và phê duyệt nền tảng Phase 02. Văn Thánh với 7 cụm khảo sát và 5 trục đề xuất có trạng thái PROVISIONAL. OSM được giữ như nguồn địa lý công khai ODbL, demand là synthetic và đầu ra là simulated. Không có hiệu chỉnh hoặc xác minh hiện trường. Các vấn đề RD-02, RD-03, RD-04, RD-06 vẫn chờ GVHD hoặc người dùng xác nhận theo thẩm quyền. [Phạm vi](../research/STUDY_BOUNDARY.md).
+
+## Phase 03D.5
+
+RD-08 được cập nhật. Báo cáo gốc đã tìm tại Downloads dưới tên không hậu tố `(1)`, metadata 104 trang. Đề cương đính kèm có metadata 12 trang. Đã đọc hai tệp đầy đủ và đối chiếu trong [hồ sơ nguồn](../reports/phase03d5/FULL_RESEARCH_DOCUMENT_ANALYSIS.md) và [sổ D5-01 đến D5-18](../reports/phase03d5/RESEARCH_CONFLICTS_AND_DECISIONS.md). Không chỉnh nội dung hai nguồn.

@@ -14,3 +14,7 @@ Lộ trình Word đề xuất 20 tuần và các milestone G1–G11. Kế hoạc
 ## Research Defense Mode
 
 Phase 03D đã có CLI offline tạo run S0/S1, chọn controller, profile, trips và seed, hiển thị tiến độ và xuất replay theo thời gian. Mốc sau bổ sung trải nghiệm hai kịch bản cạnh nhau, replay không cần chạy SUMO, state và quyết định có quality, provenance và timestamp, cùng export. Mode LIVE SIMULATION và RECORDED REPLAY phải có tên rõ. Thiếu tài nguyên hoặc gặp lỗi thì hiển thị trạng thái, cho phép chuyển sang recording đã kiểm checksum. [Đặc tả](../reports/phase03d/RESEARCH_DEFENSE_MODE_SPEC.md)
+
+## Phase 03D.5 · lộ trình đang đề xuất
+
+[Master Roadmap từ 00 đến 09](../reports/phase03d5/REVISED_MASTER_ROADMAP.md) là lộ trình mới để xem xét. [Track A](../reports/phase03d5/DESIGN_MASTER_ROADMAP.md) liên kết lịch ĐC, người dùng thật và token/Figma với mốc tích hợp. [Kế hoạch 03E.0–03E.3](../reports/phase03d5/PHASE_03E_REVISED_DEVELOPMENT_PLAN.md) chờ phê duyệt, bắt đầu bằng kiểm chứng mạng và mở rộng từng cổng. Đặc tả [Defense Mode đã rà soát](../reports/phase03d5/RESEARCH_DEFENSE_MODE_SPEC.md) mở rộng bản CLI Phase 03D. Giữ lộ trình phía trên làm lịch sử quyết định.

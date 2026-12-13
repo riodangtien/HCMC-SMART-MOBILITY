@@ -53,3 +53,11 @@
 - Dùng 5 case mô tả, không mở cụm với 51 site chưa đủ audit. Research Defense Mode bắt đầu bằng CLI/replay và nguồn thật từ mô phỏng.
 
 [Phase 03D](reports/phase03d/PHASE_03D_COMPLETION_REPORT.md)
+
+## Phase 03D.5 · đối chiếu nguồn trực tiếp
+
+- Người dùng nghiệm thu kỹ thuật Phase 03D giới hạn. Thiết kế hai nhánh bảo toàn đầu ra thiết kế/UX theo ĐC và nguyên mẫu chức năng local-first.
+- RD-08 được cập nhật bằng bản BC đã tìm thấy trong Downloads. Bảng 3.3 và Sơ đồ 3.5 ghi cả hai cơ chế CMS; chưa chọn thứ tự ưu tiên khi xung đột. Bảng 4.10 ba lớp, Bảng 5.1 bốn mức giao thông và P0–P4 tách schema.
+- 03E chưa triển khai. Đề xuất audit remap J1–J7 và chốt nguồn trước mở cụm, giữ v2 và đầy đủ pilot bất lợi. Phần học thuật, chuẩn dữ liệu và policy còn mở trong D5-01–D5-18.
+
+[Sổ mâu thuẫn](reports/phase03d5/RESEARCH_CONFLICTS_AND_DECISIONS.md)

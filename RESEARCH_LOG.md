@@ -21,3 +21,9 @@ Dataset mô phỏng V2 tăng từ 16 run của V1 lên 30 run với holdout mớ
 Trong phạm vi một site, 25 lượt ghép seed, cùng nhu cầu. Hai teleport ở S0 dense; 25/25 run hoàn tất, 0 vi phạm tín hiệu quan sát. Chiều 2.500 trips pressure/forecast-on tăng cận dưới thời gian toàn cohort 21,064 s. Forecast-on/off không đổi actual lights hoặc KPI trong 5 cặp. Kết quả phản ánh cấu hình mô phỏng và cho thấy cần kiểm độ phủ phân biệt pha trước khi thêm H5 vào thiết kế thử độc lập.
 
 [So sánh](reports/phase03d/S0_S1_COMPARISON.md) · [Ablation](reports/phase03d/FORECAST_ABLATION_REPORT.md)
+
+## Phase 03D.5 · 13/12/2026
+
+Đọc nguồn gốc 104 trang và đề cương 12 trang theo metadata Word. RTM 111 dòng. Regression đọc-only về code đạt 53/53. So lại 2.500 chuyến chiều theo ID cùng lịch, pressure delta +21,064 s toàn cohort, median +1 s và P95 +203 s; mô tả ở một seed. GIS xác minh pilot cách J5 104,5 m theo geodesic, không khớp controller trực tiếp với J1–J7. Kiểm feasibility H30/H60 bằng nhãn t+h exact, không train. Các giá trị BC là tham chiếu, không thay cho khảo sát hoặc pilot hiện tại.
+
+[Phân tích Phase 03D](reports/phase03d5/PHASE_03D_LIMITATIONS_AND_REMEDIATION.md) · [Kế hoạch kiểm chứng](reports/phase03d5/SCIENTIFIC_VALIDATION_PLAN.md)

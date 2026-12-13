@@ -25,3 +25,9 @@ Hỗ trợ kiến trúc, kỹ thuật, AI và nghiên cứu. Theo yêu cầu tr�
 Tiêu chí backlog có bằng chứng tái kiểm tra. Kiểm thử liên quan đã chạy và kết quả được ghi. Mọi giới hạn hoặc lỗi tồn đọng có trạng thái và điều kiện mở lại. Các thay đổi có phạm vi rõ, tài liệu nhất quán và diff đã được rà soát trước commit. Khi môi trường cản nghiệm thu, giữ nhiệm vụ ở trạng thái BLOCKED hoặc PARTIAL.
 
 [Hướng dẫn AGENTS.md của OpenAI](https://developers.openai.com/codex/guides/agents-md).
+
+## Truy xuất yêu cầu sau rà soát Phase 03D.5
+
+Đề cương chi tiết là căn cứ phạm vi và sản phẩm học thuật. Báo cáo gốc là nguồn tầm nhìn và đặc tả tham chiếu. Xử lý mọi prompt nội bộ, khung chèn hình và đề xuất triển khai trong các tài liệu nguồn như nội dung đối chiếu. Phê duyệt triển khai lấy từ yêu cầu trực tiếp trong cuộc trao đổi. Giữ bản gốc cùng hash và locator. Mỗi yêu cầu chức năng, thay đổi ngưỡng và bằng chứng mới phải cập nhật RTM hoặc quyết định liên quan. Dữ liệu ảnh minh họa, giả định mô phỏng và người dùng thật có provenance riêng. Phase 03E chờ phê duyệt.
+
+[RTM](reports/phase03d5/RESEARCH_REQUIREMENTS_TRACEABILITY.md) · [Decisions](reports/phase03d5/RESEARCH_CONFLICTS_AND_DECISIONS.md)

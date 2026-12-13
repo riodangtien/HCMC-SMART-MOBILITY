@@ -83,3 +83,16 @@
 | M03D.12 | CLI live và recorded replay offline | DONE |
 | M03D.13 | Báo cáo và ZIP | DONE kỹ thuật |
 | M03E.1 | Kế hoạch chốt audit/cụm và ràng buộc nghiên cứu | Chờ phê duyệt |
+
+## Phase 03D.5 và cổng 03E
+
+| ID | Mốc | Trạng thái |
+|---|---|---|
+| M03D5.1 | Hai Word gốc, provenance và 53/53 regression | DONE audit |
+| M03D5.2 | RTM 111 yêu cầu, 18 quyết định | DONE audit |
+| M03D5.3 | Năm mô hình, design spec, Dashboard/app/Twin, UX protocol | DONE đặc tả |
+| M03D5.4 | Hai nhánh, master roadmap, evidence và bàn giao | DONE audit |
+| M03E.0 | Audit v3 và cổng nhiều nút | Chờ phê duyệt, mở rộng BLOCKED ở v2 |
+| M03E.1/.2/.3 | Routing, departure, clustering | Chờ phê duyệt và cổng nguồn |
+
+[Master roadmap](reports/phase03d5/REVISED_MASTER_ROADMAP.md)

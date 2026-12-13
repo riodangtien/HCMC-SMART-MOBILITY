@@ -32,3 +32,7 @@ Nguồn nằm trong `detai_1` trên Desktop OneDrive, bản Word được đọc
 - Astral [uv Python](https://docs.astral.sh/uv/guides/install-python/) và [uv lock/sync](https://docs.astral.sh/uv/concepts/projects/sync/).
 - Eclipse SUMO [tải](https://eclipse.dev/sumo/docs/Downloads.html), [nhập OSM](https://eclipse.dev/sumo/docs/Tutorials/Import_from_OpenStreetMap.html), [TraCI](https://eclipse.dev/sumo/docs/TraCI/), [đầu ra](https://eclipse.dev/sumo/docs/Simulation/Output/index.html) và [kịch bản](https://eclipse.dev/sumo/docs/Tutorials/ScenarioGuide.html).
 - [GeoPandas](https://geopandas.org/en/stable/getting_started/install.html), [Unity Render Pipelines](https://docs.unity3d.com/Manual/render-pipelines.html) và [scikit-learn](https://scikit-learn.org/stable/).
+
+## Phase 03D.5 · nguồn gốc đã tìm lại
+
+Bản Word chi tiết trực tiếp của BC được tìm tại Downloads. Thông tin tệp, bản đề cương đính kèm và SHA-256 nằm ở [phân tích nguồn 03D.5](../reports/phase03d5/FULL_RESEARCH_DOCUMENT_ANALYSIS.md). Nhận định lịch sử ở mục đầu mô tả tập tài liệu có trước phase này.
