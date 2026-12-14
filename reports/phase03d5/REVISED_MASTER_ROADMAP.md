@@ -29,3 +29,7 @@
 ## Phase 03G
 
 Đã tích hợp lõi offline, registry, H15 pilot, classifier candidate và các hợp đồng v1. Phase 04 theo thứ tự: test FastAPI/SQLite local và background jobs, replay/export/status, read-only domain adapters, mock consent, projection Dashboard/Citizen/Unity. Thí nghiệm đầy đủ và Track A tiếp tục theo điều kiện duyệt riêng. [Kế hoạch Phase 04](../phase03g/PHASE_04_DEVELOPMENT_PLAN.md)
+
+## Phase 04
+
+Đã cung cấp backend SQLite/FastAPI offline, WebSocket, mock identity và launcher trên Windows. Chuyển tiếp dự kiến đến visual identity và design system Phase 05A khi người dùng duyệt. Dữ liệu thật, policy và UX study vẫn có gate riêng. [Kế hoạch Phase 05A](../phase04/PHASE_05A_DEVELOPMENT_PLAN.md)

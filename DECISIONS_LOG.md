@@ -157,3 +157,7 @@
 ## Phase 03G
 
 G-01–G-19 ghi theo từng milestone. Dùng ngưỡng nhãn mô phỏng 0,50/0,75 và ngưỡng từ chối 0,60. Pilot H15 tách biệt với D4. Đổi phiên bản hoặc bật module phải qua validation graph/policy/lineage. Khoảng ETA và biên fairness còn chờ evidence bổ sung. [Ledger quyết định](reports/phase03g/RTM_MILESTONES.csv)
+
+## Phase 04
+
+P04-01–P04-23 được ghi theo từng liên kết nguồn. Quyết định chủ đạo gồm SQLite WAL, worker/process lease đơn, JSONL live + recorded riêng, guard ETA halting, Swagger assets local và mock consent. [Ledger](reports/phase04/RTM_MILESTONES.csv)

@@ -127,3 +127,13 @@
 | Lạm dụng CMS/DPLA/fairness | Giữ fixture and consent scope, chặn V2 và ưu tiên thật |
 | Nối dữ liệu qua event sequence | Cursor theo sequence, render theo confirmed simulation timestamp |
 | Lấn scope sản phẩm và phần cứng | Bắt đầu một worker loopback sau duyệt, đo tải từng client riêng |
+
+## Phase 04
+
+| Rủi ro | Kiểm soát |
+|---|---|
+| Worker tiếp tục khi restart | OS lease giữ single ownership, cancel marker, FAILED/INTERRUPTED và giữ raw files |
+| WebSocket hoặc HTTP tụt sau | Cursor, bounded page/send, gap, keyframe signal và polling fallback |
+| ETA quá lớn | Kiểm cost và halting trên edge, null khi thiếu độ tin cậy |
+| Nhầm mode hoặc danh tính | Label scope, mock-only, no raw claims/token trong export |
+| Lan phạm vi thiết kế | Phase 05A và Track A cần thẩm định riêng |

@@ -1,6 +1,6 @@
 # Trạng thái HCMC Smart Mobility
 
-**Phase 03G đã bàn giao lõi tích hợp nghiên cứu cục bộ.** Phase 04 chờ duyệt. Văn Thánh V2 giữ S0, S1 một nút và S2 pilot, S3 hoạt động trên fixture tổng hợp. H30/H60, ETA interval, D4, DPLA V2, non-inferiority và định danh thật vẫn bị chặn.
+**Phase 04 bàn giao backend hoạt động trên Windows, localhost.** FastAPI, SQLite, một SUMO worker, domain streaming và mock session sẵn cho thử nghiệm local. Phase 05A chờ phê duyệt. ETA interval, H30/H60, D4, DPLA Văn Thánh và định danh thật còn chặn.
 
 | Khu vực | Trạng thái | Bằng chứng |
 |---|---|---|
@@ -34,3 +34,7 @@
 ## Phase 03G
 
 12 lượt routing holdout, 17 ca pilot đúng expected, 192 kiểm thử PASS. Trạng thái M03G.1–19 và nguồn chứng minh trong [gói báo cáo](reports/phase03g/PHASE_03G_COMPLETION_REPORT.md). Phase 04 [chờ phê duyệt](reports/phase03g/PHASE_04_DEVELOPMENT_PLAN.md).
+
+## Phase 04
+
+226 kiểm thử và pilot HTTP/WebSocket thật. S0, S1, S2 pilot V2 và S3/S3-off fixture đã chạy qua worker. Có cancel, restart recovery, replay và export. [Nghiệm thu](reports/phase04/PHASE_04_COMPLETION_REPORT.md) · [Kế hoạch 05A](reports/phase04/PHASE_05A_DEVELOPMENT_PLAN.md)

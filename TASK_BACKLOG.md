@@ -124,3 +124,7 @@ M03F1.1–17 có truy xuất trong [milestones](reports/phase03f1/RTM_MILESTONES
 ## Phase 03G
 
 M03G.1–19 đã có ledger. Model deployment, H30/H60, calibration ETA, fairness biên, D4, capacity V2, S2/S3 ngoài phạm vi pilot, định danh thật và nghiên cứu người dùng còn điều kiện mở lại. [Ledger](reports/phase03g/RTM_MILESTONES.csv) · [Blockers](reports/phase03g/REMAINING_BLOCKERS.md)
+
+## Phase 04
+
+M04.1–23 đã đối chiếu bản ghi. Các giới hạn giữ trong RTM và backlog Phase 05A chờ review. Giữ scope API technical console, chưa làm UI thật. [Ledger](reports/phase04/RTM_MILESTONES.csv) · [Blockers](reports/phase04/REMAINING_BLOCKERS.md)

@@ -54,3 +54,7 @@ Preflight 87/87 và cuối 101/101. Ruff, chín dataset artifacts, bốn fits v�
 ## Phase 03G
 
 `python -m pytest -q`: 192 PASS. `python -m scripts.pilot_phase03g`: 17/17 expected, verify replay archived và unified. PowerShell Test-Json: 924 mẫu. Contents và phạm vi ở [báo cáo test](reports/phase03g/PHASE_03G_TEST_REPORT.md).
+
+## Phase 04
+
+Preflight 192 PASS. Full pytest 226 PASS, một cảnh báo deprecation test client. Pilot chạy qua HTTP/WebSocket localhost, restart riêng, export kiểm checksum và ảnh Chrome thực. [Tổng hợp test](reports/phase04/PHASE_04_TEST_REPORT.md)

@@ -1,6 +1,6 @@
 # Bàn giao AI · HCMC Smart Mobility
 
-Mốc hiện hành là Phase 03G. Xem [báo cáo nghiệm thu](reports/phase03g/PHASE_03G_COMPLETION_REPORT.md) và [kế hoạch Phase 04 chờ duyệt](reports/phase03g/PHASE_04_DEVELOPMENT_PLAN.md).
+Mốc hiện hành là Phase 04. Xem [báo cáo nghiệm thu](reports/phase04/PHASE_04_COMPLETION_REPORT.md) và [kế hoạch Phase 05A chờ duyệt](reports/phase04/PHASE_05A_DEVELOPMENT_PLAN.md).
 
 ## Lịch sử Phase 03F.2
 
@@ -14,3 +14,7 @@ Repo C:/Users/Admin/Documents/Codex/HCMC-SMART-MOBILITY, main. Intake 784fc4de22
 ## Phase 03G
 
 Core commit `eee6f689a1c8eb335a7f615789373978e5e1ab0b`, registry update `8ce8b3a0dfbac2d8f3cde2db0d047e25a0e807d6`, protocol `4a9f989ac9afe0c07c8a0f0cde1e12392598a9b0`. Entry point `python -m scripts.run_phase03g`; sim state do một owner quản lý. 192 pytest PASS, 17/17 pilot expected, 12 H15 arm-runs và 14 model entries. Source/candidate/metrics có hash riêng. Lượt hủy, lỗi và blocked giữ manifest. Xem [bàn giao](reports/phase03g/PHASE_03G_COMPLETION_REPORT.md). Chờ duyệt Phase 04; giữ local-first, mock-only, research-only; không push hoặc đổi cấu hình ngoài repo.
+
+## Phase 04
+
+Core `81935caf73f7659dcccc237f6b4c1f640cc28674`, bản qualification `b34761380e03d0277209227b95ea451762e59229`. Khởi động `START_BACKEND.bat`, chọn run qua local console hoặc Swagger, dừng bằng `STOP_BACKEND.bat`. Gói Phase 04 có HTTP/WS thực, recovery, parity và 226 bài kiểm thử. Nguồn khoa học và bộ lock versioned có checksum. Phase 05A chờ duyệt, tiếp tục giữ local-first và mock-only. [Bàn giao](reports/phase04/PHASE_04_COMPLETION_REPORT.md) · [Launcher](reports/phase04/LOCAL_LAUNCHER_GUIDE.md)

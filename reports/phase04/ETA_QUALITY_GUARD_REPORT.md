@@ -1,0 +1,5 @@
+# Điều tra sai số ETA tại seed 95312
+
+Lúc t=2.940 s, chuyến synthetic veh-00093, edge 1508462064 dài 31,11 m được định tuyến dùng observed fallback ở cả H5 và H15 vì edge forecast unsupported. Tốc độ cửa sổ dương 0,0004057003 m/s. Phép chia 31,11 / tốc độ tái lập chính xác chi phí **76.682,213 s** trên riêng edge. Chi phí các edge khác khoảng 78 s. Thời điểm đến thực là 3.076 s, sai số H15 +76.624,124 s, H5 +76.623,985 s. Số học tái lập từ trace và quan sát, không cần giả thuyết đếm trùng độ trễ tín hiệu. [Quy ước tốc độ dừng của TraCI](https://eclipse.dev/sumo/pydoc/traci/_edge.html)
+
+Product guard kiểm tra bằng chứng edge support, cost hữu hạn, stopped proxy, tốc độ suy ra dưới ngưỡng halting SUMO 0,1 m/s, tổng chi phí khớp ETA và giới hạn cửa sổ pilot. Giá trị vượt gate trả ETA_UNAVAILABLE với reason. Replay không cung cấp ETA điểm từ các legacy trace thiếu chứng cứ chi phí tương ứng. Không thay chi phí ở controller hay edit evidence gốc. Khoảng ETA 90% null và thẻ “Ổn định nhất” BLOCKED. Test gắn với edge và chi phí thực, minh chứng ở `work/eta-root-cause.json`.

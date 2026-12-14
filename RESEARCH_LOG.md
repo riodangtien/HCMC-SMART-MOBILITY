@@ -55,3 +55,7 @@ Ba seed độc lập, mỗi seed năm arm, 558 chuyến/arm và 15/15 run hoàn 
 ## Phase 03G
 
 Ngày địa phương 14/12/2026. Preflight 163 PASS. Pinned H15 tham gia 627 lượt query có forecast, không cải thiện delay trên ba seed. Candidate macro F1 0,859, 641 lỗi CONGESTED sang CLEAR. Wide ETA tail 76.624 s giữ trong số liệu. Cả nominal, adverse, blocked và lỗi đều nằm trong package; chưa có mẫu field/UX. [Kết quả](reports/phase03g/PHASE_03G_COMPLETION_REPORT.md)
+
+## Phase 04
+
+Ngày 14/12/2026. Tái lập edge cost 76.682,213 s từ 31,11 m chia 0,0004057003 m/s ở seed 95312, t=2.940 s. Dùng product guard để trả ETA_UNAVAILABLE, giữ lịch sử. Kiểm checksum parity S3 stream on/off và confirmation clock từ worker. [ETA](reports/phase04/ETA_QUALITY_GUARD_REPORT.md) · [Kiểm thử](reports/phase04/PHASE_04_TEST_REPORT.md)
