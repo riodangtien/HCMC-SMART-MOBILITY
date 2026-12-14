@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "scope": "SYNTHETIC_RESEARCH_SIMULATION",
+  "network_version": "dpla-lab-v1",
+  "managed_lane": "main_e_2",
+  "fixtures": ["dpla-lab-v1"],
+  "cutoff_s": 1800,
+  "development_seeds": [94101],
+  "evaluation_seeds": [94201, 94202, 94203],
+  "arms": {
+    "S0-FIXTURE": ["fixed"],
+    "S1-FIXTURE": ["pressure"],
+    "S2-FIXTURE": ["pressure", "routing", "departure"],
+    "S3-DPLA-OFF": ["pressure", "routing", "departure", "cms"],
+    "S3-FIXTURE": ["pressure", "routing", "departure", "cms", "dpla"]
+  },
+  "reference_options": {
+    "DPLA_RESEARCH_REFERENCE_V1": {"off_mode": "OR_HELD"},
+    "DPLA_RESEARCH_REFERENCE_V1_RATIO_HELD": {"off_mode": "RATIO_HELD"}
+  },
+  "reference": {
+    "status": "REFERENCE_RESEARCH_ONLY", "version": 1,
+    "source": "BC 3.5.3, Sơ đồ 3.6, D5-10",
+    "lanes_each_direction_min": 3,
+    "activation_vc_gt": 0.85, "activation_person_ratio_gte": 0.12,
+    "off_vc_lt": 0.70, "off_person_ratio_lt": 0.08, "off_hold_s": 600,
+    "warning_s": 180, "clearing_timeout_s": 95, "recovery_timeout_s": 400,
+    "retry_cooldown_s": 30, "observer_ttl_s": 2, "forecast_ttl_s": 60,
+    "forecast_horizon_s": 900, "forecast_refresh_s": 60, "flow_window_s": 120,
+    "capacity_veh_h": 1050, "capacity_provenance": "DECLARED_SYNTHETIC_CAPACITY",
+    "priority_vclasses": ["bus", "emergency", "hov"],
+    "notes": "Off V/C uses current measured crossing rate. Forecast uses published synthetic D0 slots, no future SUMO outcomes. Alternative interpretation applies 600 s to ratio only. No signal priority by CMS and no lane reversal."
+  },
+  "signal": {
+    "green_min_s": 10, "green_max_s": 30, "yellow_s": 3, "all_red_s": 2,
+    "waiting_limit_s": 45, "spillback_occupancy_pct": 70, "period_s": 5,
+    "forecast_weight": 0, "forecast_period_s": 60, "forecast_ttl_s": 60
+  },
+  "demand": {
+    "east_trickle": [5, 155, 8], "east_peak": [420, 960, 2],
+    "west": [10, 1040, 10], "cross_west": [20, 1070, 12], "cross_east": [23, 1070, 13],
+    "load_multipliers": {"low": 0.46, "peak": 1.0, "surge": 1.22},
+    "participation": 0.75, "compliance": 0.70,
+    "occupancy": {"car": 2, "motorcycle": 1, "bus": 24, "ambulance": 2},
+    "person_weights": {"car": 1.0, "motorcycle": 1.0, "bus": 1.25, "ambulance": 1.5},
+    "priority_mix": {"bus": 0.13, "ambulance": 0.035}, "capacity_missing": false
+  },
+  "optimizer": {
+    "offsets_minutes": [-5, 0, 5], "minimum_travel_benefit_s": 6,
+    "minimum_generalized_benefit_s": 8,
+    "weights": {"departure_early": 0.10, "departure_late": 0.16, "arrival_early": 0.12, "arrival_late": 0.35, "detour_s_per_m": 0.002},
+    "reference": {"min_route_coverage": 0.50, "max_coverage_gap": 0.25, "maximum_freeflow_multiple": 8},
+    "reference_bin_s": 60, "synthetic_main_peak_speed_mps": 4.5,
+    "synthetic_reference_peak_s": [420, 720]
+  },
+  "primary": {"load": "peak", "cms_variant": "context_override", "cms_weights": "CMS_RESEARCH_REFERENCE_V1",
+    "dpla_policy": "DPLA_RESEARCH_REFERENCE_V1", "h5_status": "BLOCKED_PENDING_MARGIN"},
+  "sensitivity": {
+    "low_load": {"load":"low"}, "surge":{"load":"surge"},
+    "low_priority": {"bus_rate":0.01,"emergency_rate":0.0},
+    "high_priority": {"bus_rate":0.25,"emergency_rate":0.04},
+    "high_thresholds": {"activation_vc_gt":1.1,"activation_person_ratio_gte":0.22},
+    "alternate_off": {"dpla_policy":"DPLA_RESEARCH_REFERENCE_V1_RATIO_HELD"},
+    "threshold_only": {"cms_variant":"threshold_only"},
+    "context_only": {"cms_variant":"context_only"},
+    "conservative": {"cms_variant":"conservative_unresolved"},
+    "no_f": {"cms_weights":"CMS_RESEARCH_NO_F_V1"},
+    "low_participation": {"participation":0.20,"compliance":0.30},
+    "low_occupancy": {"bus_occupancy":10},
+    "missing_forecast": {"fault":"missing_forecast"},
+    "missing_claims": {"fault":"missing_claims"},
+    "claim_conflict": {"fault":"claim_conflict"}
+  },
+  "faults": {
+    "blocking_lane": [1, 640], "stale": [200, 365], "missing_detector": [200, 365],
+    "incident": [380, 540], "rain_flood": [180, 325], "construction": [1, 1200],
+    "signal_mismatch": [180, 325], "missing_capacity": [1, 1801],
+    "disconnect": [365, 366], "controller_exception": [350, 351],
+    "unexpected_vehicle": [320, 450], "recovery_failure": [380, 1800]
+  },
+  "non_inferiority": {
+    "status": "BLOCKED_PENDING_ACADEMIC_MARGIN",
+    "estimand": "paired run mean person-delay per scheduled non-priority person S3-S2; completion separate; S3-S0 secondary",
+    "unit": "network-run-seed", "retained_arms": "all scheduled, report failed runs explicitly"
+  }
+}
