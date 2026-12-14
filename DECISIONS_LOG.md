@@ -153,3 +153,7 @@
 | F2-10 | Tiêm lỗi riêng, không đưa FAILED vào claims hiệu quả. |
 | F2-11 | Contract chỉ đọc, replay/plots có lineage. |
 | F2-12 | Bàn giao cục bộ, dừng trước 03G. |
+
+## Phase 03G
+
+G-01–G-19 ghi theo từng milestone. Dùng ngưỡng nhãn mô phỏng 0,50/0,75 và ngưỡng từ chối 0,60. Pilot H15 tách biệt với D4. Đổi phiên bản hoặc bật module phải qua validation graph/policy/lineage. Khoảng ETA và biên fairness còn chờ evidence bổ sung. [Ledger quyết định](reports/phase03g/RTM_MILESTONES.csv)

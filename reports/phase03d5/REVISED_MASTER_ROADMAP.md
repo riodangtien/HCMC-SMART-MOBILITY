@@ -25,3 +25,7 @@
 | 09 Product Packaging & Research Defense | 08 và checklist ĐC | Báo cáo/slide/bài báo, demo offline và gói evidence checksum | Chờ dữ liệu hợp lệ |
 
 **Ưu tiên.** Trước 03E.0 xác nhận địa bàn, phase sources, detector và scope. Đồng thời Track A có thể hoàn thiện protocol và xin duyệt tuyển mẫu. Điều hướng/giờ được thử lớp mỏng sau graph hợp lệ. S3 chỉ bắt đầu khi V/C/occupancy và policy được chốt. Motion, RL, horizon mới và triển khai đô thị là các nhánh mở rộng, không chặn hồ sơ ĐC. Tiến độ đánh giá theo sản phẩm kiểm chứng, test, người dùng thật và cổng đang mở, không đếm số phase như tỷ lệ hoàn thành. [Track A](DESIGN_MASTER_ROADMAP.md) · [Cổng Phase 03E](PHASE_03E_REVISED_DEVELOPMENT_PLAN.md)
+
+## Phase 03G
+
+Đã tích hợp lõi offline, registry, H15 pilot, classifier candidate và các hợp đồng v1. Phase 04 theo thứ tự: test FastAPI/SQLite local và background jobs, replay/export/status, read-only domain adapters, mock consent, projection Dashboard/Citizen/Unity. Thí nghiệm đầy đủ và Track A tiếp tục theo điều kiện duyệt riêng. [Kế hoạch Phase 04](../phase03g/PHASE_04_DEVELOPMENT_PLAN.md)

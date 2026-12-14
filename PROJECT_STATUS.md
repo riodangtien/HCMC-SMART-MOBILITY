@@ -1,6 +1,6 @@
 # Trạng thái HCMC Smart Mobility
 
-**Phase 03F.2 đã bàn giao kỹ thuật trên mạng SUMO tổng hợp.** Phase 03F.1 được chấp nhận sơ bộ, ZIP và hồi quy đã xác minh. DPLA Văn Thánh, ROU-06/10 và H5 vẫn BLOCKED. Phase 03G chờ phê duyệt.
+**Phase 03G đã bàn giao lõi tích hợp nghiên cứu cục bộ.** Phase 04 chờ duyệt. Văn Thánh V2 giữ S0, S1 một nút và S2 pilot, S3 hoạt động trên fixture tổng hợp. H30/H60, ETA interval, D4, DPLA V2, non-inferiority và định danh thật vẫn bị chặn.
 
 | Khu vực | Trạng thái | Bằng chứng |
 |---|---|---|
@@ -30,3 +30,7 @@
 [Bàn giao 03F.1](reports/phase03f1/PHASE_03F1_COMPLETION_REPORT.md) · [Kế hoạch 03F.2](reports/phase03f1/PHASE_03F2_DEVELOPMENT_PLAN.md)
 
 [Bàn giao 03F.2](reports/phase03f2/PHASE_03F2_COMPLETION_REPORT.md) · [Kế hoạch 03G](reports/phase03f2/PHASE_03G_DEVELOPMENT_PLAN.md)
+
+## Phase 03G
+
+12 lượt routing holdout, 17 ca pilot đúng expected, 192 kiểm thử PASS. Trạng thái M03G.1–19 và nguồn chứng minh trong [gói báo cáo](reports/phase03g/PHASE_03G_COMPLETION_REPORT.md). Phase 04 [chờ phê duyệt](reports/phase03g/PHASE_04_DEVELOPMENT_PLAN.md).

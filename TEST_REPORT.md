@@ -50,3 +50,7 @@ Preflight 87/87 và cuối 101/101. Ruff, chín dataset artifacts, bốn fits v�
 ## Phase 03F.2
 
 139 trước và 163 cuối. Có 43 lượt kiểm scientific/safety receipts, hai seed tái lập, bảy schema views. Bốn fail-stop fault đúng nguyên nhân dự kiến. [Báo cáo test](reports/phase03f2/PHASE_03F2_TEST_REPORT.md).
+
+## Phase 03G
+
+`python -m pytest -q`: 192 PASS. `python -m scripts.pilot_phase03g`: 17/17 expected, verify replay archived và unified. PowerShell Test-Json: 924 mẫu. Contents và phạm vi ở [báo cáo test](reports/phase03g/PHASE_03G_TEST_REPORT.md).

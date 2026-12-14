@@ -51,3 +51,7 @@ Ba bài toán có đơn vị độc lập. A k=8 trên 720 chuyến tổng hợp
 ## Phase 03F.2 · 14/12/2026
 
 Ba seed độc lập, mỗi seed năm arm, 558 chuyến/arm và 15/15 run hoàn tất. Hai S3 kích hoạt và trả thực tế, một seed hủy. Chênh person-delay S3–S2 là 0, +4.036 và −1.910 người-giây. Nhóm không ưu tiên/chưa phân cấp tăng +1.678 và +1.121 người-giây trong hai ca kích hoạt. ROU-10/H5 còn BLOCKED.
+
+## Phase 03G
+
+Ngày địa phương 14/12/2026. Preflight 163 PASS. Pinned H15 tham gia 627 lượt query có forecast, không cải thiện delay trên ba seed. Candidate macro F1 0,859, 641 lỗi CONGESTED sang CLEAR. Wide ETA tail 76.624 s giữ trong số liệu. Cả nominal, adverse, blocked và lỗi đều nằm trong package; chưa có mẫu field/UX. [Kết quả](reports/phase03g/PHASE_03G_COMPLETION_REPORT.md)

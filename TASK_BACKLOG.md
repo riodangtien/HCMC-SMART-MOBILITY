@@ -120,3 +120,7 @@ M03F1.1–17 có truy xuất trong [milestones](reports/phase03f1/RTM_MILESTONES
 ## Phase 03F.2
 
 Đã bàn giao 19 [milestones](reports/phase03f2/RTM_MILESTONES.csv), S3 fixture, paired comparison, fault injection và hợp đồng chỉ đọc. ROU-08/09 partial trong fixture. ROU-06/10, H5, DPLA Văn Thánh và 03G chờ phê duyệt/nguồn/gates.
+
+## Phase 03G
+
+M03G.1–19 đã có ledger. Model deployment, H30/H60, calibration ETA, fairness biên, D4, capacity V2, S2/S3 ngoài phạm vi pilot, định danh thật và nghiên cứu người dùng còn điều kiện mở lại. [Ledger](reports/phase03g/RTM_MILESTONES.csv) · [Blockers](reports/phase03g/REMAINING_BLOCKERS.md)

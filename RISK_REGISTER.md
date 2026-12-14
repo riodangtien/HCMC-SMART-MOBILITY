@@ -117,3 +117,13 @@
 | Gây hại nhóm không ưu tiên khi tổng người-giây cải thiện | Báo cặp theo nhóm, giữ adverse và không chứng minh non-inferiority. |
 | Abort làm mất mẫu khỏi báo cáo | Giữ raw trace, censored, error và mẫu số; không gộp effect. |
 | Trộn score nghiên cứu thành quyền con người | CMS theo chuyến tổng hợp, UI chỉ đọc, mạng fixture cô lập. |
+
+## Phase 03G
+
+| Rủi ro | Giảm thiểu và điều kiện |
+|---|---|
+| ETA cực trị và interval thiếu | Giữ trace, block thẻ ổn định, kiểm tra cost/route và thêm calibration seed |
+| Sai mạng hoặc horizon | Trả BLOCKED tại preflight; trace TTL và target |
+| Lạm dụng CMS/DPLA/fairness | Giữ fixture and consent scope, chặn V2 và ưu tiên thật |
+| Nối dữ liệu qua event sequence | Cursor theo sequence, render theo confirmed simulation timestamp |
+| Lấn scope sản phẩm và phần cứng | Bắt đầu một worker loopback sau duyệt, đo tải từng client riêng |
