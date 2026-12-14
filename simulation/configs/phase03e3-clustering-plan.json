@@ -1,0 +1,13 @@
+{
+ "version":"03E.3.1",
+ "datasets":{"A":"e3-trip-fixture-v1","B":"e3-junction-v2-proxy","C":"e3-directed-corridor-v2"},
+ "splits":{"train":{"stage":"reference","seeds":[86101,86102]},"validation":{"stage":"validation","seeds":[86111,86112]},"evaluation":{"stage":"independent","seeds":[86121,86122]}},
+ "arms":"D0 only for feature training and final clustering; D3 only for separate descriptive outcomes",
+ "v2_sha256":"76ec65afc81fc219875c07853e5c5fbd0e2a330b76f24088c1f25fb2f5392dd5",
+ "fixture_sha256":"a2fa6951674759cfe242aa7ecc070d47adac2ac821eba58da69c20781fc55edc",
+ "window":{"begin_s":1800,"end_s":5400,"bin_s":600,"min_covered_bins":3,"simulated_peak_start_s":2260,"simulated_peak_end_s":2650},
+ "corridor":{"min_length_m":80,"reversed_endpoint_max_m":45,"min_length_ratio":0.67},
+ "fit":{"k_min":2,"k_max":8,"seed":87201,"stability_seeds":[87202,87203,87204,87205,87206,87207],"min_cluster_size":3,"min_cluster_fraction":0.02,"min_entities":12,"ward_max_rows":3000,"silhouette_max_rows":3000,"categorical_weight":0.7071067811865476,"cyclic_weight":0.75,"perturbation_sd":0.05},
+ "selection":"For each algorithm, rank supported k by validation silhouette descending, DB descending quality (smaller value), and CH descending. Sum equal ranks and break ties towards simpler k. Keep K-means and Ward paired at selected k; A/B use K-means primary, C Ward.",
+ "quality":"Fit preprocessing only on full training run blocks. Evaluation per independent run cross-check; B/C same geography not independently sampled. Capacity unknown for V2. No real person data, no runtime use, no signal action."
+}
