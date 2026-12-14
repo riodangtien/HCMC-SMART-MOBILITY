@@ -1,6 +1,6 @@
 # Bàn giao AI · HCMC Smart Mobility
 
-Mốc hiện hành là Phase 04. Xem [báo cáo nghiệm thu](reports/phase04/PHASE_04_COMPLETION_REPORT.md) và [kế hoạch Phase 05A chờ duyệt](reports/phase04/PHASE_05A_DEVELOPMENT_PLAN.md).
+Mốc hiện hành là Phase 05A, chờ nghiệm thu. Mở [Preview offline](apps/design-system/index.html), đọc [bàn giao](docs/phase05a/PHASE_05A_COMPLETION_REPORT.md), [QA](docs/phase05a/PHASE_05A_QA_REPORT.md) và [kế hoạch Phase 05B chờ duyệt](docs/phase05a/PHASE_05B_DEVELOPMENT_PLAN.md). Backend hiện hành theo [nghiệm thu Phase 04](reports/phase04/PHASE_04_COMPLETION_REPORT.md).
 
 ## Lịch sử Phase 03F.2
 

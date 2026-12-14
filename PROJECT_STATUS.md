@@ -1,6 +1,6 @@
 # Trạng thái HCMC Smart Mobility
 
-**Phase 04 bàn giao backend hoạt động trên Windows, localhost.** FastAPI, SQLite, một SUMO worker, domain streaming và mock session sẵn cho thử nghiệm local. Phase 05A chờ phê duyệt. ETA interval, H30/H60, D4, DPLA Văn Thánh và định danh thật còn chặn.
+**Phase 04 bàn giao backend hoạt động trên Windows, localhost.** FastAPI, SQLite, một SUMO worker, domain streaming và mock session sẵn cho thử nghiệm local. Phase 05A đã bàn giao Preview cục bộ, chờ nghiệm thu. ETA interval, H30/H60, D4, DPLA Văn Thánh và định danh thật còn chặn.
 
 | Khu vực | Trạng thái | Bằng chứng |
 |---|---|---|
@@ -41,4 +41,8 @@
 
 ## Nghiệm thu runtime Phase 04
 
-Đã kiểm lại trên Windows qua launcher, Chrome, HTTP/WebSocket và SUMO. 229 kiểm thử đạt. Đã sửa worker orphan và liên kết PID/cổng launcher. Phase 05A chờ duyệt, các giới hạn nghiên cứu giữ nguyên. [Nghiệm thu](reports/phase04/PHASE_04_FINAL_ACCEPTANCE_REPORT.md)
+Đã kiểm lại trên Windows qua launcher, Chrome, HTTP/WebSocket và SUMO. 229 kiểm thử đạt. Đã sửa worker orphan và liên kết PID/cổng launcher. Giới hạn nghiên cứu Phase 04 giữ nguyên. [Nghiệm thu](reports/phase04/PHASE_04_FINAL_ACCEPTANCE_REPORT.md)
+
+## Phase 05A · nền thiết kế
+
+PARTIALLY IMPLEMENTED. 19 tài liệu, bộ token, 96 SVG, 46 mẫu và catalogue 15 màn hình đã bàn giao. Preview chạy offline. Figma trực tiếp bị chặn, 15 icon đề xuất chờ duyệt. [Nghiệm thu](docs/phase05a/PHASE_05A_COMPLETION_REPORT.md) · [Preview](apps/design-system/index.html)

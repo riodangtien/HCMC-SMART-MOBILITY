@@ -11,3 +11,7 @@
 | P2/P3/P4/P5 | Hoãn theo chỉ thị Phase 01 | Mốc riêng đã được duyệt. Docker/WSL2, DB service, GPU, tài khoản và chi phí cần quyền riêng. |
 
 Không còn lỗi chặn các bài nghiệm thu P0/P1 trong điều kiện đã thử. Giữ nguyên trạng thái chờ phê duyệt Phase 02.
+
+## Cửa nghiệm thu Phase 05A
+
+Figma trực tiếp bị chặn. Mười lăm icon đề xuất và cách dùng nhấp P0 chờ duyệt. Giọng Việt cục bộ và công nghệ hỗ trợ cần thử trên thiết bị phù hợp. Phase 05B chờ nghiệm thu. [Danh sách có điều kiện mở](../docs/phase05a/PHASE_05A_REMAINING_BLOCKERS.md)

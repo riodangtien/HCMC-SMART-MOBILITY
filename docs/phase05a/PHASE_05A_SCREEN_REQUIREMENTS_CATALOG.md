@@ -16,15 +16,15 @@
 
 | ID và tác vụ | Compose từ thư viện | Contract và khi thiếu |
 |---|---|---|
-| C1 · Đăng nhập và đồng thuận | Mock verification, quyền vị trí/ẩn danh, lịch và phạm vi ưu tiên, chọn khách, thu hồi | /v1/citizen/1 và mock session/consent. VNeID thật, CCCD, OTP, lịch/vị trí thực nằm ngoài phạm vi |
-| C2 · Trang chủ | Bản đồ nhỏ tuyến quen, thẻ hành trình và ba lối tắt, thời điểm cập nhật | /v1/citizen/2. Lịch trình cá nhân dùng DEMO hoặc Empty, giữ thông tin tối thiểu |
-| C3 · Tuyến và giờ đi | Nhanh nhất, Ổn định nhất, Xanh nhất, khung lệch ±30 phút theo nguồn, lý do và thời điểm | /v1/citizen/3, routing và departure. Ổn định nhất và interval UNAVAILABLE, khoảng cách nếu có chỉ là proxy, CO₂ UNAVAILABLE |
-| C4 · Làn ưu tiên | Dải làn, countdown, giải thích, trạng thái phương tiện và cảnh báo | /v1/citizen/4 với dữ liệu mô phỏng. DPLA thật BLOCKED; khóa nút khi chuyển động hoặc chưa xác minh đã dừng |
+| C1 · Đăng nhập và đồng thuận | Mock verification và ba công tắc có giải thích riêng cho vị trí ẩn danh, lịch trình và thuộc tính ưu tiên, chọn khách, thu hồi | /v1/citizen/1 và mock session/consent. VNeID thật, CCCD, OTP, lịch/vị trí thực nằm ngoài phạm vi |
+| C2 · Trang chủ | Bản đồ nhỏ quanh hai đầu tuyến quen, thẻ hành trình và gợi ý giờ đi, ba lối tắt lớn, thời điểm cập nhật | /v1/citizen/2. Lịch trình cá nhân dùng DEMO hoặc Empty, giữ thông tin tối thiểu |
+| C3 · Tuyến và giờ đi | Nhanh nhất, Ổn định nhất, Xanh nhất. Mỗi thẻ có thời gian, khoảng dao động và phát thải theo nguồn. Thanh trượt ±30 phút, lý do và thời điểm | /v1/citizen/3, routing và departure. Ổn định nhất và interval UNAVAILABLE, khoảng cách nếu có chỉ là proxy, CO₂ UNAVAILABLE |
+| C4 · Làn ưu tiên | Dải làn tím, countdown cam, nền tối, chữ lớn, giải thích và cảnh báo | /v1/citizen/4 với dữ liệu mô phỏng. DPLA thật BLOCKED. Khóa nút khi chuyển động hoặc chưa xác minh đã dừng |
 | C5 · Đa phương thức | Timeline xe máy → bãi gửi → metro → đi bộ, chỉ dẫn chuyển chặng | /v1/citizen/5, chuỗi chặng minh họa DEMO; chỗ gửi, lịch metro, giờ thực UNAVAILABLE |
 | C6 · Cảnh báo | Ùn tắc / ngập / sự cố, loại, thời lượng và gợi ý vòng khi có nguồn | /v1/citizen/6, sự kiện tổng hợp. Hết hạn hạ trạng thái; mất nguồn thời lượng hoặc detour hiển thị Unavailable |
-| C7 · CMS hành trình | Phân rã 5 cấu phần theo nguồn, giải thích P2 và quyền phản hồi theo chuyến | /v1/citizen/7, nghiên cứu tổng hợp. Điểm chuyến theo dữ liệu đã xác minh, thiếu thì Unavailable. Giữ mục đích và thời hạn theo chuyến |
+| C7 · CMS hành trình | Vòng điểm chuyến hiện tại, phân rã 5 cấu phần, giải thích P2, thời gian tiết kiệm và quyền phản hồi theo chuyến | /v1/citizen/7, nghiên cứu tổng hợp. Điểm chuyến và lịch sử thời gian tiết kiệm cần nguồn xác minh, thiếu thì Unavailable. Giữ mục đích và thời hạn theo chuyến |
 | C8 · Quyền riêng tư | Xem dữ liệu và nhật ký, mục đích/scope, thu hồi, xác nhận xóa và kết quả | /v1/citizen/8, mock revoke. Nhật ký truy cập chi tiết và xóa toàn bộ BLOCKED. UI nêu hiệu lực theo scope |
-| C9 · Chế độ tiếp cận | Chữ ≥150%, đọc thành tiếng, tương phản, giảm chuyển động, nhãn rõ | /v1/citizen/9 khai báo contract. Giọng cục bộ phụ thuộc thiết bị, dùng chữ khi thiếu. Giữ trạng thái dừng an toàn và không hỏi hồ sơ sức khỏe |
-| C10 · Phản ánh | Mẫu báo sự cố, ảnh đã làm mờ người/biển số, trạng thái nhận và phản hồi | /v1/citizen/10 trả DEFERRED. Dùng ảnh tổng hợp hoặc placeholder; upload, xử lý ảnh thật, chia sẻ EXIF và phản hồi thật còn chặn |
+| C9 · Chế độ tiếp cận | Chữ ≥150%, đọc thành tiếng, tương phản, giảm chuyển động, yêu cầu hỗ trợ đi khám và xác minh thuộc tính với nhãn tối giản | /v1/citizen/9 khai báo contract. Giọng cục bộ phụ thuộc thiết bị. Luồng hỗ trợ và xác minh thuộc tính chỉ minh họa mock; giữ trạng thái dừng an toàn |
+| C10 · Phản ánh | Mẫu ảnh hoặc camera, chọn loại sự cố bằng icon, vị trí tự động theo nguồn, làm mờ mặt/biển số và theo dõi phản hồi | /v1/citizen/10 trả DEFERRED. Dùng vị trí DEMO và ảnh tổng hợp hoặc placeholder. Upload, xử lý ảnh, vị trí tự động và phản hồi thật còn chặn |
 
 [Source matrix](PHASE_05A_SOURCE_REQUIREMENTS_MATRIX.csv) · [Dashboard Phase 04](../../reports/phase04/DASHBOARD_API_READINESS.md) · [Citizen Phase 04](../../reports/phase04/CITIZEN_APP_API_READINESS.md)

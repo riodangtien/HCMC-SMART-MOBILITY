@@ -165,3 +165,13 @@ P04-01–P04-23 được ghi theo từng liên kết nguồn. Quyết định ch
 ## Nghiệm thu runtime Phase 04
 
 Đã kiểm lại trên Windows qua launcher, Chrome, HTTP/WebSocket và SUMO. 229 kiểm thử đạt. Đã sửa worker orphan và liên kết PID/cổng launcher. Phase 05A chờ duyệt, các giới hạn nghiên cứu giữ nguyên. [Nghiệm thu](reports/phase04/PHASE_04_FINAL_ACCEPTANCE_REPORT.md)
+
+## Phase 05A
+
+| ID | Quyết định | Kiểm chứng |
+|---|---|---|
+| P05A-D01 | Giữ HEX và font gốc. Token bố cục, semantic theme và tương phản dùng vai trò riêng | Token JSON, 24 cặp màu |
+| P05A-D02 | 33 icon theo nguồn và 15 đề xuất có lý do, chờ duyệt | Icon inventory, XML, Preview |
+| P05A-D03 | Giữ thông số P0 1 Hz trong đặc tả và render tĩnh ở Preview | Motion Guidelines, reduced motion |
+| P05A-D04 | Bàn giao cục bộ khi thiếu Figma, mỗi màn hình giữ phân loại dữ liệu Phase 04 | Figma Guide, Screen Catalog |
+| P05A-D05 | Khóa hành động khi lái hoặc chưa biết xe đã dừng, giọng đọc chỉ chạy local | Chrome browser-verification |

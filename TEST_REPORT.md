@@ -62,3 +62,7 @@ Preflight 192 PASS. Full pytest 226 PASS, một cảnh báo deprecation test cli
 ## Nghiệm thu runtime Phase 04
 
 Đã kiểm lại trên Windows qua launcher, Chrome, HTTP/WebSocket và SUMO. 229 kiểm thử đạt. Đã sửa worker orphan và liên kết PID/cổng launcher. Phase 05A chờ duyệt, các giới hạn nghiên cứu giữ nguyên. [Nghiệm thu](reports/phase04/PHASE_04_FINAL_ACCEPTANCE_REPORT.md)
+
+## Phase 05A · 14/12/2026
+
+229 regression PASS, 1 cảnh báo deprecation từ FastAPI TestClient/Starlette. 29 kiểm Chrome Windows qua file:// và 13 ảnh. 96 SVG, 46 mẫu, 4 font, 24 cặp màu đã kiểm. [QA và minh chứng](docs/phase05a/PHASE_05A_QA_REPORT.md).

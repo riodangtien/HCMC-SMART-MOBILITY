@@ -132,3 +132,13 @@ M04.1–23 đã đối chiếu bản ghi. Các giới hạn giữ trong RTM và 
 ## Nghiệm thu runtime Phase 04
 
 Đã kiểm lại trên Windows qua launcher, Chrome, HTTP/WebSocket và SUMO. 229 kiểm thử đạt. Đã sửa worker orphan và liên kết PID/cổng launcher. Phase 05A chờ duyệt, các giới hạn nghiên cứu giữ nguyên. [Nghiệm thu](reports/phase04/PHASE_04_FINAL_ACCEPTANCE_REPORT.md)
+
+## Phase 05A và cửa chuyển mốc
+
+| ID | Công việc | Trạng thái | Bằng chứng hoặc điều kiện |
+|---|---|---|---|
+| P05A-01 | Kiểm toán nguồn, matrix và token | DONE | docs/phase05a |
+| P05A-02 | SVG, thư viện mẫu và Preview cục bộ | DONE | apps/design-system, logs nghiệm thu |
+| P05A-03 | Duyệt 15 icon bổ sung và nhấp P0 | PENDING APPROVAL | Chủ dự án/GVHD |
+| P05A-04 | Figma và xác minh giọng Việt tại thiết bị đích | BLOCKED/PARTIAL | Kết nối được duyệt và thiết bị có giọng |
+| P05B-01 | Prototype 15 màn hình | BLOCKED | Duyệt Phase 05A và chốt phạm vi |
