@@ -41,9 +41,21 @@ def registry(prior, classifier):
         name: {"runs": len(items), "lineage_sha256": fingerprint(items)}
         for name, items in sets.items()
     }
-    score_path = REPORT_METRICS / "full-network-metrics.csv"
-    with score_path.open(encoding="utf-8", newline="") as f:
-        scores = [row for row in csv.DictReader(f) if row["slice"] == "aggregate"]
+    scores = []
+    score_hashes = {}
+    for filename in (
+        "full-network-metrics.csv",
+        "common-eight-metrics.csv",
+        "ablation-metrics.csv",
+    ):
+        path = REPORT_METRICS / filename
+        score_hashes[filename] = sha256(path)
+        with path.open(encoding="utf-8", newline="") as f:
+            scores.extend(
+                row | {"evaluation_scope": filename}
+                for row in csv.DictReader(f)
+                if row["slice"] == "aggregate"
+            )
     entries = []
     model_ids = (
         "persistence",
@@ -84,7 +96,13 @@ def registry(prior, classifier):
                 "split_lineage": split,
                 "feature_spec": model_meta.get("feature_columns") or model_meta.get("config"),
                 "metrics": split_metrics,
-                "metric_file_sha256": sha256(score_path),
+                "metric_files_sha256": {
+                    row["evaluation_scope"]: score_hashes[row["evaluation_scope"]] for row in label
+                },
+                "validation_selection_scores": old["validation_scores"].get(name)
+                if isinstance(old["validation_scores"], dict)
+                else None,
+                "hyperparameters": model_meta.get("hyperparameters") or model_meta.get("config"),
                 "artifact_sha256": artifacts,
                 "source": "03C frozen selection",
                 "status": "PINNED_SIMULATION_INFERENCE"
@@ -105,9 +123,13 @@ def registry(prior, classifier):
         data = read(e3 / "datasets" / f"{item['family']}-dataset.json")
         verify_files(e3 / "datasets", {data["features_file"]: item["dataset_sha256"]})
         geo = data.get("geo_sources_sha256", {})
+        with (e3 / "datasets" / data["features_file"]).open(encoding="utf-8", newline="") as f:
+            partitions = {name: set() for name in ("train", "validation", "evaluation")}
+            for row in csv.DictReader(f):
+                partitions[row["split"]].add(row["run_id"])
         lineage = {
-            name: fingerprint([r for r in data.get("source_runs", []) if r.get("split") == name])
-            for name in ("train", "validation", "evaluation")
+            name: {"runs": len(runs), "lineage_sha256": fingerprint(sorted(runs))}
+            for name, runs in partitions.items()
         }
         entries.append(
             {
@@ -122,6 +144,7 @@ def registry(prior, classifier):
                 "dataset_sha256": item["dataset_sha256"],
                 "split_lineage": lineage,
                 "feature_spec": item["feature_schema"],
+                "hyperparameters": item["hyperparameters"],
                 "metrics": read(path / "metrics.json"),
                 "artifact_sha256": item["file_sha256"],
                 "runtime": item["software"],
@@ -149,7 +172,16 @@ def registry(prior, classifier):
             "source": "03G",
             "status": "CANDIDATE_ONLY",
             "limits": item["limits"],
-            "metrics": {"file_sha256": sha256(classifier / "classification-metrics.json")},
+            "hyperparameters": item["hyperparameters"],
+            "metrics": {
+                "file_sha256": sha256(classifier / "classification-metrics.json"),
+                "test": read(classifier / "classification-metrics.json")["metrics"][
+                    item["algorithm"]
+                ],
+                "validation": read(classifier / "validation-lock.json")["selection_metrics"][
+                    item["algorithm"]
+                ],
+            },
             "artifact_sha256": {"candidate.joblib": item["artifact_sha256"]},
         }
     )
