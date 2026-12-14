@@ -1,6 +1,6 @@
 # Trạng thái HCMC Smart Mobility
 
-**Phase 03E.2 đã bàn giao kỹ thuật và chờ nghiệm thu.** Phase 03E.1 được người dùng nghiệm thu trong phạm vi mô phỏng. Văn Thánh vẫn PROVISIONAL và S2 toàn hành lang BLOCKED. Phase 03E.3 chờ phê duyệt.
+**Phase 03E.3 đã bàn giao kỹ thuật có điều kiện.** Người dùng đã nghiệm thu có điều kiện Phase 03E.2. Mạng Văn Thánh vẫn PROVISIONAL; AIM-13 V/C 24 giờ, D4 và S2 toàn hành lang còn BLOCKED. Phase 03F chờ phê duyệt.
 
 | Khu vực | Trạng thái | Bằng chứng |
 |---|---|---|
@@ -12,6 +12,7 @@
 | Track A và nguồn quan sát | Có công cụ chuẩn bị, chờ duyệt | Phiếu 25 câu, consent, codebook và protocol A/B chưa triển khai |
 | Phase 03E.1 | Routing-only đã kiểm tra trên SUMO | S2-ROUTING-PILOT, 40 lượt độc lập, 78/78 tests |
 | Phase 03E.2 | Routing + departure pilot | 16 lượt chính, hai cặp S1 một nút, 87/87 tests |
+| Phase 03E.3 | Hoàn tất kỹ thuật trong mô phỏng | A cấp chuyến, B proxy, C theo hướng; 101 tests và 4/4 fits tái lập |
 | S2 đầy đủ, S3 và full-stack | Chờ các điều kiện mở | D4 và S2 toàn hành lang BLOCKED |
 
 [03D.5](reports/phase03d5/PHASE_03D5_COMPLETION_REPORT.md) · [Roadmap](reports/phase03d5/REVISED_MASTER_ROADMAP.md) · [Lịch sử 03D](reports/phase03d/PHASE_03D_COMPLETION_REPORT.md)
@@ -21,3 +22,5 @@
 [Bàn giao 03E.1](reports/phase03e1/PHASE_03E1_COMPLETION_REPORT.md)
 
 [Nghiệm thu 03E.2](reports/phase03e2/PHASE_03E2_COMPLETION_REPORT.md) · [Kế hoạch 03E.3](reports/phase03e2/PHASE_03E3_DEVELOPMENT_PLAN.md)
+
+[Nghiệm thu 03E.3](reports/phase03e3/PHASE_03E3_COMPLETION_REPORT.md) · [Đề xuất 03F](reports/phase03e3/PHASE_03F_DEVELOPMENT_PLAN.md)

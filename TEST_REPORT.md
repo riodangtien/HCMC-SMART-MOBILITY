@@ -38,3 +38,7 @@ Preflight 34/34. Suite cuối 53/53, có fixture native all-red, dữ liệu sta
 ## Phase 03E.2
 
 78/78 intake và 87/87 cuối. 16 lượt primary, hai cặp S1, replica normalized và fail-stop khi đóng socket thật ở giây 60. Xem [báo cáo test](reports/phase03e2/PHASE_03E2_TEST_REPORT.md).
+
+## Phase 03E.3
+
+Preflight 87/87 và cuối 101/101. Ruff, chín dataset artifacts, bốn fits và replay khớp; 337/337 đoạn hợp lệ; 03E.2 v4 replay chạy PASS. [Báo cáo test](reports/phase03e3/PHASE_03E3_TEST_REPORT.md).

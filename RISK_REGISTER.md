@@ -86,3 +86,13 @@
 | Ngoại suy p/c hoặc phân cụm từ mẫu synthetic | Giữ nhãn demo và tránh coi bằng khảo sát. |
 | Trộn S1 đa nút vào pilot | Manifest tách native-fixed, V2 single-site, fixture single-site. |
 | Khoảng ETA giả tin cậy | Null khi n validation độc lập không đủ; cần kiểm exchangeability. |
+
+## Phase 03E.3
+
+| Rủi ro | Kiểm soát |
+|---|---|
+| Gán danh tính hoặc quyền từ nhãn trip | Cấp chuyến tổng hợp và kiểm allowlist Citizen. |
+| Hiểu B là V/C 24h | Null capacity, nhãn PROVISIONAL và gate AIM-13. |
+| Cluster do scaler/coverage | Giữ metric yếu, dữ liệu thiếu, bootstrap theo run. |
+| Nhầm độ lớn với dạng của C | Giữ hai model ID, cùng denominator và báo chênh lệch ARI. |
+| Tuyên bố hiệu quả của dự báo hoặc làn ưu tiên | H15 holdout và hiệu chuẩn plan; CMS/DPLA chờ duyệt. |

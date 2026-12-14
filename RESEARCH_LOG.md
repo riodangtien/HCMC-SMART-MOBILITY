@@ -39,3 +39,7 @@ OSM/SUMO audit ánh xạ 7 điểm, 52 TLS và một site đủ điều kiện. 
 ## Phase 03E.2 · 14/12/2026
 
 Hai seed ghép mỗi mạng, 16 lượt native-fixed cùng 4 lượt tích hợp S1 riêng. Fixture D3 − D0 giảm 344,83 s chi phí tương đương mỗi chuyến; V2 tăng 0,26 s và không đổi giờ. Trong độ nhạy fixture 100%/100%, đỉnh thứ cấp tăng 12 lên 17 chuyến/5 phút. 12 chuyến fixed trên fixture xấu hơn trong cặp D3–D0 dù giữ giờ. Không dùng dữ liệu người thật hoặc giữ kết quả mô phỏng như bằng chứng thực địa.
+
+## Phase 03E.3 · 14/12/2026
+
+Ba bài toán có đơn vị độc lập. A k=8 trên 720 chuyến tổng hợp có silhouette 0,595; bỏ route distance giảm ARI xuống 0,537. B k=3 trên 28 nút proxy có silhouette 0,226; đổi robust scaler ARI 0,084. C Ward k=2 trên 100 đoạn mỗi biểu diễn có ARI shape–magnitude −0,035. Chưa có 24h V/C hoặc dữ liệu dân cư. Nhãn và catalog chỉ phục vụ nghiên cứu mô phỏng.

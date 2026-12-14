@@ -108,3 +108,7 @@ M03E1.1–M03E1.14 ghi tại [RTM milestone ledger](reports/phase03e1/RTM_MILEST
 ## Phase 03E.2
 
 M03E2.1–M03E2.15 theo [ma trận milestone](reports/phase03e2/RTM_MILESTONES.csv). Routing và departure đã chạy D0–D3 trên hai mạng; S1 technical checks hai phạm vi một site. D4 và calibration interval chưa qua gate. S2 toàn hành lang còn BLOCKED. 03E.3 chờ duyệt.
+
+## Phase 03E.3
+
+M03E3.1–15 đã bàn giao trong phạm vi có điều kiện, xem [RTM milestone](reports/phase03e3/RTM_MILESTONES.csv). AIM-12/14 partial, AIM-13 blocked. 03F.1 và 03F.2 đợi phê duyệt và điều kiện kích hoạt. 03G giữ classification/confusion, causal explainability, H15 routing holdout, H30/H60 và ETA calibration. Tách Track A, cần duyệt trước thu dữ liệu người thật.

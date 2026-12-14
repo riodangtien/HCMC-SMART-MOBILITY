@@ -1,0 +1,5 @@
+# Kế hoạch hiệu chuẩn ETA
+
+Tách train, calibration và test theo seed/profile trước lấy residual. Dữ liệu 03E.2 chỉ có hai calibration runs mỗi network; coi phụ thuộc cùng run là một block. Với interval 90% split-conformal, rank là ceil((n+1)×0,90); n=2 cho rank 3 và chưa có quantile hữu hạn. Cần ít nhất 9 block độc lập theo giả định exchangeability để có rank hữu hạn, và nhiều hơn để ước lượng coverage theo mạng, demand, horizon, peak/ngoài peak, loại xe và route length. Không xem hàng phút/chuyến trong cùng run là block độc lập.
+
+Chốt ETA baseline theo forecast hiện hành, residual tuyệt đối ở block, target coverage và width theo profile, run chưa dùng để model selection, test mới không đụng calibration. Báo coverage, width median/p90, bias, MAE, abstention và interval finite sample cùng số run. Xem thêm stress giờ tắc, shift demand và censored trip. Hiển thị ETA interval nếu đạt gate; thiếu quan sát quay về chỉ dẫn không chắc chắn và giờ gốc. Không cấp xác suất lợi ích chưa kiểm. [Angelopoulos và Bates](https://arxiv.org/abs/2107.07511)

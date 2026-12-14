@@ -106,3 +106,18 @@
 | E2-08 | Tách D0–D3, ghi peak thứ cấp, fairness và kết quả bất lợi. |
 | E2-09 | Catalog/replay v4 cùng demo và Track A chuẩn bị; công trình liên quan đã kiểm nguồn. |
 | E2-10 | Dừng trước Phase 03E.3. |
+
+## Phase 03E.3
+
+| Quyết định | Nội dung |
+|---|---|
+| E3-01 | Giữ nguyên 111 yêu cầu, kho bằng chứng và model đã khóa. |
+| E3-02 | Toàn run, preprocessing train-only, chọn k theo nhiều chỉ số validation. |
+| E3-03 | A cấp chuyến tổng hợp. Outcome D3 giữ riêng cho hậu nghiệm. |
+| E3-04 | B dùng proxy 60 phút; AIM-13 V/C 24 giờ blocked. |
+| E3-05 | C dùng registry theo hướng và hai không gian shape/magnitude riêng. |
+| E3-06 | Giữ độ nhạy scaler của B và khác biệt representation của C trong nghiệm thu. |
+| E3-07 | Registry mô tả nghiên cứu, interface Dashboard hạ tầng và Citizen lựa chọn cá nhân. |
+| E3-08 | Record/replay tách riêng fit mới, registry JSON giữ thứ tự cột train. |
+| E3-09 | Track A dự kiến, H15/H30/H60 và ETA thuộc gate mới; CMS và DPLA chưa triển khai. |
+| E3-10 | Bàn giao local, dừng Phase 03E.3. |
