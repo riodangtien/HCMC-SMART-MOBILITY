@@ -1,0 +1,22 @@
+{
+ "version":"03E.2.1", "scenario":"S2-DEPARTURE-PILOT", "profile":"afternoon",
+ "reference_seeds":[86101,86102], "validation_seeds":[86111,86112], "evaluation_seeds":[86121,86122],
+ "development_seed":86100,"development_load":48,
+ "cases":{"departure-peak-fixture-v1":{"load":360,"reference_load":420,"cutoff_s":7800},
+          "van-thanh-v2":{"load":180,"reference_load":240,"cutoff_s":8400}},
+ "arms":{"D0":[0,0],"D1":[0.75,0.5],"D2":[0.75,0.5],"D3":[0.75,0.5]},
+ "sensitivity":{"network":"departure-peak-fixture-v1","seed":86121,"arm":"D3","participation":1,"compliance":1},
+ "s1_single_site":{"network":"van-thanh-v2","seed":86121,"arms":["D0","D3"],"policy":"pressure","site":"2146838337"},
+ "D4":"BLOCKED unless a pre-departure causal forecast exists across candidate slots; report exact H5 eligibility and fallback. H15 is not admitted for routing. No future or same-run outcome inputs.",
+ "v2_network_sha256":"76ec65afc81fc219875c07853e5c5fbd0e2a330b76f24088c1f25fb2f5392dd5",
+ "histgb_registry":"7209a8cd27fc5d00395d8ee0f1226ff2d74880e6d5c124815ed23446f9545b8d",
+ "offsets_minutes":[-30,-20,-15,-10,-5,0,5,10,15,20,30],
+ "flexibility_minutes":[0,10,15,30],"fixed_bus":true,
+ "reference":{"bin_s":300,"minimum_vehicle_seconds":20,"maximum_freeflow_multiple":8,"min_route_coverage":0.50,"max_coverage_gap":0.25},
+ "weights":{"departure_early":0.10,"departure_late":0.16,"arrival_early":0.12,"arrival_late":0.35,"detour_s_per_m":0.002},
+ "minimum_generalized_benefit_s":8,"minimum_travel_benefit_s":6,
+ "slot_cap":{"relative_peak":0.85,"preserve_original_bin_capacity":true},
+ "occupancy":{"car":1.5,"motorcycle":1.1,"bus":22,"ambulance":2},
+ "calibration_target":0.90,
+ "scope":"D0–D3 share original trip attributes and simulation cutoff. References use separate seeds with fixture mix 18% long for identification. Validation run residuals are locked independently. Native-fixed primary, S1 single-site pair separate. No population-level inference."
+}
