@@ -1,0 +1,60 @@
+{
+  "Điều khiển": [
+    ["primary-button","Nút chính","Thực hiện trong mô phỏng","run"],
+    ["secondary-button","Nút phụ","Mô phỏng trước","run"],
+    ["icon-button","Nút biểu tượng","Phát lại","replay"],
+    ["toggle","Công tắc","Lớp dự báo","forecast"],
+    ["checkbox","Hộp kiểm","Chỉ hiện nút giao","map"],
+    ["radio","Nút chọn","Bản ghi","replay"],
+    ["dropdown","Danh sách chọn","Mạng mô phỏng","network"],
+    ["slider","Thanh trượt","Thời điểm mô phỏng","events"],
+    ["tab","Tab","Tổng quan","dashboard"],
+    ["search","Tìm kiếm","Tìm mã nút giao","map"]
+  ],
+  "Thông tin": [
+    ["kpi-card","Thẻ KPI","Tốc độ trung bình","dashboard"],
+    ["status-badge","Nhãn trạng thái","Bản ghi mô phỏng","events"],
+    ["priority-badge","Nhãn mức ưu tiên","P2 · Vừa","dpla"],
+    ["alert-card","Thẻ cảnh báo","Nguồn cảnh báo chưa khả dụng","events"],
+    ["ai-recommendation-card","Thẻ đề xuất AI","Xem lý do trước khi mô phỏng","forecast"],
+    ["data-card","Thẻ dữ liệu","Nguồn dữ liệu","capabilities"],
+    ["metric-comparison","So sánh chỉ số","Cùng mạng, seed và tải","twin"],
+    ["data-table","Bảng dữ liệu","Luồng sự kiện","events"],
+    ["tooltip","Chú giải nhanh","Giải thích độ phủ","forecast"],
+    ["legend","Chú giải","Trạng thái giao thông","map"]
+  ],
+  "Giao thông": [
+    ["traffic-status-indicator","Chỉ báo giao thông","Chậm","map"],
+    ["traffic-flow-legend","Chú giải dòng xe","Lớp giao thông","map"],
+    ["lane-state-indicator","Chỉ báo làn","DPLA chỉ có ở fixture","dpla"],
+    ["traffic-signal-state","Trạng thái đèn","Đèn đỏ","events"],
+    ["vehicle-icon","Biểu tượng xe","Xe máy","events"],
+    ["route-card","Thẻ tuyến","Nhanh nhất","routing"],
+    ["forecast-indicator","Chỉ báo dự báo","H15 · Độ phủ chưa rõ","forecast"],
+    ["simulation-timeline","Timeline mô phỏng","Khung thời gian bản ghi","replay"]
+  ],
+  "AI và dữ liệu": [
+    ["ai-suggestion","Gợi ý AI","Xem đề xuất","forecast"],
+    ["ai-confidence-indicator","Độ tin cậy AI","Chưa có mức tin cậy","forecast"],
+    ["ai-explanation","Giải thích AI","Thiếu quan sát phù hợp","forecast"],
+    ["forecast-status","Trạng thái dự báo","Không khả dụng","forecast"],
+    ["model-availability","Model khả dụng","H30/H60 bị chặn","models"],
+    ["data-quality-indicator","Chất lượng dữ liệu","Phạm vi mô phỏng","events"]
+  ],
+  "Quyền riêng tư": [
+    ["consent-toggle","Đồng thuận theo phạm vi","Chia sẻ lịch trình (mock)","consent"],
+    ["privacy-information-row","Dòng thông tin riêng tư","Phạm vi lịch trình","consent"],
+    ["access-log-item","Dòng nhật ký truy cập","Nhật ký chưa khả dụng","consent"],
+    ["data-delete-confirmation","Xác nhận xóa dữ liệu","Chưa hỗ trợ xóa toàn bộ","consent"],
+    ["mock-verification-badge","Xác minh mock","Phiên minh họa","mock"]
+  ],
+  "Trạng thái hệ thống": [
+    ["loading","Đang tải","Đang đọc bản ghi","events"],
+    ["empty","Rỗng","Chưa có bản ghi","replay"],
+    ["error","Lỗi","Không đọc được dữ liệu","replay"],
+    ["offline","Ngoại tuyến","Không kết nối được backend","capabilities"],
+    ["unavailable","Không khả dụng","Thiếu dữ liệu đã xác minh","capabilities"],
+    ["blocked","Bị chặn","Nằm ngoài phạm vi đã duyệt","capabilities"],
+    ["success","Thành công","Đã xác minh bản ghi","replay"]
+  ]
+}

@@ -30,6 +30,8 @@ outputs/*
 !outputs/.gitkeep
 evidence/phase04_runtime_verification/*
 !evidence/phase04_runtime_verification/SHA256SUMS.json
+evidence/phase05a/*
+!evidence/phase05a/PHASE_05A_EVIDENCE.sha256
 *.bag
 *.gpkg
 *.tif

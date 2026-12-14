@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hệ thiết kế · HCMC Smart Mobility</title>
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="preview.css">
+<script defer src="preview-data.js"></script><script defer src="preview.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Đến nội dung chính</a>
+<aside class="rail">
+  <div class="project">HCMC<br>Smart Mobility</div>
+  <nav aria-label="Bộ thiết kế">
+    <a href="#main" aria-current="location">Tổng quan</a><a href="#colors">Bộ màu</a><a href="#type">Kiểu chữ</a>
+    <a href="#icons">Biểu tượng</a><a href="#components">Thành phần</a><a href="#layout">Bố cục</a><a href="#access">Trợ năng</a>
+  </nav>
+  <a class="guide" href="guide.html">Hướng dẫn sử dụng <span aria-hidden="true">↗</span></a>
+</aside>
+<div class="shell">
+<header class="toolbar">
+  <span>Thư viện thiết kế <span class="phase">/ 05A</span></span>
+  <div class="actions"><button id="theme" type="button" aria-pressed="false">Nền tối</button><button id="scale" type="button" aria-pressed="false">Chữ 150%</button></div>
+</header>
+<main id="main" tabindex="-1">
+  <div class="intro">
+    <div class="intro-text"><p class="eyebrow">HCMC SMART MOBILITY</p><h1>Hệ thiết kế<br>giao thông</h1>
+      <p>Quy chuẩn màu, chữ, biểu tượng và thành phần cho Dashboard, ứng dụng di động và Digital Twin.</p>
+      <a class="action" href="#components">Xem thành phần <span aria-hidden="true">→</span></a>
+    </div>
+    <div class="road-board">
+      <svg class="network-art" viewBox="0 0 526 278" role="img" aria-labelledby="network-art-title">
+        <title id="network-art-title">Sơ đồ minh họa bốn nhịp nét giao thông và dấu hình thoi của một cấp ưu tiên</title>
+        <defs><pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M24 0H0V24" fill="none" stroke="var(--muted)" opacity=".22"/></pattern></defs>
+        <rect width="526" height="278" fill="url(#grid)"/>
+        <g stroke="var(--muted)" opacity=".35" stroke-width="1.5" fill="none">
+          <path d="M15 210H163l76-76h100l55 55h114M15 241h174l85-85h55l55 55h124M47 35l109 109h53m59 13 109 109M81 19l107 92h164l59-59h85M386 18l-36 37v74m35 61 59 59"/>
+          <path d="M46 203v32m48-32v32m89-199v71m235 101v27m54-83v31"/>
+        </g>
+        <g fill="none" stroke-width="5" stroke-linecap="round">
+          <path stroke="var(--color-traffic-free-hex)" d="M26 183H158l72-72"/>
+          <path stroke="var(--color-traffic-slow-hex)" stroke-dasharray="15 10" d="M230 111h92l42 42"/>
+          <path stroke="var(--color-traffic-congested-hex)" stroke-dasharray="5 5" d="M364 153h133"/>
+          <path stroke="var(--color-traffic-stopped-hex)" stroke-dasharray="1 9" d="M288 111V53l36-36"/>
+        </g>
+        <g fill="var(--color-brand-night)" stroke-width="2">
+          <circle cx="158" cy="183" r="7" stroke="var(--color-traffic-free-hex)"/><circle cx="230" cy="111" r="7" stroke="var(--color-traffic-slow-hex)"/>
+          <circle cx="364" cy="153" r="7" stroke="var(--color-traffic-congested-hex)"/>
+          <path d="M288 99l12 12-12 12-12-12Z" fill="var(--priority-p1-hex)" stroke="var(--color-brand-white)"/>
+        </g>
+        <path d="M330 18l9 9m0-9-9 9" stroke-width="2" stroke="var(--color-traffic-stopped-hex)"/>
+      </svg>
+      <div class="board-caption"><span>Sơ đồ minh họa</span><span>DEMO · KHÔNG GIAN GIẢ LẬP</span></div>
+    </div>
+  </div>
+  <section id="colors">
+    <div class="section-head"><div><h2>Màu và tín hiệu</h2><p>Màu gốc Bảng 5.1, kèm nhãn, nhịp nét và hình dạng.</p></div>
+    <label class="field">Mô phỏng thị giác
+      <select id="vision"><option value="normal">Màu chuẩn</option><option value="protan">Protanopia</option><option value="deutan">Deuteranopia</option><option value="tritan">Tritanopia</option></select>
+    </label></div>
+    <div id="palette" class="palette"></div>
+    <div class="pair">
+      <article class="panel"><h3>Trạng thái giao thông</h3><div id="traffic"></div></article>
+      <article class="panel"><h3>Cấp ưu tiên</h3><div id="priority"></div></article>
+    </div>
+    <details class="panel"><summary>Ma trận tương phản và vai trò màu</summary><div id="contrast"></div></details>
+  </section>
+  <section id="type">
+    <div class="section-head"><div><h2>Kiểu chữ</h2><p>Be Vietnam Pro cho chữ và Roboto Mono cho số liệu.</p></div></div>
+    <div class="pair type-grid" id="type-board"></div>
+  </section>
+  <section id="icons">
+    <div class="section-head"><div><h2>Biểu tượng giao thông</h2><p>33 khái niệm từ báo cáo, 15 đề xuất chờ duyệt.</p></div>
+    <label class="field">Biến thể<select id="variant"><option value="outline">Outline · nét</option><option value="filled">Filled · đặc</option></select></label></div>
+    <div id="icon-board"></div><div id="construction" class="panel"></div>
+  </section>
+  <section id="components">
+    <div class="section-head"><div><h2>Thành phần</h2><p>Mẫu tương tác cục bộ. Dấu gạch thể hiện dữ liệu chưa có.</p></div>
+      <label class="field">Trạng thái mẫu<select id="state"><option value="default">Mặc định</option><option value="hover">Hover</option><option value="focus">Focus</option><option value="active">Active</option><option value="disabled">Disabled</option><option value="loading">Loading</option><option value="error">Error</option></select></label>
+    </div>
+    <div id="featured" class="component-grid"></div><div id="library"></div>
+  </section>
+  <section id="layout">
+    <div class="section-head"><div><h2>Bố cục tham chiếu</h2><p>Khung lưới dành cho công việc thiết kế Phase 05B.</p></div></div>
+    <div class="pair">
+      <article class="panel"><h3>Dashboard · 16:9, 12 cột</h3><div class="layout-board wall" aria-hidden="true"><div>KPI</div><div>Vùng bản đồ ~60%</div><div>Cảnh báo</div></div><p>Dashboard 5 dùng nền sáng khi trình bày báo cáo.</p></article>
+      <article class="panel"><h3>Mobile · 390 × 844 pt, 4 cột</h3><label class="toggle"><input id="moving" type="checkbox"> Mô phỏng xe đang di chuyển</label>
+        <div id="rider-demo" class="mobile-demo"><b>Làn ưu tiên</b><div class="lane-demo" aria-hidden="true">┄ ┄ ┄ ┄</div><p id="drive-state" role="status">Chưa xác minh xe đã dừng. Tương tác đã khóa.</p>
+        <label class="toggle"><input id="parked" type="checkbox"> Xác nhận đang dừng</label><button id="mobile-action" type="button" disabled>Xem chi tiết làn</button></div>
+      </article>
+    </div>
+  </section>
+  <section id="access">
+    <div class="section-head"><div><h2>Trợ năng và chuyển động</h2><p>Dùng bàn phím, tăng cỡ chữ hoặc giảm chuyển động để kiểm tra.</p></div></div>
+    <div class="pair">
+      <article class="panel"><h3>Đọc thông báo</h3><p id="speech-copy">Trạng thái làn chưa được xác minh. Chỉ xem chi tiết khi phương tiện đã dừng.</p><button id="speak" type="button">Đọc thành tiếng</button><p id="speech-status" role="status"></p></article>
+      <article class="panel"><h3>Chuyển trạng thái</h3><label class="toggle"><input id="reduce" type="checkbox"> Giảm chuyển động</label>
+        <div id="motion-demo" class="motion-demo" role="status">Chậm</div><button id="trigger-motion" type="button">Đổi trạng thái mẫu</button></article>
+    </div>
+  </section>
+</main>
+<footer>HCMC Smart Mobility <span>·</span> <a href="guide.html">Hướng dẫn và nguồn dữ liệu</a></footer>
+</div>
+</body>
+</html>

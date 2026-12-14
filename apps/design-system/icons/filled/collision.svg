@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+ viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+ stroke-linecap="round" stroke-linejoin="round">
+<title>Va chạm</title>
+<path d="M3 14h5l2 4H3Z" fill="currentColor" fill-opacity=".55"/><path d="M21 14h-5l-2 4h7Z" fill="currentColor" fill-opacity=".55"/><path d="M11 3l1 5 3-2-1 4 5 1-5 2m-9-7 4 4"/>
+</svg>

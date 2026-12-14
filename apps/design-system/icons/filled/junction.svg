@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+ viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+ stroke-linecap="round" stroke-linejoin="round">
+<title>Nút giao</title>
+<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z" fill="currentColor" fill-opacity=".55"/><path d="M12 4v2m0 12v2m-8-8h2m12 0h2"/>
+</svg>

@@ -1,0 +1,49 @@
+# Category | id | Vietnamese label | source or proposal rationale | SVG paths split by ~
+vehicle|motorbike|Xe máy|SOURCE_REQUIRED|M3 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0Z~M15 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0Z~M6 17l4-6h4l2-3 2 9~M7 11h4M15 5h3l1 3M10 14l2 3h3
+vehicle|car|Ô tô|SOURCE_REQUIRED|M3 15v-3l3-2 3-4h6l3 4 3 2v4H3Z~M7 10h10l-2-4M4 18v2M18 18v2M5 13h2m10 0h2
+vehicle|bus|Xe buýt|SOURCE_REQUIRED|M5 18V7q0-3 3-3h10l2 2v11l-3 2H7Z~M8 8h8v5H8Z~M16 8l4-2M16 13l4-2M8 16h1m5 0h1M7 19v2m10-2v2
+vehicle|metro|Metro|SOURCE_REQUIRED|M5 16V7q0-3 4-3h8l2 2v10l-3 2H8Z~M8 8h8v4H8Z~M16 8l3-2M7 21l3-3m7 3-3-3M8 15h1m5 0h1
+vehicle|bicycle|Xe đạp|SOURCE_REQUIRED|M3 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0Z~M15 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0Z~M6 17l4-7 4 7H6m8 0 3-8 1 8M8 9h4m4-3h3
+vehicle|ambulance|Xe cấp cứu|SOURCE_REQUIRED|M3 8l3-2h9v4h3l3 3v4H3Z~M7 17v2m11-2v2M8 10v5m-2-3h4m7-1v2h3M11 6V4h2v2
+vehicle|fire-engine|Xe cứu hỏa|SOURCE_REQUIRED|M3 11l3-2h9v3h3l3 2v4H3Z~M7 18v2m11-2v2M7 6l12-2m-11 4 11-2M10 6v2m5-3v2M17 13v2h3
+vehicle|delivery-truck|Xe tải giao hàng|SOURCE_REQUIRED|M3 8l3-2h9v5h3l3 3v4H3Z~M6 6v9h9m0-9v12M7 18v2m11-2v2M8 11h4m6 1v3h3
+infrastructure|junction|Nút giao|SOURCE_REQUIRED|M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z~M12 4v2m0 12v2m-8-8h2m12 0h2
+infrastructure|signal|Đèn tín hiệu|SOURCE_REQUIRED|M9 3h6q2 0 2 2v14q0 2-2 2H9q-2 0-2-2V5q0-2 2-2Z~M12 7h0m0 5h0m0 5h0M3 7h2m14 0h2M3 12h2m14 0h2
+infrastructure|priority-lane|Làn ưu tiên|SOURCE_REQUIRED|M5 21V3m14 0v18M12 6l3 4-3 4-3-4Z~M12 17v3
+infrastructure|overpass|Cầu vượt|SOURCE_REQUIRED|M3 11q9-8 18 0v3H3Z~M6 14v7m12-7v7M3 18h2m14 0h2
+infrastructure|tunnel|Hầm|SOURCE_REQUIRED|M3 20V12a9 9 0 0 1 18 0v8Z~M7 20v-8a5 5 0 0 1 10 0v8m-5-3v3
+infrastructure|charging|Trạm sạc|SOURCE_REQUIRED|M5 5q0-2 2-2h6q2 0 2 2v16H5Z~M15 12h2q2 0 2 2v2q2 0 2-2v-4l-2-2M10 7l-2 5h4l-2 5
+infrastructure|park-ride|Bãi gửi xe|Neo điểm chuyển xe máy sang metro, Hình 5.10|M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2Z~M9 17V7h4q3 0 3 3t-3 3H9
+infrastructure|pedestrian-crossing|Vạch qua đường|Chú giải chặng đi bộ, Hình 5.10|M3 20l7-16h4l7 16Z~M8 10h8M6 14h12m-14 4h16
+traffic|traffic-free|Thông thoáng|SOURCE_REQUIRED|M3 12h17m-5-5 5 5-5 5
+traffic|traffic-slow|Chậm|SOURCE_REQUIRED|M3 12h5m4 0h8m-5-4 5 4-5 4
+traffic|traffic-congested|Ùn tắc|SOURCE_REQUIRED|M3 9h3m4 0h3m4 0h4M3 15h3m4 0h3m4 0h4
+traffic|traffic-stopped|Tê liệt|SOURCE_REQUIRED|M9 4h6l5 5v6l-5 5H9l-5-5V9Z~M8 12h8
+traffic|flood|Ngập|SOURCE_REQUIRED|M3 13q3-4 6 0t6 0 6 0M3 18q3-4 6 0t6 0 6 0M12 3q-5 4 0 7 5-3 0-7Z
+traffic|construction|Thi công|SOURCE_REQUIRED|M4 16q0-6 5-7V6h6v3q5 1 5 7Z~M3 18h18m-12-6V9m6 3V9
+traffic|road-closed|Đường đóng|Phân biệt đóng đường với mất dữ liệu, Hình 5.11|M3 8h18v8H3Z~M7 8l4 8m2-8 4 8M5 16v5m14-5v5
+traffic|state-unknown|Chưa rõ trạng thái|Bảo toàn UNKNOWN khi thiếu capacity, contract v1|M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2Z~M9 9q0-3 3-3t3 3q0 2-3 3v1m0 4h0
+event|collision|Va chạm|SOURCE_REQUIRED|M3 14h5l2 4H3Z~M21 14h-5l-2 4h7Z~M11 3l1 5 3-2-1 4 5 1-5 2m-9-7 4 4
+event|breakdown|Xe hỏng|SOURCE_REQUIRED|M15 3l-3 4 2 3 4-2 2-3v4l-3 4h-4l-6 7q-2 2-4 0l6-8V8q1-4 6-5Z
+event|crowd|Sự kiện đông người|SOURCE_REQUIRED|M9 6a3 3 0 1 0 6 0 3 3 0 1 0-6 0Z~M6 20v-4q0-4 6-4t6 4v4Z~M3 17v-4q0-3 4-3m10 0q4 0 4 3v4
+event|heavy-rain|Mưa lớn|SOURCE_REQUIRED|M6 13q-5 0-1-5 2-2 4-1 4-8 8 0 4 0 3 4-1 2-3 2Z~M7 16l-2 4m7-4-2 4m7-4-2 4
+event|incident-report|Phản ánh sự cố|Truy vết luồng báo cáo, Hình 5.15|M6 3h9l4 4v14H6Z~M14 3v5h5m-7 2v4m0 3h0
+event|work-zone|Vùng công tác|Biểu diễn cảnh báo khu vực theo Hình 5.11|M12 3l7 15H5Z~M3 21h18M8 14h8m-6-4h4
+event|detour|Đi đường vòng|Đổi lộ trình khi cảnh báo, Hình 5.11|M3 19h5l7-13h6m-5-3 5 3-5 3M3 5h5m5 14h8
+event|alert-history|Lịch sử cảnh báo|Nhật ký và truy nguyên cảnh báo, Hình 5.1|M8 5a8 8 0 1 1-4 8m0-8v6h6M13 8v5l3 2
+ai|forecast|Dự báo|SOURCE_REQUIRED|M3 20V4m0 16h18M5 15l4-4 4 2m3-2 2-3m2-2 1-1
+ai|recommendation|Gợi ý|SOURCE_REQUIRED|M12 3l2 6 7 3-7 2-2 7-2-7-7-2 7-3Z
+ai|digital-twin|Digital Twin|SOURCE_REQUIRED|M12 3l8 4v9l-8 5-8-5V7Z~M4 7l8 5 8-5m-8 5v9M8 6l8 5v5
+ai|sensor|Cảm biến|SOURCE_REQUIRED|M12 10a2 2 0 1 0 0 4 2 2 0 1 0 0-4Z~M8 7a6 6 0 0 0 0 10m8-10a6 6 0 0 1 0 10M6 4q-6 8 0 16m12-16q6 8 0 16
+ai|data-quality|Chất lượng dữ liệu|Nhãn dữ liệu thiếu hoặc giảm chất lượng|M6 4h12l3 4v8l-3 4H6l-3-4V8Z~M7 13l3 3 7-7
+ai|confidence|Mức tin cậy|Đi cùng gợi ý có điều kiện, Hình 5.2|M4 18a8 8 0 1 1 16 0Z~M12 16l4-6m-4-3v1m-6 3 1 1m10 0 1-1
+ai|clock|Thời gian mô phỏng|Phân biệt thời gian mô phỏng và UTC|M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z~M12 7v5l4 2
+ai|replay|Phát lại|Nhận diện chế độ ghi lại, Hình 5.4|M6 7a7.8 7.8 0 1 1-1 11m0-15v5h5~M11 9l6 4-6 4Z
+privacy|mock-shield|Khiên VNeID (mock)|SOURCE_REQUIRED|M12 3l7 3v5q0 6-7 10-7-4-7-10V6Z~M9 12l2 2 4-4
+privacy|lock|Ổ khóa|SOURCE_REQUIRED|M5 11q0-2 2-2h10q2 0 2 2v8q0 2-2 2H7q-2 0-2-2Z~M8 9V7a4 4 0 0 1 8 0v2m-4 5v2
+privacy|anonymity|Ẩn danh|SOURCE_REQUIRED|M3 12q9-12 18 0-9 12-18 0Z~M9 9a4 4 0 0 1 6 6m-12 6L21 3
+privacy|consent|Đồng thuận|SOURCE_REQUIRED|M6 4h12q2 0 2 2v13q0 2-2 2H6q-2 0-2-2V6q0-2 2-2Z~M8 12l3 3 5-6
+privacy|delete-data|Xóa dữ liệu|SOURCE_REQUIRED|M7 7h10l-1 12q0 2-2 2h-4q-2 0-2-2Z~M4 7h16M9 7V4h6v3m-5 3 1 7m3-7-1 7
+privacy|access-log|Nhật ký truy cập|Hình 5.13 cần hiển thị nguồn và thời điểm|M5 4h14v16H5Z~M8 8h8m-8 4h8m-8 4h5
+privacy|revoke-consent|Rút đồng thuận|Ánh xạ chức năng revoke của API mock|M5 6h13q3 0 3 3v7q0 3-3 3H5q-2 0-2-3V9q0-3 2-3Z~M9 10l5 5m0-5-5 5
+privacy|guest|Chế độ khách|Điều hướng tiếp mà không cấp consent|M5 5h10v14H5Z~M11 12h10m-4-4 4 4-4 4

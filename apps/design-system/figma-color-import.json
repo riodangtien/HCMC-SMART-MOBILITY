@@ -1,0 +1,66 @@
+{
+  "brand/primary": {
+    "$type": "color",
+    "$value": "#0A6CFF"
+  },
+  "brand/night": {
+    "$type": "color",
+    "$value": "#0B1B3F"
+  },
+  "brand/white": {
+    "$type": "color",
+    "$value": "#FFFFFF"
+  },
+  "brand/ai": {
+    "$type": "color",
+    "$value": "#7B3FF2"
+  },
+  "brand/warning": {
+    "$type": "color",
+    "$value": "#FF7A1A"
+  },
+  "secondary/slate": {
+    "$type": "color",
+    "$value": "#6B8AB8"
+  },
+  "secondary/neutral": {
+    "$type": "color",
+    "$value": "#9AA5B8"
+  },
+  "traffic/free": {
+    "$type": "color",
+    "$value": "#1FC7A6"
+  },
+  "traffic/slow": {
+    "$type": "color",
+    "$value": "#FFC83D"
+  },
+  "traffic/congested": {
+    "$type": "color",
+    "$value": "#FF7A1A"
+  },
+  "traffic/stopped": {
+    "$type": "color",
+    "$value": "#E5383B"
+  },
+  "priority/p0": {
+    "$type": "color",
+    "$value": "#E5383B"
+  },
+  "priority/p1": {
+    "$type": "color",
+    "$value": "#7B3FF2"
+  },
+  "priority/p2": {
+    "$type": "color",
+    "$value": "#0A6CFF"
+  },
+  "priority/p3": {
+    "$type": "color",
+    "$value": "#6B8AB8"
+  },
+  "priority/p4": {
+    "$type": "color",
+    "$value": "#9AA5B8"
+  }
+}

@@ -1,0 +1,49 @@
+﻿category,id,label,status,rationale,outline,filled
+vehicle,motorbike,Xe máy,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/motorbike.svg,apps/design-system/icons/filled/motorbike.svg
+vehicle,car,Ô tô,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/car.svg,apps/design-system/icons/filled/car.svg
+vehicle,bus,Xe buýt,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/bus.svg,apps/design-system/icons/filled/bus.svg
+vehicle,metro,Metro,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/metro.svg,apps/design-system/icons/filled/metro.svg
+vehicle,bicycle,Xe đạp,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/bicycle.svg,apps/design-system/icons/filled/bicycle.svg
+vehicle,ambulance,Xe cấp cứu,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/ambulance.svg,apps/design-system/icons/filled/ambulance.svg
+vehicle,fire-engine,Xe cứu hỏa,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/fire-engine.svg,apps/design-system/icons/filled/fire-engine.svg
+vehicle,delivery-truck,Xe tải giao hàng,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/delivery-truck.svg,apps/design-system/icons/filled/delivery-truck.svg
+infrastructure,junction,Nút giao,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/junction.svg,apps/design-system/icons/filled/junction.svg
+infrastructure,signal,Đèn tín hiệu,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/signal.svg,apps/design-system/icons/filled/signal.svg
+infrastructure,priority-lane,Làn ưu tiên,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/priority-lane.svg,apps/design-system/icons/filled/priority-lane.svg
+infrastructure,overpass,Cầu vượt,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/overpass.svg,apps/design-system/icons/filled/overpass.svg
+infrastructure,tunnel,Hầm,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/tunnel.svg,apps/design-system/icons/filled/tunnel.svg
+infrastructure,charging,Trạm sạc,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/charging.svg,apps/design-system/icons/filled/charging.svg
+infrastructure,park-ride,Bãi gửi xe,PROPOSED_EXTENSION,"Neo điểm chuyển xe máy sang metro, Hình 5.10",apps/design-system/icons/outline/park-ride.svg,apps/design-system/icons/filled/park-ride.svg
+infrastructure,pedestrian-crossing,Vạch qua đường,PROPOSED_EXTENSION,"Chú giải chặng đi bộ, Hình 5.10",apps/design-system/icons/outline/pedestrian-crossing.svg,apps/design-system/icons/filled/pedestrian-crossing.svg
+traffic,traffic-free,Thông thoáng,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/traffic-free.svg,apps/design-system/icons/filled/traffic-free.svg
+traffic,traffic-slow,Chậm,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/traffic-slow.svg,apps/design-system/icons/filled/traffic-slow.svg
+traffic,traffic-congested,Ùn tắc,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/traffic-congested.svg,apps/design-system/icons/filled/traffic-congested.svg
+traffic,traffic-stopped,Tê liệt,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/traffic-stopped.svg,apps/design-system/icons/filled/traffic-stopped.svg
+traffic,flood,Ngập,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/flood.svg,apps/design-system/icons/filled/flood.svg
+traffic,construction,Thi công,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/construction.svg,apps/design-system/icons/filled/construction.svg
+traffic,road-closed,Đường đóng,PROPOSED_EXTENSION,"Phân biệt đóng đường với mất dữ liệu, Hình 5.11",apps/design-system/icons/outline/road-closed.svg,apps/design-system/icons/filled/road-closed.svg
+traffic,state-unknown,Chưa rõ trạng thái,PROPOSED_EXTENSION,"Bảo toàn UNKNOWN khi thiếu capacity, contract v1",apps/design-system/icons/outline/state-unknown.svg,apps/design-system/icons/filled/state-unknown.svg
+event,collision,Va chạm,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/collision.svg,apps/design-system/icons/filled/collision.svg
+event,breakdown,Xe hỏng,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/breakdown.svg,apps/design-system/icons/filled/breakdown.svg
+event,crowd,Sự kiện đông người,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/crowd.svg,apps/design-system/icons/filled/crowd.svg
+event,heavy-rain,Mưa lớn,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/heavy-rain.svg,apps/design-system/icons/filled/heavy-rain.svg
+event,incident-report,Phản ánh sự cố,PROPOSED_EXTENSION,"Truy vết luồng báo cáo, Hình 5.15",apps/design-system/icons/outline/incident-report.svg,apps/design-system/icons/filled/incident-report.svg
+event,work-zone,Vùng công tác,PROPOSED_EXTENSION,Biểu diễn cảnh báo khu vực theo Hình 5.11,apps/design-system/icons/outline/work-zone.svg,apps/design-system/icons/filled/work-zone.svg
+event,detour,Đi đường vòng,PROPOSED_EXTENSION,"Đổi lộ trình khi cảnh báo, Hình 5.11",apps/design-system/icons/outline/detour.svg,apps/design-system/icons/filled/detour.svg
+event,alert-history,Lịch sử cảnh báo,PROPOSED_EXTENSION,"Nhật ký và truy nguyên cảnh báo, Hình 5.1",apps/design-system/icons/outline/alert-history.svg,apps/design-system/icons/filled/alert-history.svg
+ai,forecast,Dự báo,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/forecast.svg,apps/design-system/icons/filled/forecast.svg
+ai,recommendation,Gợi ý,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/recommendation.svg,apps/design-system/icons/filled/recommendation.svg
+ai,digital-twin,Digital Twin,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/digital-twin.svg,apps/design-system/icons/filled/digital-twin.svg
+ai,sensor,Cảm biến,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/sensor.svg,apps/design-system/icons/filled/sensor.svg
+ai,data-quality,Chất lượng dữ liệu,PROPOSED_EXTENSION,Nhãn dữ liệu thiếu hoặc giảm chất lượng,apps/design-system/icons/outline/data-quality.svg,apps/design-system/icons/filled/data-quality.svg
+ai,confidence,Mức tin cậy,PROPOSED_EXTENSION,"Đi cùng gợi ý có điều kiện, Hình 5.2",apps/design-system/icons/outline/confidence.svg,apps/design-system/icons/filled/confidence.svg
+ai,clock,Thời gian mô phỏng,PROPOSED_EXTENSION,Phân biệt thời gian mô phỏng và UTC,apps/design-system/icons/outline/clock.svg,apps/design-system/icons/filled/clock.svg
+ai,replay,Phát lại,PROPOSED_EXTENSION,"Nhận diện chế độ ghi lại, Hình 5.4",apps/design-system/icons/outline/replay.svg,apps/design-system/icons/filled/replay.svg
+privacy,mock-shield,Khiên VNeID (mock),SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/mock-shield.svg,apps/design-system/icons/filled/mock-shield.svg
+privacy,lock,Ổ khóa,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/lock.svg,apps/design-system/icons/filled/lock.svg
+privacy,anonymity,Ẩn danh,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/anonymity.svg,apps/design-system/icons/filled/anonymity.svg
+privacy,consent,Đồng thuận,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/consent.svg,apps/design-system/icons/filled/consent.svg
+privacy,delete-data,Xóa dữ liệu,SOURCE_REQUIRED,"BC 5.3, Hình 5.16",apps/design-system/icons/outline/delete-data.svg,apps/design-system/icons/filled/delete-data.svg
+privacy,access-log,Nhật ký truy cập,PROPOSED_EXTENSION,Hình 5.13 cần hiển thị nguồn và thời điểm,apps/design-system/icons/outline/access-log.svg,apps/design-system/icons/filled/access-log.svg
+privacy,revoke-consent,Rút đồng thuận,PROPOSED_EXTENSION,Ánh xạ chức năng revoke của API mock,apps/design-system/icons/outline/revoke-consent.svg,apps/design-system/icons/filled/revoke-consent.svg
+privacy,guest,Chế độ khách,PROPOSED_EXTENSION,Điều hướng tiếp mà không cấp consent,apps/design-system/icons/outline/guest.svg,apps/design-system/icons/filled/guest.svg

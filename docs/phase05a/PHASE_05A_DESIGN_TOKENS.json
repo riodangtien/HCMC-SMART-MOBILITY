@@ -1,0 +1,41 @@
+{
+  "$schemaVersion": "1.0.0",
+  "$description": "HCMC Smart Mobility · Bảng 5.1–5.3 và các token triển khai Phase 05A",
+  "color": {
+    "brand": {"primary":"#0A6CFF","night":"#0B1B3F","white":"#FFFFFF","ai":"#7B3FF2","warning":"#FF7A1A"},
+    "traffic": {
+      "free":{"hex":"#1FC7A6","label":"Thông thoáng","dash":"","range":"V/C < 0,70"},
+      "slow":{"hex":"#FFC83D","label":"Chậm","dash":"15 10","range":"0,70 ≤ V/C < 0,95"},
+      "congested":{"hex":"#FF7A1A","label":"Ùn tắc","dash":"5 5","range":"0,95 ≤ V/C < 1,20"},
+      "stopped":{"hex":"#E5383B","label":"Tê liệt","dash":"1 7","range":"V/C ≥ 1,20 hoặc dừng hẳn"}
+    },
+    "secondary":{"slate":"#6B8AB8","neutral":"#9AA5B8"},
+    "semantic":{"warning":"#FF7A1A","critical":"#E5383B","suggestion":"#7B3FF2","success":"#1FC7A6","unknown":"#9AA5B8"},
+    "theme":{
+      "light":{"canvas":"#F1F5FC","surface":"#FFFFFF","mutedSurface":"#E8F0FC","ink":"#0B1B3F","muted":"#455B7B","line":"#C6D5E9","controlBorder":"#657EA0","focus":"#1B56C1","primaryBg":"#174FB7","onPrimary":"#FFFFFF","aiSurface":"#F1EAFF","aiInk":"#5017A6","warningSurface":"#FFF0DA","warningInk":"#7E370A","errorSurface":"#FFE8EB","errorInk":"#8B1A2C"},
+      "dark":{"canvas":"#0B1B3F","surface":"#12264B","mutedSurface":"#19345E","ink":"#F1F6FF","muted":"#B2C6E5","line":"#345277","controlBorder":"#829BC4","focus":"#A9CAFF","primaryBg":"#A9CAFF","onPrimary":"#0B1B3F","aiSurface":"#332556","aiInk":"#E6D4FF","warningSurface":"#442D1E","warningInk":"#FFCC94","errorSurface":"#51263B","errorInk":"#FFC2CC"}
+    }
+  },
+  "priority":{
+    "p0":{"hex":"#E5383B","label":"Khẩn cấp","shape":"hexagon","pulseHz":1},
+    "p1":{"hex":"#7B3FF2","label":"Cao","shape":"diamond"},
+    "p2":{"hex":"#0A6CFF","label":"Vừa","shape":"circle"},
+    "p3":{"hex":"#6B8AB8","label":"Thấp","shape":"square"},
+    "p4":{"hex":"#9AA5B8","label":"Thông thường","shape":"none"}
+  },
+  "typography":{
+    "family":{"ui":"Be Vietnam Pro","data":"Roboto Mono"},
+    "heading":{"large":{"appPt":28,"wallPt":64,"weight":700},"medium":{"appPt":20,"wallPt":40,"weight":600}},
+    "body":{"appPt":16,"wallPt":28,"weight":400},
+    "data":{"value":{"appMinPt":16,"appMaxPt":32,"wallMinPt":32,"wallMaxPt":96,"weight":500}},
+    "caption":{"appPt":13,"wallPt":22,"weight":400}
+  },
+  "spacing":{"1":4,"2":8,"3":12,"4":16,"5":24,"6":32,"7":48,"8":64},
+  "radius":{"icon":2,"control":10,"card":18,"pill":999},
+  "border":{"default":1,"highlight":2,"focus":3},
+  "shadow":{"panel":"0 16px 48px -26px rgb(11 27 63 / 36%)"},
+  "icon":{"size":24,"safeArea":2,"stroke":2,"linecap":"round","variants":["outline","filled"],"sheetColumns":8,"sheetRows":6},
+  "layout":{"dashboard":{"columns":12,"ratio":"16 / 9","mapShare":0.60},"mobile":{"columns":4,"widthPt":390,"heightPt":844}},
+  "motion":{"standard":250,"microMin":150,"microMax":300,"trafficTransition":600,"alertEnter":300,"suggestionOpen":250,"screenMin":300,"screenMax":500,"forecastOpacity":0.4,"p0Hz":1,"reduced":0},
+  "accessibility":{"contrastText":4.5,"contrastUI":3,"largeText":1.5,"touchMin":48,"resizeAA":2,"focusOffset":3}
+}
