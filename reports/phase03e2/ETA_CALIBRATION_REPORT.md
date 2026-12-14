@@ -1,0 +1,5 @@
+# Hiệu chuẩn bất định ETA
+
+Reference seeds 86101–86102 dùng ước lượng chi phí. Validation 86111–86112 dùng kiểm tra residual riêng. Evaluation 86121–86122 bị khóa trước và không dùng chỉnh hệ số. Với mỗi mạng, lấy một score max absolute residual mỗi run validation để tránh coi xe cùng run là độc lập. Rank split-conformal mức 90% là ceil((n+1)×0,9). Với n=2, rank=3 vượt số score, radius và width giữ null. Coverage quan sát của interval cũng là null, khác với 0%. Cần ít nhất 9 run độc lập mới cho phép rank hữu hạn và vẫn phải xem điều kiện exchangeability, mức tải, vClass, horizon, phân phối censoring cùng chất lượng dữ liệu.
+
+Sai số điểm vẫn đo trên các chuyến đến đích, mẫu số coverage lấy theo toàn cohort. Đánh giá empirical quantiles có thể dùng mô tả residual theo seed; quantile regression và conformal theo nhóm là hướng riêng khi có đủ dữ liệu và kết quả validation tách biệt. `work/evaluation/calibration-*.json` chứa trạng thái và score thực. Phương án Ổn định nhất còn BLOCKED. [Angelopoulos và Bates, A Gentle Introduction to Conformal Prediction](https://arxiv.org/abs/2107.07511)

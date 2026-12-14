@@ -34,3 +34,7 @@ Preflight 34/34. Suite cuối 53/53, có fixture native all-red, dữ liệu sta
 ## Phase 03E.1
 
 67/67 trước thay đổi, 78/78 cuối kỳ. Chạy riêng route legality, ETA, choice eligibility và legacy replay. Chạy replica fixture, ngắt socket TraCI thật và đối chiếu hash, 40 run độc lập với output giữ nguyên. Xem [báo cáo test](reports/phase03e1/PHASE_03E1_TEST_REPORT.md).
+
+## Phase 03E.2
+
+78/78 intake và 87/87 cuối. 16 lượt primary, hai cặp S1, replica normalized và fail-stop khi đóng socket thật ở giây 60. Xem [báo cáo test](reports/phase03e2/PHASE_03E2_TEST_REPORT.md).

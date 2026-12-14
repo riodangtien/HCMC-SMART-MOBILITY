@@ -75,3 +75,14 @@
 | ETA muộn có MAE nhỏ do chọn mẫu | Báo riêng ETA đầu và ETA update; chưa hiệu chuẩn khoảng tin cậy. |
 | Dùng proxy xanh như CO₂ | Nhãn khoảng cách và không đưa số CO₂ chưa kiểm chứng. |
 | Dùng baseline tĩnh làm đại diện thực địa | V2 PROVISIONAL, giữ gate 03E.0 BLOCKED, mở thu dữ liệu sau duyệt. |
+
+## Phase 03E.2
+
+| Rủi ro | Kiểm soát |
+|---|---|
+| Dời chuyến ra khỏi khung đo | Giữ cohort, clearing sau slot cuối và so original/adjusted XML. |
+| Đọc tương lai sau query | Bảng reference theo seed khác, khóa input và giữ H5 gate. |
+| Đỉnh thứ cấp và ngoại tác lên fixed | Báo lượt vào toàn cửa sổ, queue, P95 và cặp theo ID nhóm cố định. |
+| Ngoại suy p/c hoặc phân cụm từ mẫu synthetic | Giữ nhãn demo và tránh coi bằng khảo sát. |
+| Trộn S1 đa nút vào pilot | Manifest tách native-fixed, V2 single-site, fixture single-site. |
+| Khoảng ETA giả tin cậy | Null khi n validation độc lập không đủ; cần kiểm exchangeability. |

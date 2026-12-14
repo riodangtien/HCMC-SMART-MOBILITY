@@ -1,0 +1,7 @@
+# Đặc tả chi phí tổng quát
+
+`G = T + 0,10 × D_sớm + 0,16 × D_muộn + 0,12 × A_sớm + 0,35 × A_muộn + 0,002 × max(0, Δm)`. T là thời lượng đi dự kiến. D là chênh giữa giờ mới và giờ gốc. A là chênh giữa ETA và preferred arrival, chỉ tính khi preferred được đặt. Hệ số đầu áp dụng trên giây, hệ số cuối là giây tương đương trên mét. Tách travel time, schedule shift, arrival lateness và generalized cost trong bảng đo. Tốc độ mô phỏng đã chứa ảnh hưởng tín hiệu ở mức quan trắc nên không cộng trễ đèn lần hai. Không thêm phạt bất định khi chưa hiệu chuẩn.
+
+Chi phí tuyến theo phút mô phỏng, dùng history từ reference độc lập có đủ exposure. Cap chi phí đoạn quan trắc bằng tối đa 8 lần free flow để giới hạn ngoại lệ trong nghiên cứu. Cạnh thiếu/số tốc độ bằng 0 chưa có ước lượng giây di chuyển hữu hạn dùng free-flow có nhãn fallback. Dùng ít nhất 50% chiều dài được tham chiếu ở cả hai phương án, chênh coverage tối đa 0,25; cùng tuyến yêu cầu 50% chiều dài có dữ liệu ở cả hai mốc. Giờ/tuyến mới cần lợi ích travel ít nhất 6 s, generalized ít nhất 8 s và detour không vượt 1,8 lần chiều dài tuyến gốc. Chênh reference giữa hai tuyến chưa loại bỏ hết sai lệch phủ; báo coverage theo giá trị thực.
+
+Với chuyến chưa đến, tính cận dưới từ cutoff. Đến sớm thực tế chưa quan sát không gán bằng chênh giữa cutoff và giờ mong muốn. Đến muộn đã tích lũy đến cutoff tính vào cận dưới. Giãn giờ 30 phút có thể làm chi phí tổng tăng dù thời gian đi giảm. Hệ số không đại diện kinh tế người dùng thật.

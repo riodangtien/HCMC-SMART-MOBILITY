@@ -35,3 +35,7 @@ OSM/SUMO audit ánh xạ 7 điểm, 52 TLS và một site đủ điều kiện. 
 ## Phase 03E.1 · 14/12/2026
 
 40 lượt pilot độc lập ghép theo seed và lịch, cả hai mạng giữ đèn cố định. R2 cải thiện cohort trên fixture, nhưng trên V2 R2 không áp reroute; R3 áp năm lần và mean cặp +0,127 s so R2. Các kết quả đều thuộc mô phỏng, giữ 03E.0 và hai nguồn Word nguyên trạng.
+
+## Phase 03E.2 · 14/12/2026
+
+Hai seed ghép mỗi mạng, 16 lượt native-fixed cùng 4 lượt tích hợp S1 riêng. Fixture D3 − D0 giảm 344,83 s chi phí tương đương mỗi chuyến; V2 tăng 0,26 s và không đổi giờ. Trong độ nhạy fixture 100%/100%, đỉnh thứ cấp tăng 12 lên 17 chuyến/5 phút. 12 chuyến fixed trên fixture xấu hơn trong cặp D3–D0 dù giữ giờ. Không dùng dữ liệu người thật hoặc giữ kết quả mô phỏng như bằng chứng thực địa.

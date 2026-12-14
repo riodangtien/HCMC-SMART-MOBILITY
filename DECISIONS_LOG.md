@@ -91,3 +91,18 @@
 | E1-08 | Giữ kết quả bất lợi, đo concentration và branch queues riêng. |
 | E1-09 | S2-ROUTING-PILOT và replay v3, S2 đầy đủ còn planned. |
 | E1-10 | Dừng 03E.1; Track A giữ chuẩn bị, 03E.2 chờ duyệt. |
+
+## Phase 03E.2
+
+| ID | Quyết định |
+|---|---|
+| E2-01 | Bảo toàn Word, V2, weights và các evidence ZIP trước. |
+| E2-02 | Fixed schedule và schedule delay theo nhóm chỉ là giả định synthetic. |
+| E2-03 | Phương án gốc luôn hợp lệ khi cửa sổ cho phép; hợp đồng v4 tách trạng thái. |
+| E2-04 | Reference seed tách; H5 causal gate, D4/H15 routing và interval còn giới hạn. |
+| E2-05 | Generalized cost theo giây, ngưỡng đăng ký, tách arrival/shift và censoring. |
+| E2-06 | S2 tích hợp cấp một nút V2/fixture; toàn hành lang BLOCKED. |
+| E2-07 | Duy trì cohort/OD/type/stops, p/c độc lập, cùng cohort so sánh. |
+| E2-08 | Tách D0–D3, ghi peak thứ cấp, fairness và kết quả bất lợi. |
+| E2-09 | Catalog/replay v4 cùng demo và Track A chuẩn bị; công trình liên quan đã kiểm nguồn. |
+| E2-10 | Dừng trước Phase 03E.3. |
