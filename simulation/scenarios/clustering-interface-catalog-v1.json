@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hcmc-smart-mobility:clustering-interface-catalog:1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "purpose", "dashboard", "research_analytics"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "purpose": {"const": "descriptive_research_only"},
+    "dashboard": {
+      "type": "object",
+      "required": ["layer", "filters", "series"],
+      "properties": {
+        "layer": {"const": "dashboard-cluster-layers.geojson"},
+        "filters": {"const": ["scope", "cluster_id", "model_status", "network_version"]},
+        "series": {"type": "array", "items": {
+          "allOf": [
+            {"$ref": "#/$defs/model"},
+            {"type": "object", "required": ["scope", "traffic_panel", "panel_units", "representatives"],
+             "properties": {
+               "scope": {"enum": ["junction", "corridor_direction"]},
+               "data_quality": {"const": "SIMULATED_PROVISIONAL"},
+               "traffic_panel": {"type": "string"},
+               "panel_units": {"type": "object"},
+               "representatives": {"type": "array", "items": {
+                 "type": "object", "additionalProperties": false, "required": ["entity_id", "cluster_id"],
+                 "properties": {"entity_id": {"type": "string"}, "cluster_id": {"type": "integer", "minimum": 0}}
+               }}
+             }}
+          ]
+        }}
+      }
+    },
+    "research_analytics": {"type": "array", "items": {"$ref": "#/$defs/model"}}
+  },
+  "$defs": {
+    "model": {
+      "type": "object",
+      "required": ["model_id", "dataset_id", "network_version", "feature_schema", "feature_variant",
+                   "algorithm", "k", "seed", "data_quality", "source_manifest", "source_manifest_sha256", "artifacts"],
+      "properties": {
+        "model_id": {"type": "string"}, "dataset_id": {"type": "string"}, "network_version": {"type": "string"},
+        "feature_schema": {"type": "object", "required": ["numeric", "cyclic", "categories"]},
+        "feature_variant": {"enum": ["shape", "magnitude"]},
+        "algorithm": {"enum": ["kmeans", "ward"]}, "k": {"type": "integer", "minimum": 2, "maximum": 8},
+        "seed": {"type": "integer", "minimum": 0},
+        "data_quality": {"enum": ["SIMULATED_ON_SYNTHETIC", "SIMULATED_PROVISIONAL"]},
+        "source_manifest": {"type": "string"},
+        "source_manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "artifacts": {
+          "type": "object", "additionalProperties": false,
+          "required": ["registry.json", "k-grid.csv", "cluster-profiles.json", "metrics.json", "stability.csv"],
+          "properties": {
+            "registry.json": {"type": "string"}, "k-grid.csv": {"type": "string"},
+            "cluster-profiles.json": {"type": "string"}, "metrics.json": {"type": "string"},
+            "stability.csv": {"type": "string"}
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"urn:hcmc-smart-mobility:clustering-research:1",
+  "oneOf":[{"$ref":"#/$defs/dashboard"},{"$ref":"#/$defs/citizen"},{"$ref":"#/$defs/profile"}],
+  "$defs":{
+   "dashboard":{"type":"object","required":["type","features","schema_version","attribution","purpose","network_version"],
+    "properties":{"type":{"const":"FeatureCollection"},"schema_version":{"const":1},"purpose":{"const":"descriptive_research_only"},
+     "network_version":{"const":"van-thanh-v2"},"attribution":{"type":"string"},"features":{"type":"array","items":{"type":"object",
+      "required":["type","geometry","properties"],"properties":{"type":{"const":"Feature"},
+      "geometry":{"type":"object","required":["type","coordinates"],"properties":{"type":{"enum":["LineString","Point"]},"coordinates":{"type":"array"}}},
+      "properties":{"type":"object","required":["scope","entity_id","cluster_id","covered_bins_mean","model_id","model_status","dataset_id","network_version","data_quality","purpose"],
+       "properties":{"scope":{"enum":["junction","corridor_direction"]},"cluster_id":{"type":["integer","null"]},"covered_bins_mean":{"type":["number","null"]},
+        "model_status":{"enum":["EXPLORATORY","INSUFFICIENT_TRAIN_COVERAGE","INSUFFICIENT_EVALUATION_COVERAGE"]},
+        "data_quality":{"const":"SIMULATED_PROVISIONAL"},"purpose":{"const":"research_only"}}}}}}}},
+   "citizen":{"type":"object","required":["schema_version","scope","recommendation_mode","status","departure_can_be_kept","reason_codes","contains_person_labels"],
+    "additionalProperties":false,
+    "properties":{"schema_version":{"const":1},"scope":{"type":"string"},"recommendation_mode":{"const":"planner_preferences_only"},
+     "status":{"const":"INSUFFICIENT_INFORMATION"},"departure_can_be_kept":{"const":true},"reason_codes":{"type":"array","items":{"type":"string"}},
+     "contains_person_labels":{"const":false}}},
+   "profile":{"type":"object","required":["cluster_id","model_id","sample_count","data_quality","numeric","categorical_counts","reason_codes","stability","interpretation","limitations"],
+    "properties":{"cluster_id":{"type":"integer","minimum":0},"model_id":{"type":"string"},"sample_count":{"type":"integer","minimum":1},
+     "data_quality":{"enum":["SIMULATED_ON_SYNTHETIC","SIMULATED_PROVISIONAL"]},"numeric":{"type":"object"},"categorical_counts":{"type":"object"},
+     "reason_codes":{"type":"array"},"stability":{"type":"object"},"interpretation":{"type":"string"},"limitations":{"type":"string"}}}
+  }
+}
