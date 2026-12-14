@@ -7,6 +7,7 @@ import re
 import sqlite3
 import time
 from contextlib import asynccontextmanager
+from importlib.resources import files
 from typing import Annotated
 
 from fastapi import FastAPI, Header, Query, Request, Response, WebSocket, WebSocketDisconnect
@@ -16,7 +17,6 @@ from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import HTMLResponse, JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.staticfiles import StaticFiles
-from swagger_ui_bundle import swagger_ui_path
 
 from services.backend import __version__
 from services.backend.config import ARCHIVE_IDS, Settings
@@ -645,7 +645,8 @@ def create_app(settings=None):
 
     static = ROOT / "services/backend/static"
     api.mount("/console-assets", StaticFiles(directory=static), name="console-assets")
-    api.mount("/swagger-assets", StaticFiles(directory=swagger_ui_path), name="swagger-assets")
+    swagger_assets = str(files("fastapi_swagger").joinpath("resources"))
+    api.mount("/swagger-assets", StaticFiles(directory=swagger_assets), name="swagger-assets")
 
     @api.get("/docs", include_in_schema=False)
     def swagger():

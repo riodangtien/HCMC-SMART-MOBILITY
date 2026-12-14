@@ -21,7 +21,7 @@ from services.backend.identity import Identity  # noqa: E402
 from services.backend.jobs import Jobs  # noqa: E402
 from services.backend.quality import quality_eta  # noqa: E402
 from services.backend.store import ServiceError, Store  # noqa: E402
-from services.unified.common import V2_NETWORK  # noqa: E402
+from services.unified.common import V2_NETWORK, sha256, write  # noqa: E402
 from services.unified.contracts import EventStore  # noqa: E402
 
 
@@ -337,6 +337,33 @@ def test_missing_replay_is_not_live(tmp_path):
     row, _ = db.create(payload(), None, 1)
     with pytest.raises(ServiceError, match="REPLAY_ARTIFACT_UNAVAILABLE"):
         Evidence(s, db, Domain(s)).checked(row["run_id"])
+
+
+def test_unified_replay_checks_its_manifest_after_directory_walk(tmp_path):
+    s = Settings(data=tmp_path)
+    s.prepare()
+    db = Store(s.db)
+    db.migrate()
+    row, _ = db.create(payload(), None, 1)
+    run = s.runs / row["run_id"]
+    run.mkdir()
+    stream = run / "events.jsonl"
+    EventStore(stream, row["run_id"], "S0", None, "PROVISIONAL").emit(
+        "kpi_summary", {"completed": 1}, 30
+    )
+    write(
+        run / "unified-manifest.json",
+        {
+            "schema_version": 1,
+            "run_id": row["run_id"],
+            "status": "COMPLETED",
+            "artifacts": {"events.jsonl": sha256(stream)},
+        },
+    )
+    service = Evidence(s, db, Domain(s))
+    replay = service.replay(row["run_id"], 0, 2, None, None, None)
+    assert replay["mode"] == "RECORDED REPLAY"
+    assert replay["events"][0]["payload"]["completed"] == 1
 
 
 def test_db_lock_returns_error_and_does_not_create_partial(tmp_path, store):

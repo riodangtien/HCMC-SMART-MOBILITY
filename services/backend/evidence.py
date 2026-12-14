@@ -146,8 +146,8 @@ class Evidence:
                 raise ValueError("INVALID_FILE_SET")
             total = 0
             for folder, dirs, files in os.walk(run, followlinks=False):
-                for name in (*dirs, *files):
-                    child(run, (Path(folder) / name).relative_to(run).as_posix())
+                for filename in (*dirs, *files):
+                    child(run, (Path(folder) / filename).relative_to(run).as_posix())
             for member in members:
                 total += child(run, member).stat().st_size
                 if total > self.s.max_export_bytes * 8:
