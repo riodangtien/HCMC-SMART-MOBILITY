@@ -18,3 +18,7 @@ Core commit `eee6f689a1c8eb335a7f615789373978e5e1ab0b`, registry update `8ce8b3a
 ## Phase 04
 
 Core `81935caf73f7659dcccc237f6b4c1f640cc28674`, bản qualification `b34761380e03d0277209227b95ea451762e59229`. Khởi động `START_BACKEND.bat`, chọn run qua local console hoặc Swagger, dừng bằng `STOP_BACKEND.bat`. Gói Phase 04 có HTTP/WS thực, recovery, parity và 226 bài kiểm thử. Nguồn khoa học và bộ lock versioned có checksum. Phase 05A chờ duyệt, tiếp tục giữ local-first và mock-only. [Bàn giao](reports/phase04/PHASE_04_COMPLETION_REPORT.md) · [Launcher](reports/phase04/LOCAL_LAUNCHER_GUIDE.md)
+
+## Nghiệm thu runtime Phase 04
+
+Đã kiểm lại trên Windows qua launcher, Chrome, HTTP/WebSocket và SUMO. 229 kiểm thử đạt. Đã sửa worker orphan và liên kết PID/cổng launcher. Phase 05A chờ duyệt, các giới hạn nghiên cứu giữ nguyên. [Nghiệm thu](reports/phase04/PHASE_04_FINAL_ACCEPTANCE_REPORT.md)

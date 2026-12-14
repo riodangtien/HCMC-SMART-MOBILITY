@@ -3,6 +3,7 @@
 import asyncio
 import contextlib
 import logging
+import os
 import re
 import sqlite3
 import time
@@ -137,6 +138,7 @@ def create_app(settings=None):
             "status": "READY" if ok else "NOT_READY",
             "checks": checks,
             "required": list(mandatory),
+            "pid": os.getpid(),
         }
 
     @api.get("/v1/version")
@@ -285,7 +287,12 @@ def create_app(settings=None):
         }
 
     async def send(ws, value):
-        await asyncio.wait_for(ws.send_json(value), timeout=2)
+        async with asyncio.timeout(2):
+            await ws.send_json(value)
+
+    async def wait_disconnect(ws):
+        while (await ws.receive())["type"] != "websocket.disconnect":
+            pass
 
     @api.websocket("/v1/runs/{run_id}/events")
     async def event_socket(ws: WebSocket, run_id: str, after: Cursor = 0):
@@ -300,6 +307,7 @@ def create_app(settings=None):
                 await ws.close(code=1008)
                 return
             await ws.accept()
+            disconnected = asyncio.create_task(wait_disconnect(ws))
             heartbeat = 0.0
             offset = 0
             try:
@@ -311,11 +319,13 @@ def create_app(settings=None):
                     )
                     await ws.close(code=1008)
                     return
-                while True:
+                while not disconnected.done():
                     records, cursor, offset, gap = await run_in_threadpool(
                         evidence.live_page, run_id, after, 32, offset
                     )
                     for row in records:
+                        if disconnected.done():
+                            return
                         await send(ws, {"type": "event", "mode": "LIVE SIMULATION", "event": row})
                     after = cursor
                     if gap:
@@ -341,17 +351,16 @@ def create_app(settings=None):
                                 ws, {"type": "heartbeat", "after": after, "state": state["state"]}
                             )
                             heartbeat = time.monotonic() + 3
-                        try:
-                            packet = await asyncio.wait_for(ws.receive(), timeout=0.15)
-                            if packet["type"] == "websocket.disconnect":
-                                return
-                        except TimeoutError:
-                            pass
+                        await asyncio.wait((disconnected,), timeout=0.15)
             except (WebSocketDisconnect, RuntimeError, sqlite3.Error):
                 return
             except (TimeoutError, ServiceError):
                 with contextlib.suppress(RuntimeError, WebSocketDisconnect, TimeoutError):
                     await asyncio.wait_for(ws.close(code=1013), timeout=0.25)
+            finally:
+                disconnected.cancel()
+                with contextlib.suppress(asyncio.CancelledError, RuntimeError, WebSocketDisconnect):
+                    await disconnected
 
     @api.get("/v1/runs/{run_id}/replay")
     def replay(

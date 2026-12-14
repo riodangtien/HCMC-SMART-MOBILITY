@@ -77,7 +77,10 @@ def measure(base, work, prior, data):
         span = time.perf_counter()
         while True:
             with connect(
-                f"{ws_base}/v1/runs/{run}/events?after={last}", origin=origin, open_timeout=4
+                f"{ws_base}/v1/runs/{run}/events?after={last}",
+                origin=origin,
+                open_timeout=4,
+                close_timeout=0.5,
             ) as ws:
                 while True:
                     payload = json.loads(ws.recv(timeout=50))

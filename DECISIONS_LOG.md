@@ -161,3 +161,7 @@ G-01–G-19 ghi theo từng milestone. Dùng ngưỡng nhãn mô phỏng 0,50/0,
 ## Phase 04
 
 P04-01–P04-23 được ghi theo từng liên kết nguồn. Quyết định chủ đạo gồm SQLite WAL, worker/process lease đơn, JSONL live + recorded riêng, guard ETA halting, Swagger assets local và mock consent. [Ledger](reports/phase04/RTM_MILESTONES.csv)
+
+## Nghiệm thu runtime Phase 04
+
+Đã kiểm lại trên Windows qua launcher, Chrome, HTTP/WebSocket và SUMO. 229 kiểm thử đạt. Đã sửa worker orphan và liên kết PID/cổng launcher. Phase 05A chờ duyệt, các giới hạn nghiên cứu giữ nguyên. [Nghiệm thu](reports/phase04/PHASE_04_FINAL_ACCEPTANCE_REPORT.md)

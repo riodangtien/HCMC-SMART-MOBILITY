@@ -128,3 +128,7 @@ M03G.1–19 đã có ledger. Model deployment, H30/H60, calibration ETA, fairnes
 ## Phase 04
 
 M04.1–23 đã đối chiếu bản ghi. Các giới hạn giữ trong RTM và backlog Phase 05A chờ review. Giữ scope API technical console, chưa làm UI thật. [Ledger](reports/phase04/RTM_MILESTONES.csv) · [Blockers](reports/phase04/REMAINING_BLOCKERS.md)
+
+## Nghiệm thu runtime Phase 04
+
+Đã kiểm lại trên Windows qua launcher, Chrome, HTTP/WebSocket và SUMO. 229 kiểm thử đạt. Đã sửa worker orphan và liên kết PID/cổng launcher. Phase 05A chờ duyệt, các giới hạn nghiên cứu giữ nguyên. [Nghiệm thu](reports/phase04/PHASE_04_FINAL_ACCEPTANCE_REPORT.md)

@@ -59,3 +59,7 @@ Ngày địa phương 14/12/2026. Preflight 163 PASS. Pinned H15 tham gia 627 l�
 ## Phase 04
 
 Ngày 14/12/2026. Tái lập edge cost 76.682,213 s từ 31,11 m chia 0,0004057003 m/s ở seed 95312, t=2.940 s. Dùng product guard để trả ETA_UNAVAILABLE, giữ lịch sử. Kiểm checksum parity S3 stream on/off và confirmation clock từ worker. [ETA](reports/phase04/ETA_QUALITY_GUARD_REPORT.md) · [Kiểm thử](reports/phase04/PHASE_04_TEST_REPORT.md)
+
+## Nghiệm thu runtime Phase 04
+
+Đã kiểm lại trên Windows qua launcher, Chrome, HTTP/WebSocket và SUMO. 229 kiểm thử đạt. Đã sửa worker orphan và liên kết PID/cổng launcher. Phase 05A chờ duyệt, các giới hạn nghiên cứu giữ nguyên. [Nghiệm thu](reports/phase04/PHASE_04_FINAL_ACCEPTANCE_REPORT.md)

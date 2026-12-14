@@ -137,3 +137,7 @@
 | ETA quá lớn | Kiểm cost và halting trên edge, null khi thiếu độ tin cậy |
 | Nhầm mode hoặc danh tính | Label scope, mock-only, no raw claims/token trong export |
 | Lan phạm vi thiết kế | Phase 05A và Track A cần thẩm định riêng |
+
+## Nghiệm thu runtime Phase 04
+
+Đã kiểm lại trên Windows qua launcher, Chrome, HTTP/WebSocket và SUMO. 229 kiểm thử đạt. Đã sửa worker orphan và liên kết PID/cổng launcher. Phase 05A chờ duyệt, các giới hạn nghiên cứu giữ nguyên. [Nghiệm thu](reports/phase04/PHASE_04_FINAL_ACCEPTANCE_REPORT.md)

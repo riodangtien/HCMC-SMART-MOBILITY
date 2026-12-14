@@ -7,6 +7,7 @@ from services.backend.config import ID_RE, Settings
 from services.backend.fs import Lease, child
 from services.backend.projection import Projection
 from services.backend.store import Store
+from services.backend.windows_job import attach_current_worker
 from services.unified.orchestrator import Request, live
 
 
@@ -22,6 +23,7 @@ def main():
         row = Store(settings.db).run(run_id)
         if row["state"] != "VALIDATING":
             return 4
+        attach_current_worker()
         data = json.loads(row["request_json"])
         req = Request(
             run_id,

@@ -38,3 +38,7 @@
 ## Phase 04
 
 226 kiểm thử và pilot HTTP/WebSocket thật. S0, S1, S2 pilot V2 và S3/S3-off fixture đã chạy qua worker. Có cancel, restart recovery, replay và export. [Nghiệm thu](reports/phase04/PHASE_04_COMPLETION_REPORT.md) · [Kế hoạch 05A](reports/phase04/PHASE_05A_DEVELOPMENT_PLAN.md)
+
+## Nghiệm thu runtime Phase 04
+
+Đã kiểm lại trên Windows qua launcher, Chrome, HTTP/WebSocket và SUMO. 229 kiểm thử đạt. Đã sửa worker orphan và liên kết PID/cổng launcher. Phase 05A chờ duyệt, các giới hạn nghiên cứu giữ nguyên. [Nghiệm thu](reports/phase04/PHASE_04_FINAL_ACCEPTANCE_REPORT.md)

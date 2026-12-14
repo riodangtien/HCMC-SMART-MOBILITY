@@ -2,6 +2,7 @@
 const by = (id) => document.getElementById(id);
 const terminal = new Set(["COMPLETED", "FAILED", "CANCELLED", "BLOCKED"]);
 let catalog = [], run = null, socket = null, timer = null, playback = false, last = 0, log = [], generation = 0;
+let renderFrame = null;
 async function request(path, init) {
   const res = await fetch(path, init);
   if (!res.ok) {
@@ -47,7 +48,16 @@ function add(items) {
     }
   }
   log = log.slice(-40);
-  by("events").textContent = log.join("\n") || "Chưa có dữ liệu.";
+  if (renderFrame === null) {
+    renderFrame = requestAnimationFrame(() => {
+      renderFrame = null;
+      by("events").textContent = log.join("\n") || "Chưa có dữ liệu.";
+    });
+  }
+}
+function showId(id) {
+  by("run-id").textContent = "Run ID " + id;
+  by("run-id").hidden = false;
 }
 function reset() {
   generation += 1;
@@ -91,6 +101,10 @@ function connect(epoch) {
     if (msg.type === "event" && msg.event.sequence > last) {
       last = msg.event.sequence;
       add([msg.event]);
+      if (msg.event.kind === "simulation_status" && msg.event.payload.status === "RUNNING") {
+        const seconds = msg.event.sim_time_s;
+        if (seconds !== null) by("state").textContent = msg.event.scenario_id + " · RUNNING · " + seconds + " s";
+      }
     } else if (msg.type === "terminal" || msg.type === "heartbeat") {
       status().catch((err) => message(err.message));
     } else if (msg.type === "gap") {
@@ -120,6 +134,7 @@ by("launch").addEventListener("submit", async (e) => {
     const epoch = reset();
     playback = false;
     run = result.run_id;
+    showId(run);
     await status();
     connect(epoch);
   } catch (err) { message(err.message); }
@@ -133,6 +148,7 @@ async function showReplay() {
   message();
   playback = true;
   reset();
+  showId(run);
   try {
     const replay = await (await request("/v1/runs/" + run + "/replay?limit=40")).json();
     let cursor = 0;

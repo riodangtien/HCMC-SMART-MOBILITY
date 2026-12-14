@@ -58,3 +58,7 @@ Preflight 87/87 và cuối 101/101. Ruff, chín dataset artifacts, bốn fits v�
 ## Phase 04
 
 Preflight 192 PASS. Full pytest 226 PASS, một cảnh báo deprecation test client. Pilot chạy qua HTTP/WebSocket localhost, restart riêng, export kiểm checksum và ảnh Chrome thực. [Tổng hợp test](reports/phase04/PHASE_04_TEST_REPORT.md)
+
+## Nghiệm thu runtime Phase 04
+
+Đã kiểm lại trên Windows qua launcher, Chrome, HTTP/WebSocket và SUMO. 229 kiểm thử đạt. Đã sửa worker orphan và liên kết PID/cổng launcher. Phase 05A chờ duyệt, các giới hạn nghiên cứu giữ nguyên. [Nghiệm thu](reports/phase04/PHASE_04_FINAL_ACCEPTANCE_REPORT.md)

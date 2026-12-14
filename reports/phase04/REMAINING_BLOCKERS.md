@@ -11,3 +11,7 @@
 | Nhiều subscriber, deployment | Local single-owner đã kiểm. Chưa benchmark nhiều UI đồng thời hoặc production security |
 
 Hệ thống hiện phục vụ nghiên cứu mô phỏng local. Các dependency tùy chọn thiếu trả status riêng. Không dùng thiếu coverage như một giá trị 0.
+
+## Nghiệm thu runtime Phase 04
+
+Đã kiểm lại trên Windows qua launcher, Chrome, HTTP/WebSocket và SUMO. 229 kiểm thử đạt. Đã sửa worker orphan và liên kết PID/cổng launcher. Phase 05A chờ duyệt, các giới hạn nghiên cứu giữ nguyên. [Nghiệm thu](PHASE_04_FINAL_ACCEPTANCE_REPORT.md)

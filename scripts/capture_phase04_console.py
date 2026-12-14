@@ -109,6 +109,13 @@ def main():
                 wait_for(lambda: js("document.querySelector('#start')?.disabled === false"))
                 js("document.querySelector('#start').click()")
                 wait_for(
+                    lambda: js("document.querySelector('#run-id')?.textContent.includes('r-')")
+                )
+                wait_for(
+                    lambda: js("document.querySelector('#state')?.textContent.includes('RUNNING')")
+                )
+                shot("test-console-running.png")
+                wait_for(
                     lambda: js(
                         "document.querySelector('#state')?.textContent.includes('COMPLETED')"
                     ),
@@ -127,6 +134,17 @@ def main():
                     )
                 )
                 shot("test-console-replay.png")
+                download = args.output.resolve()
+                call(
+                    "Browser.setDownloadBehavior",
+                    {"behavior": "allow", "downloadPath": str(download)},
+                )
+                js("document.querySelector('#export').click()")
+                archived = wait_for(lambda: next(download.glob("*-evidence.zip"), None))
+                from zipfile import ZipFile
+
+                with ZipFile(archived) as archive:
+                    assert archive.testzip() is None and "SHA256SUMS.json" in archive.namelist()
                 call("Page.navigate", {"url": args.base.rstrip("/") + "/docs"})
                 wait_for(lambda: js("Boolean(document.querySelector('.opblock'))"))
                 shot("swagger.png")
@@ -136,11 +154,14 @@ def main():
                             "origin": args.base,
                             "console_final_state": console_state,
                             "kpi_text": kpis,
+                            "download": archived.name,
+                            "live_progress_observed": True,
                             "swagger_operations_rendered": js(
                                 "document.querySelectorAll('.opblock').length"
                             ),
                             "screenshots": [
                                 "test-console.png",
+                                "test-console-running.png",
                                 "test-console-replay.png",
                                 "swagger.png",
                             ],

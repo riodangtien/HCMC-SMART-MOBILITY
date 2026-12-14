@@ -28,6 +28,8 @@ datasets/processed/*
 !datasets/processed/.gitkeep
 outputs/*
 !outputs/.gitkeep
+evidence/phase04_runtime_verification/*
+!evidence/phase04_runtime_verification/SHA256SUMS.json
 *.bag
 *.gpkg
 *.tif

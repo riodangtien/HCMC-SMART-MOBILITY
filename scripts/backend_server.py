@@ -3,8 +3,11 @@
 import argparse
 import json
 import socket
+import subprocess
+import sys
 import threading
 import time
+from datetime import datetime
 
 import psutil
 import uvicorn
@@ -14,14 +17,18 @@ from services.backend.config import Settings
 from services.backend.domain import Domain
 from services.backend.fs import Lease, child
 from services.backend.store import Store
-from services.unified.common import read, write
+from services.unified.common import ROOT, read, write
 
 
 def owner(s):
     try:
         value = read(s.data / "launcher.json")
         proc = psutil.Process(value["pid"])
-        if abs(proc.create_time() - value["created"]) < 0.01:
+        if abs(proc.create_time() - value["created"]) < 0.01 and proc.cmdline()[-3:] == [
+            "-m",
+            "scripts.backend_server",
+            "serve",
+        ]:
             return proc
     except (OSError, ValueError, KeyError, psutil.Error):
         pass
@@ -32,6 +39,19 @@ def check(s):
     s.prepare()
     dependencies = Domain(s).readiness()
     instance = owner(s)
+    bound_port = None
+    if instance:
+        record = read(s.data / "launcher.json")
+        bound_port = record.get("port")
+        if bound_port is None:
+            bound_port = next(
+                (
+                    c.laddr.port
+                    for c in instance.net_connections(kind="tcp")
+                    if c.status == psutil.CONN_LISTEN and c.laddr.ip == "127.0.0.1"
+                ),
+                None,
+            )
     db = Store(s.db)
     if instance is None:
         db.migrate()
@@ -51,6 +71,8 @@ def check(s):
                 "checks": dependencies,
                 "port_available": available,
                 "owned_backend_running": instance is not None,
+                "owned_port": bound_port,
+                "data_path": str(s.data),
                 "bind": f"127.0.0.1:{s.port}",
                 "database": "READY",
             }
@@ -58,7 +80,10 @@ def check(s):
     )
     required = ("v2_network", "forecast_registry", "sumo")
     return (
-        0 if all(dependencies[n] for n in required) and (instance is not None or available) else 3
+        0
+        if all(dependencies[n] for n in required)
+        and (bound_port == s.port if instance else available)
+        else 3
     )
 
 
@@ -70,7 +95,9 @@ def serve(s):
     proc = psutil.Process()
     marker = child(s.data / "control", f"launcher-{proc.pid}.stop")
     marker.unlink(missing_ok=True)
-    write(s.data / "launcher.json", {"pid": proc.pid, "created": proc.create_time()})
+    write(
+        s.data / "launcher.json", {"pid": proc.pid, "created": proc.create_time(), "port": s.port}
+    )
     server = uvicorn.Server(
         uvicorn.Config(
             create_app(s),
@@ -103,6 +130,28 @@ def serve(s):
         lease.close()
 
 
+def launch(s):
+    s.prepare()
+    suffix = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+    error_log = s.data / f"server-{suffix}.err.log"
+    output_log = s.data / f"server-{suffix}.out.log"
+    flags = getattr(subprocess, "DETACHED_PROCESS", 0) | getattr(
+        subprocess, "CREATE_NEW_PROCESS_GROUP", 0
+    )
+    with error_log.open("xb") as errors, output_log.open("xb") as output:
+        proc = subprocess.Popen(
+            [sys.executable, "-m", "scripts.backend_server", "serve"],
+            cwd=ROOT,
+            stdin=subprocess.DEVNULL,
+            stdout=output,
+            stderr=errors,
+            close_fds=True,
+            creationflags=flags,
+        )
+    print(json.dumps({"pid": proc.pid}))
+    return 0
+
+
 def stop(s):
     proc = owner(s)
     if proc is None:
@@ -120,9 +169,11 @@ def stop(s):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("serve", "check", "stop"))
+    parser.add_argument("command", choices=("serve", "check", "stop", "launch"))
     args = parser.parse_args()
-    return {"serve": serve, "check": check, "stop": stop}[args.command](Settings.load())
+    return {"serve": serve, "check": check, "stop": stop, "launch": launch}[args.command](
+        Settings.load()
+    )
 
 
 if __name__ == "__main__":
