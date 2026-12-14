@@ -6,6 +6,7 @@ from dataclasses import replace
 import pytest
 
 from scripts.run_phase03f2 import jsonlines, run_one, selected_options, verify
+from services.dpla.contracts import egress
 from services.dpla.demand import classify, optimize, original
 from services.dpla.fsm import (
     ABORT,
@@ -301,6 +302,17 @@ def test_live_sumo_managed_write_readback_and_no_trip_losses(network, plan, tmp_
     assert row["kpi"]["completed"] == row["scheduled"]
     assert row["route_changes"] and row["departure_changes"]
     trace = list(jsonlines(dest / "lane-timeline.jsonl"))
+    active = next(record for record in trace if record["actual_state"] == ACTIVE)
+    dashboard, citizen = egress(active, load_json(dest / "geometry.json"), [active], [])
+    assert (
+        dashboard["permission_status"] == "PRIORITY"
+        and citizen["interaction_mode"] == "PASSIVE_DEMO"
+    )
+    assert "person_id" not in json.dumps(dashboard) and "occupants" not in json.dumps(citizen)
+    with pytest.raises(ValueError, match="untrusted"):
+        egress(
+            active | {"network_version": "van-thanh-v2"}, load_json(dest / "geometry.json"), [], []
+        )
     for record in trace:
         if (
             record["previous_state"] != record["actual_state"]

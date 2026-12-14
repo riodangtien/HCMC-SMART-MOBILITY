@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hcmc-smart-mobility:dpla-research:1",
+  "oneOf": [{"$ref":"#/$defs/dashboard"},{"$ref":"#/$defs/citizen"},{"$ref":"#/$defs/unity"}],
+  "$defs":{
+    "sec":{"type":"integer","minimum":0},
+    "hash":{"type":"string","pattern":"^[a-f0-9]{64}$"},
+    "state":{"enum":["NORMAL","PRE_ACTIVATION_WARNING","CLEARING","PRIORITY_ACTIVE","DEACTIVATION_WARNING","RETURN_TO_NORMAL","FALLBACK","ABORTED"]},
+    "point":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2},
+    "line":{"type":"array","items":{"$ref":"#/$defs/point"},"minItems":2},
+    "base":{
+      "type":"object",
+      "required":["schema_version","purpose","network_version","run_id","time_s","network_sha256","lane_id","policy_version","data_class","lane_status","direction","permission_status","warning_remaining_s","color_token","reason_vi","incident","status_source","data_quality"],
+      "properties":{
+        "schema_version":{"const":1},"purpose":{"const":"SYNTHETIC_RESEARCH_SIMULATION"},"network_version":{"const":"dpla-lab-v1"},
+        "run_id":{"type":"string"},"time_s":{"$ref":"#/$defs/sec"},"network_sha256":{"$ref":"#/$defs/hash"},
+        "lane_id":{"const":"main_e_2"},"policy_version":{"type":"string","pattern":"^DPLA_RESEARCH_REFERENCE_V1"},
+        "data_class":{"const":"SIMULATED"},"lane_status":{"$ref":"#/$defs/state"},"direction":{"const":"eastbound"},
+        "permission_status":{"enum":["UNVERIFIED","MIXED","PRIORITY"]},"warning_remaining_s":{"type":["integer","null"],"minimum":0},
+        "color_token":{"enum":["mixed-neutral","warning-amber","priority-violet","fallback-red","unavailable"]},
+        "reason_vi":{"type":"string"},"incident":{"type":["string","null"]},"status_source":{"const":"SUMO_RECORDED"},
+        "data_quality":{"enum":["INSUFFICIENT_INFORMATION","SIMULATED_SYNTHETIC"]}
+      }
+    },
+    "dashboard":{
+      "type":"object","allOf":[{"$ref":"#/$defs/base"}],"unevaluatedProperties":false,
+      "required":["audience","corridor_id","lane_geometry_xy_m","current_v_c","predicted_v_c","priority_person_ratio","activation_condition_met","safety_gate","event_history","kpi_comparison"],
+      "properties":{
+        "audience":{"const":"dashboard"},"corridor_id":{"const":"dpla-lab-east"},"lane_geometry_xy_m":{"$ref":"#/$defs/line"},
+        "current_v_c":{"type":["number","null"],"minimum":0},"predicted_v_c":{"type":["number","null"],"minimum":0},
+        "priority_person_ratio":{"type":["number","null"],"minimum":0,"maximum":1},"activation_condition_met":{"type":"boolean"},
+        "safety_gate":{"type":["object","null"],"required":["accepted","reason","expected_permissions"],
+          "additionalProperties":false,"properties":{"accepted":{"type":"boolean"},"reason":{"type":"string"},
+          "expected_permissions":{"type":["array","null"],"items":{"type":"string"}}}},
+        "event_history":{"type":"array","items":{"type":"object","additionalProperties":false,
+          "required":["time_s","previous_state","actual_state","reason_vi"],"properties":{"time_s":{"$ref":"#/$defs/sec"},
+          "previous_state":{"$ref":"#/$defs/state"},"actual_state":{"$ref":"#/$defs/state"},"reason_vi":{"type":"string"}}}},
+        "kpi_comparison":{"type":"array","items":{"type":"object","additionalProperties":false,
+          "required":["contrast","group","delta_person_delay_lower_bound_person_s","worst_observed_harm_s"],
+          "properties":{"contrast":{"type":"string"},"group":{"type":"string"},
+          "delta_person_delay_lower_bound_person_s":{"type":"number"},"worst_observed_harm_s":{"type":["number","null"]}}}}
+      }
+    },
+    "citizen":{
+      "type":"object","allOf":[{"$ref":"#/$defs/base"}],"unevaluatedProperties":false,
+      "required":["audience","interaction_mode","normal_planning_available"],
+      "properties":{"audience":{"const":"citizen"},"interaction_mode":{"const":"PASSIVE_DEMO"},"normal_planning_available":{"const":true}}
+    },
+    "unity":{
+      "type":"object","additionalProperties":false,
+      "required":["schema_version","data_class","run_id","network_version","network_sha256","lane_geometry_xy_m","replay_source","frames"],
+      "properties":{
+        "schema_version":{"const":1},"data_class":{"const":"SIMULATED"},"run_id":{"type":"string"},
+        "network_version":{"const":"dpla-lab-v1"},"network_sha256":{"$ref":"#/$defs/hash"},
+        "lane_geometry_xy_m":{"$ref":"#/$defs/line"},"replay_source":{"const":"TraCI recorded snapshots"},
+        "frames":{"type":"array","items":{"type":"object","additionalProperties":false,
+          "required":["time_s","state","lane","warning_remaining_s","signal","incident","vehicles","replay_source"],
+          "properties":{
+            "time_s":{"$ref":"#/$defs/sec"},"state":{"$ref":"#/$defs/state"},"lane":{"const":"main_e_2"},
+            "warning_remaining_s":{"type":["integer","null"],"minimum":0},
+            "signal":{"type":"object","additionalProperties":{"type":"string"}},"incident":{"type":["string","null"]},
+            "replay_source":{"const":"lane-timeline.jsonl"},
+            "vehicles":{"type":"array","maxItems":12,"items":{"type":"object","additionalProperties":false,
+              "required":["frame_slot","x_m","y_m","category"],"properties":{"frame_slot":{"type":"integer","minimum":0,"maximum":11},
+              "x_m":{"type":"number"},"y_m":{"type":"number"},"category":{"enum":["car","motorcycle","bus","ambulance"]}}}}
+          }}}
+      }
+    }
+  }
+}
