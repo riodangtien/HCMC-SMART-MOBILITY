@@ -218,7 +218,7 @@ def verify(path):
     return m
 
 
-def live(req, root, fixture_network=None, reference=None):
+def live(req, root, fixture_network=None, reference=None, *, observer=None, cancel_path=None):
     target = root / safe_id(req.run_id)
     target.mkdir(parents=True, exist_ok=False)
     plan = read(PLAN)
@@ -261,7 +261,7 @@ def live(req, root, fixture_network=None, reference=None):
             status["sim_time_s"] = second
             replace_json(target / "status.json", status)
             store.emit("simulation_status", {"status": "RUNNING", "mode": status["mode"]}, second)
-        if (target / "cancel.request").exists():
+        if (cancel_path or target / "cancel.request").exists():
             cancelled = True
             raise RunCancelled("OPERATOR_CANCELLED_AT_CONFIRMED_STEP")
 
@@ -278,9 +278,12 @@ def live(req, root, fixture_network=None, reference=None):
         crs = "synthetic local metres" if req.network == FIXTURE else "SUMO projected local metres"
         store.emit("network_metadata", {"network_version": req.network, "coordinate_system": crs})
         store.emit("run_manifest", {"seed": req.seed, "scenario_config_sha256": sha256(PLAN)})
+        if observer is not None:
+            observer.prepare(target, req, network_hash, quality, store.policy, bundle, plan)
+            checkpoint.observe = observer.observe
         status["status"] = "RUNNING"
         replace_json(target / "status.json", status)
-        if (target / "cancel.request").exists():
+        if (cancel_path or target / "cancel.request").exists():
             cancelled = True
             raise RunCancelled("OPERATOR_CANCELLED_BEFORE_START")
         raw = execute(req, target, bundle, reference, plan, checkpoint)
@@ -337,6 +340,11 @@ def live(req, root, fixture_network=None, reference=None):
     )
     if status["status"] == "COMPLETED":
         status["kpi"] = kpi_data(target / "raw", raw)
+    if observer is not None:
+        try:
+            observer.finish(status)
+        except (OSError, ValueError, TypeError):
+            status["domain_stream"] = {"enabled": True, "failed": True}
     replace_json(target / "status.json", status)
     manifest = status | {"artifacts": index(target)}
     write(target / "unified-manifest.json", manifest)

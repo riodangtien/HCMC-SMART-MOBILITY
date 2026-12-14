@@ -1,0 +1,31 @@
+* { box-sizing: border-box; }
+:root { color-scheme: light; font-family: "Segoe UI", system-ui, sans-serif; color: #182724; background: #f1f3ed; }
+body { margin: 0; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1rem clamp(1rem, 4vw, 3rem); background: #19322d; color: #fff; }
+header p { margin: .25rem 0 0; color: #c6dbd0; }
+nav { display: flex; gap: 1rem; }
+nav a { color: #edf6ee; }
+main { max-width: 1250px; margin: auto; padding: 2.5rem 1.25rem; }
+h1 { margin: 0; font-size: clamp(1.9rem, 4vw, 2.8rem); letter-spacing: -.035em; }
+#health { color: #225d49; font-weight: 600; margin-bottom: 1.5rem; }
+h2 { font-size: 1.2rem; margin: 0 0 .9rem; }
+h3 { font-size: 1rem; margin: .8rem 0; }
+.layout { display: grid; grid-template-columns: minmax(275px,1fr) minmax(0,2fr); gap: 1.25rem; align-items: start; }
+.panel { background: #fffefa; border: 1px solid #d7dfd5; border-radius: .75rem; padding: 1.3rem; }
+form { display: grid; gap: .8rem; }
+label { display: grid; gap: .3rem; font-size: .95rem; font-weight: 600; }
+.check { display: flex; gap: .4rem; align-items: center; }
+input,select,button { font: inherit; padding: .55rem .7rem; border: 1px solid #a8b7ad; border-radius: .35rem; color: inherit; background: #fffefa; min-width: 0; }
+button { background: #155943; color: white; font-weight: 650; cursor: pointer; border-color: #155943; }
+button:disabled { cursor: default; opacity: .55; }
+.secondary { background: #edf3ee; color: #153b2d; border-color: #b3c6ba; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.top,.buttons { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .65rem; }
+.buttons { justify-content: flex-start; }
+.muted { color: #49645a; font-size: .9rem; }
+pre { min-height: 15rem; max-height: 24rem; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; margin: .25rem 0 0; padding: .95rem; border-radius: .4rem; background: #203831; color: #f1faf3; font-size: .86rem; line-height: 1.45; }
+#error { border-left: .25rem solid #a33024; padding-left: .6rem; color: #8b251b; }
+.kpis { display: flex; flex-wrap: wrap; gap: .4rem; margin: .65rem 0; }
+.kpis span { padding: .38rem .55rem; background: #edf3ee; border-radius: .25rem; }
+:focus-visible { outline: 3px solid #237785; outline-offset: 3px; }
+@media (max-width: 740px) { .layout { grid-template-columns: 1fr; } main { padding-top: 1.5rem; } }

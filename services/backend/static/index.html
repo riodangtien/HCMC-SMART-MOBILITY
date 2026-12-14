@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HCMC Smart Mobility | Kiểm thử backend</title>
+<link rel="icon" href="/console-assets/icon.svg"><link rel="stylesheet" href="/console-assets/style.css">
+<script defer src="/console-assets/console.js"></script>
+</head>
+<body>
+<header><div><strong>HCMC Smart Mobility</strong><p>Bảng kiểm thử backend</p></div><nav aria-label="Tài liệu"><a href="/docs">Swagger</a><a href="/openapi.json">OpenAPI JSON</a></nav></header>
+<main><section aria-label="Trạng thái hệ thống"><h1>Mô phỏng giao thông</h1><p id="health" role="status">Đang kiểm tra hệ thống…</p></section>
+<div class="layout"><section class="panel"><h2>Cấu hình lượt chạy</h2>
+<form id="launch">
+<label>Mạng<select id="network" required></select></label>
+<label>Kịch bản<select id="scenario" required></select></label>
+<div class="row"><label>Seed<input id="seed" type="number" value="95321" min="0" max="2147483647" required></label><label>Tải<select id="load" required></select></label></div>
+<label>Dự báo<select id="forecast" required></select></label>
+<label class="check"><input id="streaming" type="checkbox" checked> Phát trạng thái miền</label>
+<button id="start" disabled>Chạy mô phỏng</button>
+</form><p id="scope" class="muted"></p></section>
+<section class="panel"><div class="top"><h2>Lượt chạy hiện tại</h2><button type="button" id="cancel" class="secondary" disabled>Hủy</button></div>
+<p id="state" role="status">Chưa có lượt chạy.</p>
+<div class="buttons"><button id="replay" type="button" class="secondary" disabled>Phát lại</button><button id="export" type="button" class="secondary" disabled>Xuất ZIP</button><select id="archive" aria-label="Bản ghi lịch sử"><option value="">Bản ghi lịch sử</option></select></div>
+<div id="kpis" class="kpis" aria-label="Chỉ số mô phỏng"></div>
+<div class="top"><h3>Luồng sự kiện</h3><span id="channel" class="muted">Chờ kết nối</span></div>
+<p id="error" role="alert" hidden></p><pre id="events" tabindex="0" aria-label="Bản ghi sự kiện">Chưa có dữ liệu.</pre>
+</section></div></main></body></html>

@@ -327,6 +327,7 @@ def simulate(
     second = 0
     observed_until = 0
     problem = None
+    live_observer = getattr(checkpoint, "observe", None)
     with (
         (out / "sumo.log").open("x", encoding="utf-8") as log,
         (out / "lane-timeline.jsonl").open("x", encoding="utf-8") as decisions,
@@ -416,6 +417,12 @@ def simulate(
                     raise RuntimeError(row["abort_reason"])
                 if checkpoint is not None:
                     checkpoint(second)
+                if live_observer is not None:
+                    live_observer(
+                        second,
+                        connection,
+                        {"completed": len(arrivals), "lane": row, "scheduled": len(trips)},
+                    )
             if mm.permissions != mm.gate.baseline:
                 raise RuntimeError("CUTOFF_WITH_RESTRICTED_LANE")
             if not set(arrivals) <= departures.keys():

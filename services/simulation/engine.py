@@ -153,6 +153,7 @@ def drive(
     series = []
     active = 0
     departures, arrivals = 0, 0
+    observer = getattr(checkpoint, "observe", None)
     net = sumolib.net.readNet(str(bundle / "network.net.xml"))
     with (
         (output / "snapshots.jsonl").open("w", encoding="utf-8", newline="\n") as snap,
@@ -213,6 +214,10 @@ def drive(
                 snapshots.emit(second)
             if checkpoint is not None:
                 checkpoint(second)
+            if observer is not None:
+                for stream in getattr(control, "streams", {}).values():
+                    stream.flush()
+                observer(second, link, {"completed": arrivals, "departed": departures})
             if finished_run:
                 manifest["end_reason"] = "no_pending_vehicles"
                 break

@@ -11,6 +11,14 @@ dependencies = [
 ]
 
 [dependency-groups]
+backend = [
+    "fastapi==0.168.0",
+    "pydantic==2.14.4",
+    "uvicorn==0.56.0",
+    "websockets==17.4",
+    "swagger-ui-bundle==1.1.0",
+]
+backend-test = ["httpx==0.29.0"]
 dev = ["pytest", "ruff"]
 simulation = [
     "eclipse-sumo==1.29.0",
