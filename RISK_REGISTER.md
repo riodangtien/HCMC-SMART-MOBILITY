@@ -107,3 +107,13 @@
 | Gánh nặng cố định và không app | Báo abstention theo nhóm, thử F=0 và giữ tác động bất lợi baseline. |
 | Hiểu occupancy giả là quan sát | Ba giả định, rõ người-giây và censored, thiết kế holdout sau khi duyệt. |
 | Mở DPLA theo tốc độ hoặc cluster | Điều kiện mô phỏng riêng, chưa đủ V/C/capacity và fairness. |
+
+## Phase 03F.2
+
+| Rủi ro | Kiểm soát |
+|---|---|
+| Vượt safety khi đổi quyền làn | Empty lane/via, tín hiệu vào đỏ, warning ≥180 s, readback, fail-stop. |
+| Nhầm tiên lượng V/C synthetic với quan sát thực | Giữ provenance cùng clock/capacity. |
+| Gây hại nhóm không ưu tiên khi tổng người-giây cải thiện | Báo cặp theo nhóm, giữ adverse và không chứng minh non-inferiority. |
+| Abort làm mất mẫu khỏi báo cáo | Giữ raw trace, censored, error và mẫu số; không gộp effect. |
+| Trộn score nghiên cứu thành quyền con người | CMS theo chuyến tổng hợp, UI chỉ đọc, mạng fixture cô lập. |

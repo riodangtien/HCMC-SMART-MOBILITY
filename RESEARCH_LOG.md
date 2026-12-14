@@ -47,3 +47,7 @@ Ba bài toán có đơn vị độc lập. A k=8 trên 720 chuyến tổng hợp
 ## Phase 03F.1 · 14/12/2026
 
 480 chuyến tổng hợp, reference 82 score đủ và 26/38 ca so ngưỡng/ma trận khác cấp. Bỏ F với trọng số phân bổ lại cho 198 score đủ, 47/118 chuyến lịch fixed. Sáu lượt lịch sử seed 86121, không can thiệp CMS. Văn Thánh V2 S2–S1 +0,33 s mean và +62 s worst case. Không có bằng chứng non-inferiority hay chính sách chính thức.
+
+## Phase 03F.2 · 14/12/2026
+
+Ba seed độc lập, mỗi seed năm arm, 558 chuyến/arm và 15/15 run hoàn tất. Hai S3 kích hoạt và trả thực tế, một seed hủy. Chênh person-delay S3–S2 là 0, +4.036 và −1.910 người-giây. Nhóm không ưu tiên/chưa phân cấp tăng +1.678 và +1.121 người-giây trong hai ca kích hoạt. ROU-10/H5 còn BLOCKED.

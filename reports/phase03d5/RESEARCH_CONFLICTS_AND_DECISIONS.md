@@ -20,3 +20,7 @@
 | D5-16 | BC `4.7 ghi 19,9% từ 40,5–32,4 đã làm tròn, tính trực tiếp từ hai số là 20%; chưa có log từng run BC | Giữ nguyên con số gốc khi trích, công khai sai số làm tròn và lấy microdata hoặc log nếu yêu cầu tái tính | Nhóm nghiên cứu trước xuất bản |
 | D5-17 | BC quy mô city-wide và mục tiêu ứng dụng thật Ch.6, đề cương yêu cầu mẫu, 03D chỉ một site | Giữ địa bàn PROVISIONAL; không diễn giải pilot là hiệu quả thành phố. Cổng 03E.0 mỗi site độc lập | GVHD và nhóm GIS |
 | D5-18 | BC Bảng 3.4 báo tốc độ theo xe-km; hiện S0/S1 có network speed theo định nghĩa SUMO | Chuẩn hóa mẫu số và window, giữ cả định nghĩa/đơn vị trước H2. Không so số khác metric như cùng chỉ số | Nhóm khoa học dữ liệu |
+
+## Đối chiếu Phase 03F.2
+
+D5-08/09 giữ CMS variants và P0 synthetic độc lập, không chốt precedence hay weights. D5-10 lưu hai quy tắc OR-held và ratio-held. Pilot giữ warning 180 giây hai lần, clearing thụ động, cập nhật permission dưới gate. V/C H15 theo lịch synthetic, capacity không hiệu chỉnh. D5-11 báo S3–S2 và S3–S0, kể cả seed làm xấu nhóm không ưu tiên. Không xác nhận H5 hay non-inferiority. [Quyết định mốc](../phase03f2/DPLA_POLICY_REGISTRY.md)

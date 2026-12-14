@@ -116,3 +116,7 @@ M03E3.1–15 đã bàn giao trong phạm vi có điều kiện, xem [RTM milesto
 ## Phase 03F.1
 
 M03F1.1–17 có truy xuất trong [milestones](reports/phase03f1/RTM_MILESTONES.csv). Bàn giao CMS mock/consent/appeal, offline variants, person-delay và schema. ROU-06/10 BLOCKED. Các screen Citizen và Dashboard mới có contracts/schema. Chờ GVHD chốt policy, occupancy/capacity, fairness margin, fixture an toàn và phê duyệt 03F.2.
+
+## Phase 03F.2
+
+Đã bàn giao 19 [milestones](reports/phase03f2/RTM_MILESTONES.csv), S3 fixture, paired comparison, fault injection và hợp đồng chỉ đọc. ROU-08/09 partial trong fixture. ROU-06/10, H5, DPLA Văn Thánh và 03G chờ phê duyệt/nguồn/gates.

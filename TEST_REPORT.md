@@ -46,3 +46,7 @@ Preflight 87/87 và cuối 101/101. Ruff, chín dataset artifacts, bốn fits v�
 ## Phase 03F.1
 
 101/101 preflight, 139/139 final. Ruff PASS, schema 480 trips + 2.794 claims + 3 views, 14/14 artifact SHA khớp khi rebuild, 6/6 replay v4. [Báo cáo kiểm thử](reports/phase03f1/PHASE_03F1_TEST_REPORT.md).
+
+## Phase 03F.2
+
+139 trước và 163 cuối. Có 43 lượt kiểm scientific/safety receipts, hai seed tái lập, bảy schema views. Bốn fail-stop fault đúng nguyên nhân dự kiến. [Báo cáo test](reports/phase03f2/PHASE_03F2_TEST_REPORT.md).

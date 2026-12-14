@@ -136,3 +136,20 @@
 | F1-08 | Báo kết quả bất lợi, non-inferiority chưa thông qua. |
 | F1-09 | Schema, token và demo nội bộ; Citizen current trip, Dashboard aggregate. |
 | F1-10 | DPLA readiness thôi, dừng trước Phase 03F.2. |
+
+## Phase 03F.2
+
+| ID | Quyết định |
+|---|---|
+| F2-01 | Xác minh 03F.1 ZIP/source/139 regression/14 rebuild, giữ 111 ID. |
+| F2-02 | Đối chiếu hai Word và công trình làn động có nguồn. |
+| F2-03 | CMS tham chiếu có bốn variants, P0 riêng, guest/planner cơ bản. |
+| F2-04 | Hai diễn giải off, chỉ nghiên cứu. |
+| F2-05 | Mạng tổng hợp riêng, ba làn mỗi hướng và một làn được quản lý. |
+| F2-06 | H15 theo lịch synthetic, capacity riêng, mẫu số lưu lượng người. |
+| F2-07 | Warning 180 s, lane/via trống, đèn vào đỏ, readback và fail-stop. |
+| F2-08 | Một TraCI owner, signal pressure không đọc cấp CMS. |
+| F2-09 | Cutoff tăng chung trước holdout, matched 15 runs, giữ adverse. |
+| F2-10 | Tiêm lỗi riêng, không đưa FAILED vào claims hiệu quả. |
+| F2-11 | Contract chỉ đọc, replay/plots có lineage. |
+| F2-12 | Bàn giao cục bộ, dừng trước 03G. |
