@@ -1,0 +1,6 @@
+{
+ "scenario_id":"S2-DEPARTURE-S1-FIXTURE",
+ "site":"short","seed":86121,"arms":["D0","D3"],"policy":"pressure",
+ "scope":"Separate paired synthetic integration check on same diamond geometry and same original demand. Add detector instrumentation; do not change geometry or native clearances. Use pinned 03E.2 reference, no tuning or inferential effect claim.",
+ "timings":{"green_min_s":10,"green_max_s":35,"yellow_s":3,"all_red_s":2,"waiting_limit_s":45,"spillback_occupancy_pct":70,"period_s":5,"forecast_ttl_s":60,"forecast_period_s":60,"forecast_weight":0}
+}
