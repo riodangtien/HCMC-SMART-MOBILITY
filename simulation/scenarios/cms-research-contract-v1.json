@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hcmc-smart-mobility:cms-research:1",
+  "oneOf": [{"$ref":"#/$defs/trip"},{"$ref":"#/$defs/claim"},{"$ref":"#/$defs/citizen"},{"$ref":"#/$defs/dashboard"}],
+  "$defs": {
+    "time": {"type":"integer","minimum":0},
+    "decimal": {"type":["string","null"],"pattern":"^[0-9]+(?:\\.[0-9]+)?$"},
+    "level": {"enum":["P0","P1","P2","P3","P4",null]},
+    "policy": {"type":"string","pattern":"^CMS_RESEARCH_[A-Z0-9_]{1,48}$"},
+    "mode": {"enum":["motorcycle","car","bus","brt","school_bus","metro","bicycle","ambulance","fire_truck","delivery","unknown"]},
+    "consent": {"enum":["OPTED_IN","DECLINED","REVOKED"]},
+    "response": {"enum":["accepted","declined","no_offer","fixed_schedule"]},
+    "trip_scope": {"type":"string","pattern":"^syn-trip-[a-z0-9][a-z0-9-]{0,39}$"},
+    "scenario_scope": {"type":"string","pattern":"^syn-scenario-[a-z0-9][a-z0-9-]{0,39}$"},
+    "trip": {
+      "type":"object","additionalProperties":false,
+      "required":["trip_id","scenario_id","vehicle_class","travel_mode","occupancy","original_departure_s","planned_route","context","consent","response","created_s","expires_s","policy_version","flood_detour","clock_hour","status","schema_version","data_class","provenance"],
+      "properties":{
+        "trip_id":{"$ref":"#/$defs/trip_scope"},"scenario_id":{"$ref":"#/$defs/scenario_scope"},
+        "vehicle_class":{"$ref":"#/$defs/mode"},"travel_mode":{"$ref":"#/$defs/mode"},"occupancy":{"type":["integer","null"]},
+        "original_departure_s":{"$ref":"#/$defs/time"},"planned_route":{"type":"array","minItems":1,"items":{"type":"string","pattern":"^syn-edge-[a-z0-9][a-z0-9-]{0,39}$"}},
+        "context":{"enum":["normal","peak","incident","rain_flood","unknown"]},
+        "consent":{"$ref":"#/$defs/consent"},"response":{"$ref":"#/$defs/response"},
+        "created_s":{"$ref":"#/$defs/time"},"expires_s":{"$ref":"#/$defs/time"},"policy_version":{"$ref":"#/$defs/policy"},
+        "flood_detour":{"type":["boolean","null"]},"clock_hour":{"type":["integer","null"],"minimum":0,"maximum":23},
+        "status":{"enum":["CREATED","ACTIVE","COMPLETED","EXPIRED","REVOKED","PURGED"]},
+        "schema_version":{"const":1},"data_class":{"const":"SYNTHETIC"},"provenance":{"const":"phase03f1-seeded-fixture"}
+      }
+    },
+    "claim": {
+      "type":"object","additionalProperties":false,
+      "required":["claim_id","trip_id","kind","value","issued_s","expires_s","verification","issuer","revoked","data_class","schema_version"],
+      "properties":{
+        "claim_id":{"type":"string","pattern":"^syn-claim-[a-z0-9][a-z0-9-]{0,39}$"},"trip_id":{"$ref":"#/$defs/trip_scope"},
+        "kind":{"enum":["urgency","occupancy","mode","accessibility","response","emergency_duty"]},
+        "value":{"type":["string","integer","boolean","null"]},"issued_s":{"$ref":"#/$defs/time"},
+        "expires_s":{"$ref":"#/$defs/time"},"verification":{"enum":["VERIFIED_SYNTHETIC","UNVERIFIED","MISSING","EXPIRED","REVOKED","CONFLICTING"]},
+        "issuer":{"enum":["mock-scenario","mock-operator","mock-review"]},"revoked":{"type":"boolean"},
+        "schema_version":{"const":1},"data_class":{"const":"SYNTHETIC"}
+      }
+    },
+    "component": {
+      "type":"object","additionalProperties":false,"required":["value","weight","contribution","reason"],
+      "properties":{"value":{"$ref":"#/$defs/decimal"},"weight":{"$ref":"#/$defs/decimal"},"contribution":{"$ref":"#/$defs/decimal"},"reason":{"type":"string"}}
+    },
+    "current_trip": {
+      "type":"object","additionalProperties":false,
+      "required":["trip_scope","status","policy_version","policy_status","components","raw_score","display_score","score_interval","reference_threshold","context_level","missing_components","explanation_codes","explanations_vi","normal_travel_available","consent_state","expires_s","review_required"],
+      "properties":{
+        "trip_scope":{"$ref":"#/$defs/trip_scope"},"status":{"enum":["SCORE_AVAILABLE","SCORE_PARTIAL","SCORE_UNAVAILABLE","POLICY_UNRESOLVED","CLAIM_CONFLICT"]},
+        "policy_version":{"$ref":"#/$defs/policy"},"policy_status":{"enum":["REFERENCE","EXPERIMENTAL","PROPOSED","UNRESOLVED"]},
+        "components":{"type":"object","additionalProperties":false,"properties":{"U":{"$ref":"#/$defs/component"},"O":{"$ref":"#/$defs/component"},"M":{"$ref":"#/$defs/component"},"A":{"$ref":"#/$defs/component"},"F":{"$ref":"#/$defs/component"}}},
+        "raw_score":{"$ref":"#/$defs/decimal"},"display_score":{"$ref":"#/$defs/decimal"},
+        "score_interval":{"type":["array","null"],"minItems":2,"maxItems":2,"items":{"$ref":"#/$defs/decimal"}},
+        "reference_threshold":{"enum":["P1","P2","P3","P4",null]},"context_level":{"$ref":"#/$defs/level"},
+        "missing_components":{"type":"array","items":{"enum":["U","O","M","A","F"]}},
+        "explanation_codes":{"type":"array","items":{"type":"string"}},"explanations_vi":{"type":"array","items":{"type":"string"}},
+        "normal_travel_available":{"const":true},"consent_state":{"const":"OPTED_IN"},"expires_s":{"$ref":"#/$defs/time"},"review_required":{"const":true}
+      }
+    },
+    "citizen": {
+      "type":"object","additionalProperties":false,
+      "required":["schema_version","purpose","data_class","audience","current_trip","basic_planning_available","mock_appeal_available","withdraw_current_trip_available","persistence"],
+      "properties":{
+        "schema_version":{"const":1},"purpose":{"const":"RESEARCH_SIMULATION"},"data_class":{"const":"SYNTHETIC"},
+        "audience":{"const":"citizen"},"current_trip":{"anyOf":[{"type":"null"},{"$ref":"#/$defs/current_trip"}]},
+        "basic_planning_available":{"const":true},"mock_appeal_available":{"type":"boolean"},
+        "withdraw_current_trip_available":{"type":"boolean"},"persistence":{"const":"NO_STORE"}
+      }
+    },
+    "dashboard": {
+      "type":"object","additionalProperties":false,
+      "required":["schema_version","purpose","data_class","audience","scenario_id","policy_version","threshold_counts_p1_p4","independent_p0_count","scored","scenario_trip_count","missing_component_rows","conflict_rate","coverage","occupancy_basis","historical_scope","historical_baseline","fairness_indicators","fairness_status","person_delay_metrics"],
+      "properties":{
+        "schema_version":{"const":1},"purpose":{"const":"RESEARCH_SIMULATION"},"data_class":{"const":"SIMULATED"},
+        "audience":{"const":"dashboard"},"scenario_id":{"$ref":"#/$defs/scenario_scope"},"policy_version":{"$ref":"#/$defs/policy"},
+        "threshold_counts_p1_p4":{"type":"object","required":["P1","P2","P3","P4"],"propertyNames":{"enum":["P1","P2","P3","P4"]},"additionalProperties":{"$ref":"#/$defs/time"}},
+        "independent_p0_count":{"$ref":"#/$defs/time"},"scored":{"$ref":"#/$defs/time"},"scenario_trip_count":{"$ref":"#/$defs/time"},
+        "missing_component_rows":{"$ref":"#/$defs/time"},"conflict_rate":{"type":["number","null"],"minimum":0,"maximum":1},
+        "coverage":{"type":["number","null"],"minimum":0,"maximum":1},"occupancy_basis":{"const":"SYNTHETIC_ASSUMPTION"},
+        "historical_scope":{"const":"Separate cohort for historical delay and synthetic scores"},
+        "historical_baseline":{"type":"object","required":["network","seed","setting","occupancy_assumption"],"propertyNames":{"enum":["network","seed","setting","occupancy_assumption"]}},
+        "fairness_indicators":{"type":"array","items":{"type":"object","required":["group","n","score_abstention_rate","p0_false_eligible","p0_missed_or_abstained"],"propertyNames":{"enum":["group","n","score_abstention_rate","p0_false_eligible","p0_missed_or_abstained"]}}},
+        "fairness_status":{"const":"DESCRIPTIVE_ONLY"},
+        "person_delay_metrics":{
+          "type":"object","required":["vehicle_delay_all_lower_bound_s","person_delay_all_lower_bound_person_s","observed_complete_person_count","scheduled","completed","completion_rate","p95_delay_completed_s"],
+          "propertyNames":{"enum":["vehicle_delay_all_lower_bound_s","person_delay_all_lower_bound_person_s","observed_complete_person_count","scheduled","completed","completion_rate","p95_delay_completed_s"]},
+          "additionalProperties":{"type":["number","null"]}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "purpose": "RESEARCH_SIMULATION",
+  "source": "Báo cáo gốc Hình 5.12–5.14 và hệ cấp ưu tiên tham chiếu của Phase 03F.1",
+  "typography": {"body":"Be Vietnam Pro","numeric":"Roboto Mono"},
+  "priority": {
+    "P0":{"accent":"#E5383B","label":"Khẩn cấp · tham chiếu","shape":"octagon"},
+    "P1":{"accent":"#7B3FF2","label":"Mức cao · tham chiếu","shape":"diamond"},
+    "P2":{"accent":"#0A6CFF","label":"Mức vừa · tham chiếu","shape":"triangle"},
+    "P3":{"accent":"#6B8AB8","label":"Mức thấp · tham chiếu","shape":"square"},
+    "P4":{"accent":"#9AA5B8","label":"Thông thường · tham chiếu","shape":"circle"},
+    "unavailable":{"accent":"#6B7280","label":"Chưa đủ dữ liệu","shape":"outlined-circle"}
+  },
+  "text":{"on_canvas":"#111827","canvas":"#FFFFFF"},
+  "accessibility":{
+    "target":"WCAG 2.2 AA",
+    "priority_labels_always_visible":true,
+    "motion_default":"none",
+    "large_text_option_percent":150,
+    "keyboard_and_screen_reader":"required when prototyped",
+    "use_accent_as_supplement_only":true
+  }
+}
