@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "purpose": "RESEARCH_SIMULATION",
+  "approval": "technical_prototype_only",
+  "sources": {
+    "proposal_sha256": "ec68cab09c9dae7a5ea9a1744b2e622aa0349d96dea64273ab50814710177077",
+    "research_report_sha256": "ed1d6ced19fcdffeef14cd5f0093a153e4b34a1485d6dff6e732b4af7a5c1dfe",
+    "locators": ["BC 3.5.1–3.5.3, (3.1)–(3.2)", "BC Bảng 3.2–3.4", "BC Sơ đồ 3.4–3.6", "BC Bảng 4.18", "BC Hình 5.12–5.14", "D5-08–D5-11"]
+  },
+  "fixture": {"seed": 93151, "count": 480, "clock_s": 1000, "expires_s": 2100},
+  "synthetic_capacities": {
+    "motorcycle": 2, "car": 5, "bus": 80, "brt": 120, "school_bus": 60,
+    "metro": 200, "bicycle": 1, "ambulance": 6, "fire_truck": 6, "delivery": 3
+  },
+  "policy_registry": [
+    {"id": "CMS_RESEARCH_REFERENCE_V1", "status": "REFERENCE", "weights": {"U": "0.35", "O": "0.20", "M": "0.20", "A": "0.15", "F": "0.10"}},
+    {"id": "CMS_RESEARCH_LOW_F_V1", "status": "EXPERIMENTAL", "weights": {"U": "0.40", "O": "0.20", "M": "0.20", "A": "0.15", "F": "0.05"}},
+    {"id": "CMS_RESEARCH_NO_F_V1", "status": "EXPERIMENTAL", "weights": {"U": "0.40", "O": "0.25", "M": "0.20", "A": "0.15", "F": "0.00"}},
+    {"id": "CMS_RESEARCH_HIGH_F_V1", "status": "EXPERIMENTAL", "weights": {"U": "0.25", "O": "0.20", "M": "0.20", "A": "0.15", "F": "0.20"}}
+  ],
+  "weight_tolerance": "0.000000001",
+  "thresholds": {"P1": 70, "P2": 50, "P3": 30, "P4": 0},
+  "context_categories": ["normal", "peak", "incident", "rain_flood"],
+  "context_table": {
+    "on_duty": ["P0", "P0", "P0", "P0"],
+    "bus_group": ["P2", "P1", "P1", "P1"],
+    "high_occupancy": ["P3", "P2", "P2", "P3"],
+    "access": ["P2", "P2", "P1", "P1"],
+    "delivery": ["P4", "P3", "P4", "P3"],
+    "solo_car": ["P4", "P4", "P4", "P4"],
+    "motorcycle": ["P4", "P4", "P4", "P3"]
+  },
+  "research_resolutions": {
+    "rounding": "Compare raw exact decimal, display half up to 2 decimal places.",
+    "vehicle_mode_precedence": "Transit/cycle, then 3+ occupants, then motorcycle, then solo car. Two-person car unresolved.",
+    "no_offer_or_fixed_schedule": "F unavailable; separate from a valid declined claim. Zero-weight F excluded from completeness gate.",
+    "delivery_peak": "Published wording P3 outside 07:00–09:00 in peak column. Within or unknown window, abstain.",
+    "motorcycle_flood": "P3 only if the synthetic route is explicitly a flood detour; regular P4 otherwise, unknown abstains.",
+    "context_ties": "Different valid row levels, or an unresolved overlapping row, abstain. Preserve every matched row.",
+    "emergency": "Verified synthetic on-duty claim on ambulance/fire truck, independent of urgency score.",
+    "non_inferiority": "BLOCKED_PENDING_ACADEMIC_APPROVAL"
+  },
+  "historical": {
+    "source": "PHASE_03E2/work",
+    "seed": 86121,
+    "networks": ["departure-peak-fixture-v1", "van-thanh-v2"],
+    "baseline": "S0=D0 native-fixed; S1=D0 single-site; S2=S1+D3 single-site, same original demand",
+    "delay": "max(0, (arrival or common cutoff) - applied departure - D0 original route free-flow); completed-trip and censored lower-bound fields separate",
+    "occupancy_assumptions": {
+      "low": {"motorcycle": 1, "car": 1, "bus": 10, "ambulance": 2},
+      "base": {"motorcycle": 1, "car": 2, "bus": 20, "ambulance": 2},
+      "high": {"motorcycle": 2, "car": 3, "bus": 40, "ambulance": 4}
+    },
+    "experimental_person_weights": {"motorcycle": 1, "car": 1, "bus": 1.25, "ambulance": 1.5}
+  }
+}
