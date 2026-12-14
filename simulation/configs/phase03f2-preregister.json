@@ -70,6 +70,7 @@
     "low_occupancy": {"bus_occupancy":10},
     "missing_forecast": {"fault":"missing_forecast"},
     "missing_claims": {"fault":"missing_claims"},
+    "expired_claims": {"fault":"expired_claims"},
     "claim_conflict": {"fault":"claim_conflict"}
   },
   "faults": {
