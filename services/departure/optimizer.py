@@ -108,7 +108,7 @@ class Optimizer:
             or (q.preferred_arrival_s is not None and not valid_time(q.preferred_arrival_s))
             or not q.earliest_s <= q.original_s <= q.latest_s
             or q.as_of_s > q.original_s
-            or max(q.original_s - q.earliest_s, q.latest_s - q.original_s) > 1800
+            or max(q.original_s - q.earliest_s, q.latest_s - q.original_s) > 1800 + 1e-7
             or not valid_time(q.max_detour)
             or not 1 <= q.max_detour <= 4
         ):
