@@ -96,3 +96,14 @@
 | Cluster do scaler/coverage | Giữ metric yếu, dữ liệu thiếu, bootstrap theo run. |
 | Nhầm độ lớn với dạng của C | Giữ hai model ID, cùng denominator và báo chênh lệch ARI. |
 | Tuyên bố hiệu quả của dự báo hoặc làn ưu tiên | H15 holdout và hiệu chuẩn plan; CMS/DPLA chờ duyệt. |
+
+## Phase 03F.1
+
+| Rủi ro | Kiểm soát |
+|---|---|
+| Điểm theo người, dùng nghề/nghề nghiệp hoặc thu nhập | Scope chuyến tổng hợp, schema đóng, session no-store và guest planner. |
+| Dữ liệu thiếu thành điểm thấp | Null/interval, trạng thái và fallback, không force cấp. |
+| Xung đột ngưỡng hoặc coi U=1 là P0 | Raw exact và context tách; duty claim riêng. |
+| Gánh nặng cố định và không app | Báo abstention theo nhóm, thử F=0 và giữ tác động bất lợi baseline. |
+| Hiểu occupancy giả là quan sát | Ba giả định, rõ người-giây và censored, thiết kế holdout sau khi duyệt. |
+| Mở DPLA theo tốc độ hoặc cluster | Điều kiện mô phỏng riêng, chưa đủ V/C/capacity và fairness. |

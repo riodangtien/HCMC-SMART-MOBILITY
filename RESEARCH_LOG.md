@@ -43,3 +43,7 @@ Hai seed ghép mỗi mạng, 16 lượt native-fixed cùng 4 lượt tích hợp
 ## Phase 03E.3 · 14/12/2026
 
 Ba bài toán có đơn vị độc lập. A k=8 trên 720 chuyến tổng hợp có silhouette 0,595; bỏ route distance giảm ARI xuống 0,537. B k=3 trên 28 nút proxy có silhouette 0,226; đổi robust scaler ARI 0,084. C Ward k=2 trên 100 đoạn mỗi biểu diễn có ARI shape–magnitude −0,035. Chưa có 24h V/C hoặc dữ liệu dân cư. Nhãn và catalog chỉ phục vụ nghiên cứu mô phỏng.
+
+## Phase 03F.1 · 14/12/2026
+
+480 chuyến tổng hợp, reference 82 score đủ và 26/38 ca so ngưỡng/ma trận khác cấp. Bỏ F với trọng số phân bổ lại cho 198 score đủ, 47/118 chuyến lịch fixed. Sáu lượt lịch sử seed 86121, không can thiệp CMS. Văn Thánh V2 S2–S1 +0,33 s mean và +62 s worst case. Không có bằng chứng non-inferiority hay chính sách chính thức.

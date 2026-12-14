@@ -112,3 +112,7 @@ M03E2.1–M03E2.15 theo [ma trận milestone](reports/phase03e2/RTM_MILESTONES.c
 ## Phase 03E.3
 
 M03E3.1–15 đã bàn giao trong phạm vi có điều kiện, xem [RTM milestone](reports/phase03e3/RTM_MILESTONES.csv). AIM-12/14 partial, AIM-13 blocked. 03F.1 và 03F.2 đợi phê duyệt và điều kiện kích hoạt. 03G giữ classification/confusion, causal explainability, H15 routing holdout, H30/H60 và ETA calibration. Tách Track A, cần duyệt trước thu dữ liệu người thật.
+
+## Phase 03F.1
+
+M03F1.1–17 có truy xuất trong [milestones](reports/phase03f1/RTM_MILESTONES.csv). Bàn giao CMS mock/consent/appeal, offline variants, person-delay và schema. ROU-06/10 BLOCKED. Các screen Citizen và Dashboard mới có contracts/schema. Chờ GVHD chốt policy, occupancy/capacity, fairness margin, fixture an toàn và phê duyệt 03F.2.

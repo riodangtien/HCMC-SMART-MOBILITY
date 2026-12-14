@@ -121,3 +121,18 @@
 | E3-08 | Record/replay tách riêng fit mới, registry JSON giữ thứ tự cột train. |
 | E3-09 | Track A dự kiến, H15/H30/H60 và ETA thuộc gate mới; CMS và DPLA chưa triển khai. |
 | E3-10 | Bàn giao local, dừng Phase 03E.3. |
+
+## Phase 03F.1
+
+| ID | Quyết định |
+|---|---|
+| F1-01 | Khóa giao thức và bảo toàn 111 ID cùng bằng chứng lịch sử. |
+| F1-02 | Scope một chuyến synthetic, đối chiếu Word và hình. |
+| F1-03 | Reference Decimal, F missing giữ bất định, các version experimental tách riêng. |
+| F1-04 | P0 nhiệm vụ riêng với U; giữ cả ngưỡng raw và ma trận, ưu tiên chính thức chờ GVHD. |
+| F1-05 | Trace tiếng Việt lấy từ components và trạng thái, không có hồ sơ người. |
+| F1-06 | Person-delay theo occupancy tổng hợp, cutoff ghép cặp, censored lower bound riêng. |
+| F1-07 | Session no-store, thu hồi/hết hạn purge, mock correction đúng chuyến. |
+| F1-08 | Báo kết quả bất lợi, non-inferiority chưa thông qua. |
+| F1-09 | Schema, token và demo nội bộ; Citizen current trip, Dashboard aggregate. |
+| F1-10 | DPLA readiness thôi, dừng trước Phase 03F.2. |

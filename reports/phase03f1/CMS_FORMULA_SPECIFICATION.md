@@ -1,0 +1,5 @@
+# Công thức CMS tham chiếu
+
+CMS = 100 × (0,35U + 0,20O + 0,20M + 0,15A + 0,10F). U là 1/0,5/0 theo enum. O = min(n/4, 1) với n nguyên hợp lệ và đối chiếu claim. M = 1 cho bus/metro/xe đạp, 0,7 cho ≥3 người, 0,3 xe máy và 0 cho ô tô một người. BRT/xe đưa đón học sinh được thử như biến thể nhóm buýt. M của ô tô 2 người và mode không có quy tắc giữ null. Quy tắc giả định ưu tiên chỉ số mode transit/cycle trước occupancy. A từ boolean eligibility synthetic. F chỉ 1 khi accepted và 0 khi declined có claim. No offer và fixed schedule có reason riêng.
+
+Đóng góp từng biến bằng 100 × normalized × weight. Dùng Decimal, hiển thị giá trị chính xác tách display. Giới hạn số người theo loại xe trong kế hoạch là giả định fixture. Ví dụ bus 4 người, U=0,5, A=1, F=1 có đóng góp 17,5 + 20 + 20 + 15 + 10 = 82,5. Nếu dữ liệu thiếu, cận dưới là tổng phần biết, cận trên cộng trọng số các biến thiếu ×100. Khoảng điểm không cấp bậc theo ngưỡng. Conflict trả trạng thái riêng. Các quyết định mô phỏng cần GVHD xác nhận, xem D5-08.

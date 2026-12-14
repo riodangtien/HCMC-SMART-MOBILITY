@@ -1,0 +1,7 @@
+# Công bằng và bất lợi quan sát
+
+82/480 xác định điểm reference, 300 partial, 54 conflict, 44 unavailable. Ở 118 chuyến fixed, 0 điểm đầy đủ; ở 362 chuyến flexible, 82 điểm đầy đủ. 44 khách không tính điểm; context override vẫn cho 11 mức ngữ cảnh nghiên cứu khi được xác nhận từ operator mock. Tất cả giữ hành trình cơ bản. P0 ground truth gồm 52 chuyến đang làm nhiệm vụ trong nhóm opt-in, 45 được nhận ra, 7 abstain. Ca được xếp tham chiếu P0–P2, P3–P4 và chưa xác định báo riêng trong `D-fairness.csv`. Các tỷ lệ từ thiết kế fixture với claim thiếu có chủ đích.
+
+Trong 360 cặp hoàn thành fixture S2–S1, mean delay giảm 74,73 s nhưng 55 chuyến có delay tăng, mức xấu nhất +52 s. Có 57/360 chuyến tăng generalized cost, gồm 9/98 chuyến nhóm không tham gia S2. V2 S2–S1 có mean delay +0,33 s, 25/180 chuyến delay tăng, tệ nhất +62 s, generalized cost tăng ở 25/180. Nhóm không tham gia V2 có mean +0,98 s và mức xấu nhất +40 s. Fixed_school và fixed_work giữ riêng, cùng số đếm/mức tăng/chi phí theo loại xe. `E-historical-kpis.csv` xuất person-delay, completion, mean/P95 và `E-paired-harms.csv` xuất p05/p50/p95 delta. Đây là tác động của baseline lịch sử đã chạy, không phải chính sách CMS.
+
+ROU-10 BLOCKED. Chưa có S3, biên non-inferiority hoặc tập run độc lập đủ hỗ trợ. Bảng 3.4 và 4.18 là chuẩn câu hỏi/tham chiếu; các con số minh họa không phải kết quả mốc này. Chốt primary estimand, nhóm không ưu tiên, biên, multiplicity và kiểm nhạy occupancy trước thử nghiệm.
