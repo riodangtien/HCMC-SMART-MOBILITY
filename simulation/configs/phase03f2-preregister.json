@@ -4,7 +4,8 @@
   "network_version": "dpla-lab-v1",
   "managed_lane": "main_e_2",
   "fixtures": ["dpla-lab-v1"],
-  "cutoff_s": 1800,
+  "cutoff_s": 2200,
+  "development_amendment": "Before independent seeds: extend every arm equally from 1800 to 2200 seconds after the development run reached the end during its required return warning. Preserve the 600-second hold and 180-second warning, do not recut demand.",
   "development_seeds": [94101],
   "evaluation_seeds": [94201, 94202, 94203],
   "arms": {
@@ -74,9 +75,9 @@
   "faults": {
     "blocking_lane": [1, 640], "stale": [200, 365], "missing_detector": [200, 365],
     "incident": [380, 540], "rain_flood": [180, 325], "construction": [1, 1200],
-    "signal_mismatch": [180, 325], "missing_capacity": [1, 1801],
+    "signal_mismatch": [180, 325], "missing_capacity": [1, 2201],
     "disconnect": [365, 366], "controller_exception": [350, 351],
-    "unexpected_vehicle": [320, 450], "recovery_failure": [380, 1800]
+    "unexpected_vehicle": [320, 450], "recovery_failure": [380, 2201]
   },
   "non_inferiority": {
     "status": "BLOCKED_PENDING_ACADEMIC_MARGIN",
