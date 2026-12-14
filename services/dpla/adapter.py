@@ -271,7 +271,21 @@ def step_metrics(link, edges, tracked_edges):
     return aggregate
 
 
-def simulate(out, network, geometry, audit, plan, policy, options, setup, trips, cms, manifest):
+def simulate(
+    out,
+    network,
+    geometry,
+    audit,
+    plan,
+    policy,
+    options,
+    setup,
+    trips,
+    cms,
+    manifest,
+    *,
+    checkpoint=None,
+):
     begin = time.perf_counter()
     port = getFreeSocketPort()
     demand, detectors = out / "demand.rou.xml", out / "detectors.add.xml"
@@ -344,8 +358,9 @@ def simulate(out, network, geometry, audit, plan, policy, options, setup, trips,
                 if connection.simulation.getTime() != second:
                     raise RuntimeError("SIMULATION_CLOCK_MISMATCH")
                 observed_until = second
-                for controller, _ in controllers:
-                    controller.step(second)
+                if checkpoint is None:
+                    for controller, _ in controllers:
+                        controller.step(second)
                 departed = connection.simulation.getDepartedIDList()
                 arrived = connection.simulation.getArrivedIDList()
                 teleport = connection.simulation.getStartingTeleportIDList()
@@ -374,6 +389,9 @@ def simulate(out, network, geometry, audit, plan, policy, options, setup, trips,
                     )
                 if teleport or collisions:
                     raise RuntimeError("SUMO_ADVERSE_SAFETY_EVENT")
+                if checkpoint is not None:
+                    for controller, _ in controllers:
+                        controller.step(second)
                 obs, raw = observer.capture(second, mm.permissions == mm.gate.restricted)
                 row = decide(connection, obs, raw, mm, geometry, manifest["run_id"], options)
                 append(decisions, row)
@@ -396,6 +414,8 @@ def simulate(out, network, geometry, audit, plan, policy, options, setup, trips,
                 timings.append((time.perf_counter() - start) * 1000)
                 if mm.state == ABORT:
                     raise RuntimeError(row["abort_reason"])
+                if checkpoint is not None:
+                    checkpoint(second)
             if mm.permissions != mm.gate.baseline:
                 raise RuntimeError("CUTOFF_WITH_RESTRICTED_LANE")
             if not set(arrivals) <= departures.keys():

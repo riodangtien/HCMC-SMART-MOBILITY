@@ -39,7 +39,7 @@ def selected_options(plan, case="primary", **overrides):
     return plan["primary"] | plan["sensitivity"].get(case, {}) | overrides
 
 
-def run_one(network, out, plan, arm, seed, options):
+def run_one(network, out, plan, arm, seed, options, *, checkpoint=None):
     out.mkdir(parents=True)
     options = options.copy()
     overrides = {
@@ -121,6 +121,7 @@ def run_one(network, out, plan, arm, seed, options):
             trips,
             cms,
             manifest,
+            checkpoint=checkpoint,
         )
         results, delay, cost = trip_metrics(
             result, trips, planned, plan["cutoff_s"], plan, "routing" in manifest["modules"]

@@ -298,6 +298,7 @@ def one(
     disconnect=False,
     flex_override=None,
     fixture_signal=None,
+    checkpoint=None,
 ):
     path.mkdir(parents=True)
     begin = time.perf_counter()
@@ -393,7 +394,14 @@ def one(
         engine.instrument(folder, path)
         sim_start = time.perf_counter()
         network_series, events = engine.simulate(
-            path, folder, manifest, manifest["cutoff_s"], 120, 24, monitor
+            path,
+            folder,
+            manifest,
+            manifest["cutoff_s"],
+            120,
+            24,
+            monitor,
+            checkpoint=checkpoint,
         )
         manifest["simulation_wall_s"] = time.perf_counter() - sim_start
         kpi = export(path, manifest, records, plan, events, network_series)

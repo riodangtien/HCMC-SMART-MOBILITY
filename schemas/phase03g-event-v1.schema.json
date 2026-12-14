@@ -1,0 +1,911 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Phase 03G event v1",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "kind": {
+      "enum": [
+        "run_manifest",
+        "network_metadata",
+        "simulation_status",
+        "vehicle_snapshot",
+        "lane_snapshot",
+        "signal_state",
+        "forecast_prediction",
+        "traffic_classification",
+        "cluster_summary",
+        "routing_recommendation",
+        "departure_recommendation",
+        "cms_research_result",
+        "dpla_state",
+        "controller_decision",
+        "safety_event",
+        "fairness_metric",
+        "kpi_summary",
+        "replay_event"
+      ]
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,63}$"
+    },
+    "scenario_id": {
+      "type": "string"
+    },
+    "sim_time_s": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "wall_time_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "network_sha256": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "data_source": {
+      "enum": [
+        "SUMO",
+        "RESEARCH_RULE",
+        "RESEARCH_MODEL",
+        "CONTROL_PLANE",
+        "RECORDED"
+      ]
+    },
+    "data_quality": {
+      "enum": [
+        "SIMULATED",
+        "PROVISIONAL",
+        "SYNTHETIC",
+        "DEGRADED",
+        "UNAVAILABLE"
+      ]
+    },
+    "model_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "policy_version": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "error_code": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "null_semantics": {
+      "const": "null means missing, unsupported, suppressed or not applicable; see error_code"
+    },
+    "units": {
+      "type": "object",
+      "additionalProperties": {
+        "enum": [
+          "person-second",
+          "metre/second",
+          "degree",
+          "second",
+          "metre",
+          "dimensionless"
+        ]
+      }
+    },
+    "payload": {
+      "type": "object"
+    }
+  },
+  "required": [
+    "schema_version",
+    "sequence",
+    "kind",
+    "run_id",
+    "scenario_id",
+    "sim_time_s",
+    "wall_time_utc",
+    "network_sha256",
+    "data_source",
+    "data_quality",
+    "model_version",
+    "policy_version",
+    "error_code",
+    "null_semantics",
+    "units",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "run_manifest"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "seed": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "scenario_config_sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "network_metadata"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "network_version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "coordinate_system": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "simulation_status"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "status": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "detail": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "mode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "vehicle_snapshot"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "entity_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "x_m": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "y_m": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "heading_deg": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "speed_mps": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "edge_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "lane_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "vehicle_class": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "lane_snapshot"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "lane_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "state": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "observed": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "occupants": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "warning_remaining_s": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "signal_state"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "signal_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "actual_state": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "forecast_prediction"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "edge_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "speed_mps": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "horizon_s": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "feature_end_s": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "issued_at_s": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "target_s": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "supported": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "traffic_classification"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "edge_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "label": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "speed_ratio": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "visual_severity": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "cluster_summary"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "model_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cluster_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "support": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "scope": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "routing_recommendation"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "recommendation": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "current_edge": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "destination_edge": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "eta_s": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "candidate_count": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "departure_recommendation"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "original_depart_s": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "recommended_depart_s": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "recommended_offset_s": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "planned_changes": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "cms_research_result"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "level": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "research_only": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "count": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "dpla_state"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "lane_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "state": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "verified": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "estimator_source": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "controller_decision"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "controller": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "action": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "safety_event"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "failed_closed": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "verified_s": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "fairness_metric"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "group": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "contrast": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "value_person_s": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "paired_seed": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "estimand": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "kpi_summary"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "scheduled": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "completed": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "steps": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "person_delay_person_s": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "vehicle_delay_s": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "replay_event"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "payload": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "parent_run_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "recorded_schema": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "mode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

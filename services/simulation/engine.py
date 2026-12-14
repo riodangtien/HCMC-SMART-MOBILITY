@@ -147,6 +147,7 @@ def drive(
     wall_deadline: float,
     snapshot_limit: int,
     control=None,
+    checkpoint=None,
 ) -> tuple[list, dict]:
     events = {"teleport_starts": 0, "collision_vehicle_involvements": 0}
     series = []
@@ -165,7 +166,7 @@ def drive(
                 raise TimeoutError("Wall-clock simulation budget exceeded.")
             link.simulationStep()
             manifest["steps"] = second
-            if control is not None:
+            if checkpoint is None and control is not None:
                 control.step(second)
             started = len(link.simulation.getDepartedIDList())
             finished = len(link.simulation.getArrivedIDList())
@@ -189,6 +190,13 @@ def drive(
                     )
                     + "\n"
                 )
+            if checkpoint is not None:
+                if teleports or collisions:
+                    raise RuntimeError("SUMO_ADVERSE_SAFETY_EVENT")
+                if link.simulation.getTime() != second:
+                    raise RuntimeError("SIMULATION_CLOCK_MISMATCH")
+                if control is not None:
+                    control.step(second)
             if second % 10 == 0:
                 sample_resources(process, output, manifest)
             active = link.vehicle.getIDCount()
@@ -203,6 +211,8 @@ def drive(
                     }
                 )
                 snapshots.emit(second)
+            if checkpoint is not None:
+                checkpoint(second)
             if finished_run:
                 manifest["end_reason"] = "no_pending_vehicles"
                 break
@@ -222,6 +232,8 @@ def simulate(
     wall_limit: float,
     snapshot_limit: int,
     control=None,
+    *,
+    checkpoint=None,
 ) -> tuple[list, dict]:
     port = getFreeSocketPort()
     if port is None:
@@ -282,6 +294,7 @@ def simulate(
                     deadline,
                     snapshot_limit,
                     control,
+                    checkpoint,
                 )
             except (OSError, traci.exceptions.FatalTraCIError) as exc:
                 if control is not None:
@@ -314,6 +327,7 @@ def run(
     snapshot_limit: int = 120,
     *,
     control=None,
+    checkpoint=None,
 ) -> dict:
     if not re.fullmatch(r"[a-z][a-z0-9-]{0,63}", run_id):
         raise ValueError("Invalid run ID.")
@@ -399,7 +413,14 @@ def run(
             manifest["signal_bundle"] = str(bundle.resolve())
             manifest["signal_output"] = str(output.resolve())
         series, events = simulate(
-            output, bundle, manifest, limit, wall_limit, snapshot_limit, control
+            output,
+            bundle,
+            manifest,
+            limit,
+            wall_limit,
+            snapshot_limit,
+            control,
+            checkpoint=checkpoint,
         )
         manifest["kpi"] = export_results(bundle, output, manifest["steps"], events, series)
         if manifest["kpi"]["scheduled_vehicles"] != trips:

@@ -192,7 +192,9 @@ def export(run, manifest, controller, routes, events, series):
     }
 
 
-def one(folder, shared, output, graph, protocol, case, arm, *, extra_observed_edges=()):
+def one(
+    folder, shared, output, graph, protocol, case, arm, *, extra_observed_edges=(), checkpoint=None
+):
     output.mkdir(parents=True)
     setup = time.perf_counter()
     manifest = {
@@ -247,7 +249,14 @@ def one(folder, shared, output, graph, protocol, case, arm, *, extra_observed_ed
         manifest["model_version"] = model
         controller = LiveRouter(router, protocol["policy"], arm, routes, target_edges, provider)
         series, events = engine.simulate(
-            output, folder, manifest, case["cutoff"], 120, 25, controller
+            output,
+            folder,
+            manifest,
+            case["cutoff"],
+            120,
+            25,
+            controller,
+            checkpoint=checkpoint,
         )
         controller.close()
         kpi = export(output, manifest, controller, routes, events, series)
