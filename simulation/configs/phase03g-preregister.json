@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "scope": "SYNTHETIC_AND_PROVISIONAL_SUMO_RESEARCH",
+  "van_thanh_sha256": "76ec65afc81fc219875c07853e5c5fbd0e2a330b76f24088c1f25fb2f5392dd5",
+  "dpla_lab_sha256": "74b0c2da77e0b002c7e08c6fafcc8056288ddd50a3a49a058cf54b4141cf7565",
+  "pinned_forecast_registry": "7209a8cd27fc5d00395d8ee0f1226ff2d74880e6d5c124815ed23446f9545b8d",
+  "classification": {
+    "task": "future_speed_ratio_class_t_plus_300", "origin_interval_s": 60, "horizon_s": 300,
+    "congested_below": 0.50, "slow_below": 0.75, "probability_floor": 0.60,
+    "training_per_run_max": 8000, "seed": 95301,
+    "selection": "highest validation macro F1 including abstentions for the ML candidate, then simpler model",
+    "independence": "03C split by run and seed, test opened after candidate parameters fixed, evidence specific to simulated rule-derived speed ratios",
+    "features": ["speed_mps", "density_veh_km", "entered_veh", "left_veh", "waiting_vehicle_s", "speed_lag_1", "speed_lag_2", "speed_lag_3", "incoming_speed", "outgoing_speed", "spatial_speed", "speed_limit_mps", "lane_count", "length_m"]
+  },
+  "h15_routing": {
+    "network": "van-thanh-v2", "seed_set": [95311,95312,95313], "profile": "afternoon",
+    "load": 120, "cutoff_s": 4500, "signal": "native-fixed",
+    "arms": {"freeflow":["R1",300,0,0],"current":["R2",300,0.75,0.5],"histgb-h5":["R3",300,0.75,0.5],"histgb-h15":["R3",900,0.75,0.5]},
+    "template": "Phase 03E.1 unchanged decision cadence/TTL, common route/demand. H15 is a research future traffic cost heuristic, not a traversal-time prediction.",
+    "forecast_target": "speed at exact closed minute t+h on same edge and run; explicit support intersection",
+    "safety": "Stop batch after communication error, collision, teleport or failed run; retain partial results. No activation of DPLA."
+  },
+  "extended_forecast_gate": {
+    "minimum_matched_fraction_each_split": 0.50,
+    "reason": "Hold candidate if less than half of valid origins retain an exact label in any split; need additional profile coverage and new holdout."
+  },
+  "eta": {"alpha": 0.10, "block": "network/profile/run seed", "no_interval_without_independent_blocks": true},
+  "fairness": {"status": "OFFLINE_RESEARCH_ONLY", "non_inferiority": "BLOCKED", "unit": "paired seeds", "report_negative": true},
+  "integration": {
+    "demo_seeds": [95321,95322],
+    "synthetic": ["S0-FIXTURE","S1-FIXTURE","S2-FIXTURE","S3-DPLA-OFF","S3-FIXTURE"],
+    "van_thanh": ["S0","S1-SINGLE","S2-ROUTING-PILOT","S2-DEPARTURE-PILOT"],
+    "blocked": ["V2-S2-CORRIDOR","V2-S3","V2-DPLA","D4","LIVE_IDENTITY"]
+  }
+}
