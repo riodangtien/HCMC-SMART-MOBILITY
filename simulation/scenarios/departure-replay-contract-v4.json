@@ -1,0 +1,30 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "$id":"urn:hcmc-smart-mobility:departure:4","$ref":"#/$defs/result",
+ "$defs":{
+  "time":{"type":"number","minimum":0,"description":"Simulation-clock seconds, not wall-clock or geolocation."},
+  "hash":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+  "query":{"type":"object","required":["query_id","trip_id","origin","destination","vehicle_type","original_s","earliest_s","latest_s","as_of_s","preferred_arrival_s","max_detour","mode","participating","consent","network_version","network_sha256","forecast_version","data_quality","route_preference"],
+   "properties":{"query_id":{"type":"string"},"trip_id":{"type":"string"},"origin":{"type":"string"},"destination":{"type":"string"},
+    "vehicle_type":{"enum":["motorcycle","car","bus","ambulance"]},"original_s":{"$ref":"#/$defs/time"},"earliest_s":{"$ref":"#/$defs/time"},
+    "latest_s":{"$ref":"#/$defs/time"},"as_of_s":{"$ref":"#/$defs/time"},"preferred_arrival_s":{"type":["number","null"],"minimum":0},
+    "max_detour":{"type":"number","minimum":1,"maximum":4},"mode":{"enum":["D0","D1","D2","D3","D4"]},
+    "participating":{"type":"boolean"},"consent":{"type":"boolean"},"network_version":{"type":"string"},"network_sha256":{"$ref":"#/$defs/hash"},
+    "forecast_version":{"type":["string","null"]},"data_quality":{"enum":["SYNTHETIC","PROVISIONAL"]},"route_preference":{"const":"fastest"}},
+   "additionalProperties":false},
+  "result":{"type":"object","required":["query","status","reason","baseline","recommended","candidates"],
+   "properties":{"query":{"$ref":"#/$defs/query"},"status":{"enum":["KEEP_ORIGINAL","RECOMMEND","UNAVAILABLE"]},"reason":{"type":"string"},
+    "original_departure_s":{"$ref":"#/$defs/time"},"recommended_departure_s":{"$ref":"#/$defs/time"},"shift_s":{"type":"number"},
+    "proposed_route":{"type":"array","items":{"type":"string"}},"baseline_eta_s":{"$ref":"#/$defs/time"},"recommended_eta_s":{"$ref":"#/$defs/time"},
+    "estimated_duration_s":{"$ref":"#/$defs/time"},"estimated_arrival_s":{"$ref":"#/$defs/time"},
+    "estimated_travel_benefit_s":{"type":"number"},"estimated_generalized_benefit_s":{"type":"number"},"schedule_penalty_s":{"$ref":"#/$defs/time"},
+    "uncertainty_status":{"const":"BLOCKED_UNCALIBRATED"},
+    "forecast_availability":{"enum":["NOT_REQUESTED","UNAVAILABLE","IDENTITY_MISMATCH","OUTSIDE_VERIFIED_H5","STALE_OR_FUTURE","ELIGIBLE"]},
+    "fallback":{"type":"boolean"},"baseline":{"type":["object","null"]},"recommended":{"type":["object","null"]},"candidates":{"type":"array"}}},
+  "manifest":{"type":"object","required":["schema_version","run_id","scenario_id","arm","stage","seed","network_sha256","plan_sha256","signal_policy","input_sha256","streams"],
+   "properties":{"schema_version":{"const":4},"scenario_id":{"enum":["S2-DEPARTURE-PILOT","S2-DEPARTURE-S1-SINGLE","S2-DEPARTURE-S1-FIXTURE"]},"arm":{"enum":["D0","D1","D2","D3","D4"]},
+    "seed":{"type":"integer"},"network_sha256":{"$ref":"#/$defs/hash"},"plan_sha256":{"$ref":"#/$defs/hash"},
+    "signal_policy":{"enum":["native-fixed","single-site-pressure","fixture-pressure"]},"input_sha256":{"type":"object","additionalProperties":{"$ref":"#/$defs/hash"}},
+    "streams":{"type":"object","additionalProperties":{"$ref":"#/$defs/hash"}}}}
+ }
+}

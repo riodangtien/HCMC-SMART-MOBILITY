@@ -297,13 +297,20 @@ def one(
     signal=False,
     disconnect=False,
     flex_override=None,
+    fixture_signal=None,
 ):
     path.mkdir(parents=True)
     begin = time.perf_counter()
     manifest = {
         "schema_version": 4,
         "run_id": path.name,
-        "scenario_id": "S2-DEPARTURE-S1-SINGLE" if signal else plan["scenario"],
+        "scenario_id": (
+            "S2-DEPARTURE-S1-FIXTURE"
+            if fixture_signal
+            else "S2-DEPARTURE-S1-SINGLE"
+            if signal
+            else plan["scenario"]
+        ),
         "stage": stage,
         "seed": seed,
         "load": load_count,
@@ -315,7 +322,11 @@ def one(
         "route_guards_sha256": graph.guard_sha,
         "data_quality": "PROVISIONAL" if graph.version == V2 else "SYNTHETIC",
         "prediction_registry": None,
-        "signal_policy": "single-site-pressure" if signal else "native-fixed",
+        "signal_policy": "fixture-pressure"
+        if fixture_signal
+        else "single-site-pressure"
+        if signal
+        else "native-fixed",
         "cutoff_s": plan["cases"][graph.version]["cutoff_s"],
         "flex_override_minutes": flex_override,
         "plan": plan,
@@ -376,6 +387,8 @@ def one(
             if site["id"] != plan["s1_single_site"]["site"]:
                 raise ValueError("single_site_identity")
             signal_control = SignalController(site, legacy, plan["s1_single_site"]["policy"])
+        if fixture_signal:
+            signal_control = SignalController(*fixture_signal)
         monitor = Monitor(focus, signal_control, disconnect)
         engine.instrument(folder, path)
         sim_start = time.perf_counter()

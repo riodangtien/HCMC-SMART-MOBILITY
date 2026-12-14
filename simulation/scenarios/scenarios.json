@@ -1,7 +1,8 @@
 {
-  "protocol_version": 3,
+  "protocol_version": 4,
   "replay_contract": "simulation/scenarios/replay-contract-v2.json",
   "routing_replay_contract": "simulation/scenarios/routing-replay-contract-v3.json",
+  "departure_replay_contract": "simulation/scenarios/departure-replay-contract-v4.json",
   "scenarios": [
     {"id":"S0","inherits":null,"policy":"fixed-time","status":"implemented","config":"simulation/configs/smoke.sumocfg"},
     {"id":"S1","inherits":"S0","policy":"adaptive-signal","status":"pilot-implemented","scope":"one eligible provisional Văn Thánh V2 site"},
@@ -9,6 +10,9 @@
     {"id":"S0-FIXTURE","inherits":"S0","policy":"fixed","status":"synthetic-fixture","config":"simulation/configs/phase03e0-preregister.json"},
     {"id":"S1-FIXTURE","inherits":"S0-FIXTURE","policy":"actuated, pressure, forecast-off, forecast-on","status":"synthetic-fixture","config":"simulation/configs/phase03e0-preregister.json"},
     {"id":"S2-ROUTING-PILOT","inherits":"S0","policy":"routing-with-native-fixed-signals","status":"routing-pilot-only","config":"simulation/configs/phase03e1-routing-pilot.json"},
+    {"id":"S2-DEPARTURE-PILOT","inherits":"S0","policy":"paired-routing-and-departure-with-native-fixed-signals","status":"s2-feature-pilot","config":"simulation/configs/phase03e2-preregister.json"},
+    {"id":"S2-DEPARTURE-S1-SINGLE","inherits":"S1","policy":"paired-departure-and-routing-with-one-eligible-signal","status":"conditional-provisional-pilot","config":"simulation/configs/phase03e2-preregister.json"},
+    {"id":"S2-DEPARTURE-S1-FIXTURE","inherits":"S1-FIXTURE","policy":"paired-routing-and-departure-with-qualified-synthetic-signal","status":"single-synthetic-signal-pilot","config":"simulation/configs/phase03e2-fixture-s1-pair.json"},
     {"id":"S2","inherits":"S1","policy":"routing-and-departure-advice","status":"planned"},
     {"id":"S3","inherits":"S2","policy":"dynamic-journey-priority","status":"planned"}
   ]
