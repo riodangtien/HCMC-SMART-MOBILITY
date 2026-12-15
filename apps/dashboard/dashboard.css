@@ -191,3 +191,4 @@ tr:last-child td{border:0}th{font-size:.74rem;color:var(--muted);font-weight:600
 .count-ring{display:grid;place-items:center;gap:.2rem;width:180px;height:180px;margin:.5rem auto;border-radius:50%;text-align:center}
 .count-ring .huge{font-size:2.6rem;font-weight:700;color:var(--priority-p1-hex)}
 .count-ring small{max-width:12ch;color:var(--muted)}
+.spark{width:120px;height:28px;display:block}

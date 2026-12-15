@@ -2,6 +2,7 @@
 
 import asyncio
 import contextlib
+import json
 import logging
 import mimetypes
 import os
@@ -522,6 +523,38 @@ def create_app(settings=None):
                 (x.get("expires_s", 0) or 0 for x in records.values()), default=None
             ),
         }
+
+    history_cache = {}
+
+    @api.get("/v1/research/run-history")
+    def run_history(limit: Limit = 50) -> dict:
+        """KPI of completed runs, newest first, each read from its verified recording."""
+        out = []
+        for row in store.list(limit):
+            if row["state"] != "COMPLETED":
+                continue
+            rid = row["run_id"]
+            if rid not in history_cache:
+                try:
+                    events = evidence.replay(rid, 0, 100, None, None, "kpi_summary")["events"]
+                    kpi = events[-1]["payload"] if events else None
+                    history_cache[rid] = {"kpi": kpi, "integrity": "VERIFIED"}
+                except ServiceError as exc:
+                    history_cache[rid] = {"kpi": None, "integrity": exc.code}
+            request = json.loads(row["request_json"])
+            out.append(
+                {
+                    "run_id": rid,
+                    "scenario_id": row["scenario_id"],
+                    "network_id": row["network_id"],
+                    "created_utc_s": row["created"],
+                    "seed": request.get("seed"),
+                    "load": request.get("load"),
+                    "forecast": request.get("forecast"),
+                    **history_cache[rid],
+                }
+            )
+        return {"mode": "RECORDED REPLAY", "data_class": "SIMULATED", "runs": out}
 
     @api.get("/v1/research/dpla")
     @api.get("/v1/research/dpla/states")

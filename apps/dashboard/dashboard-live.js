@@ -150,7 +150,7 @@ const LV = {
     panel("KPI bản ghi", kpiTiles(), {src: modeTag(), cls:"span-2", sub:esc(LIVE.runId)}) +
     panel("Mô hình đã đăng ký", '<div id="models">' + empty("Đang tải /v1/models", "") + "</div>", {src: srcTag("RECORDED REPLAY", "Registry")}) +
     panel("Sự kiện theo loại", '<div class="table-well well"><table><tbody>' + Object.entries(LIVE.s.counts).sort((a, b) => b[1] - a[1]).map(([k, n]) => "<tr><td class='mono'>" + k + "</td><td class='mono'>" + n + "</td></tr>").join("") + "</tbody></table></div>", {src: modeTag()}) +
-    panel("Xuất bằng chứng", (LIVE.mode === "RECORDED REPLAY" ? '<a class="action" href="/v1/runs/' + encodeURIComponent(LIVE.runId) + '/export">Tải ZIP bằng chứng (SHA-256)</a>' : empty("Chờ run kết thúc", "Export chỉ có cho bản ghi đã kết thúc")) + "<p class='sub'>Chuỗi 12 tuần, mục tiêu năm, fairness non-inferiority vẫn UNAVAILABLE.</p>", {src: modeTag(), cls:"span-2"}) + "</div>"
+    panel("Xuất bằng chứng", (LIVE.mode === "RECORDED REPLAY" ? '<a class="action" href="/v1/runs/' + encodeURIComponent(LIVE.runId) + '/export">Tải ZIP bằng chứng (SHA-256)</a>' : empty("Chờ run kết thúc", "Export chỉ có cho bản ghi đã kết thúc")) + "<p class='sub'>Xu hướng theo lượt chạy nằm ở bảng Lịch sử; chuỗi theo tuần trên đường thật và fairness non-inferiority vẫn UNAVAILABLE.</p>", {src: modeTag(), cls:"span-2"}) + "</div>"
 };
 
 let runList = [];
@@ -259,6 +259,7 @@ async function initLive() {
   pollIncidents();
   document.getElementById("live-bar").hidden = false;
   if ((location.hash.slice(1) || "d1") === "d3") incidentsPanel();
+  if ((location.hash.slice(1) || "d1") === "d5") historyPanel();
   try {
     const r = await API.ready();
     setConn("Backend " + r.status + " · SUMO " + (r.checks.sumo ? "có" : "thiếu") + " · mạng V2 " + (r.checks.v2_network ? "có" : "thiếu"), r.status === "READY" ? "LIVE SIMULATION" : "UNAVAILABLE");
@@ -323,6 +324,39 @@ async function incidentsPanel(force) {
   incidentTimer = setTimeout(() => incidentsPanel(true), 10000);
 }
 
+function spark(values) {
+  const v = values.filter(x => x != null);
+  if (v.length < 2) return "";
+  const lo = Math.min(...v), hi = Math.max(...v), w = 120, h = 28;
+  const pts = values.map((x, i) => x == null ? null : [i / (values.length - 1) * w, h - 2 - (hi > lo ? (x - lo) / (hi - lo) : .5) * (h - 4)]).filter(Boolean);
+  return '<svg class="spark" viewBox="0 0 ' + w + " " + h + '" aria-hidden="true"><polyline fill="none" stroke="var(--focus)" stroke-width="2" points="' + pts.map(p => p.join(",")).join(" ") + '"/></svg>';
+}
+const mean = a => { const v = a.filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+
+async function historyPanel() {
+  if ((location.hash.slice(1) || "d1") !== "d5" || document.getElementById("history")) return;
+  const grid = document.getElementById("view").querySelector(".grid") || document.getElementById("view");
+  grid.insertAdjacentHTML("beforeend", panel("Lịch sử các lượt chạy", '<div id="history">' + empty("Đang đọc /v1/research/run-history", "") + "</div>",
+    {src: srcTag("RECORDED REPLAY", "Lịch sử SUMO"), cls: "span-2", sub: "Mỗi dòng là trung bình các lượt đã hoàn tất, đọc từ bản ghi đã kiểm checksum. Không phải số liệu đường thật theo tuần."}));
+  const box = document.getElementById("history");
+  try {
+    const r = await API.get("/v1/research/run-history?limit=100");
+    const groups = new Map();
+    for (const x of [...r.runs].reverse()) {
+      const key = x.scenario_id + " · " + x.network_id + " · " + x.load;
+      const g = groups.get(key) || []; g.push(x); groups.set(key, g);
+    }
+    box.innerHTML = groups.size
+      ? '<div class="table-well well"><table><thead><tr><th>Kịch bản · mạng · tải</th><th>Lượt</th><th>Hoàn tất TB</th><th>Trễ xe TB (s)</th><th>Xu hướng trễ xe</th><th>Lần cuối</th></tr></thead><tbody>' +
+        [...groups].map(([k, g]) => {
+          const vd = g.map(x => x.kpi?.vehicle_delay_s ?? null), basis = g.find(x => x.kpi?.vehicle_delay_basis)?.kpi.vehicle_delay_basis;
+          return "<tr><td>" + esc(k) + "</td><td class='mono'>" + g.length + "</td><td class='mono'>" + fmt(mean(g.map(x => x.kpi?.completed ?? null)), 0) + "</td><td class='mono'>" + fmt(mean(vd), 0) +
+            (basis === "SUMO_TIME_LOSS_COMPLETED" ? " <small>time loss</small>" : "") + "</td><td>" + spark(vd) + "</td><td class='mono'>" + new Date(g[g.length - 1].created_utc_s * 1000).toLocaleString("vi-VN") + "</td></tr>";
+        }).join("") + "</tbody></table></div>"
+      : empty("Chưa có lượt hoàn tất", "Chạy kịch bản bằng nút \"Chạy SUMO mới\"");
+  } catch (err) { box.innerHTML = empty("Không đọc được lịch sử", err.code); }
+}
+
 window.liveView = id => LIVE.active && LV[id] ? LV[id]() : null;
-window.liveAfter = id => { if (LIVE.active) afterRender(id); if (LIVE.online && id === "d3") incidentsPanel(); };
+window.liveAfter = id => { if (LIVE.active) afterRender(id); if (LIVE.online && id === "d3") incidentsPanel(); if (LIVE.online && id === "d5") historyPanel(); };
 initLive();

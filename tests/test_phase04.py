@@ -435,3 +435,35 @@ def test_db_lock_returns_error_and_does_not_create_partial(tmp_path, store):
     finally:
         blocker.close()
     assert store.list() == []
+
+
+def test_run_history_reads_verified_kpi(tmp_path):
+    s = Settings(data=tmp_path)
+    app = create_app(s)
+    with TestClient(app, base_url="http://localhost:8000") as client:
+        db = Store(s.db)
+        row, _ = db.create(payload(), None, 4)
+        missing, _ = db.create(payload(seed=7), None, 4)
+        run = s.runs / row["run_id"]
+        run.mkdir()
+        stream = run / "events.jsonl"
+        EventStore(stream, row["run_id"], "S0", None, "PROVISIONAL").emit(
+            "kpi_summary", {"completed": 9, "vehicle_delay_s": 12.5}, 30
+        )
+        write(
+            run / "unified-manifest.json",
+            {
+                "schema_version": 1,
+                "run_id": row["run_id"],
+                "status": "COMPLETED",
+                "artifacts": {"events.jsonl": sha256(stream)},
+            },
+        )
+        with db.transaction() as con:
+            con.execute("UPDATE runs SET state='COMPLETED'")
+        runs = {r["run_id"]: r for r in client.get("/v1/research/run-history").json()["runs"]}
+        assert runs[row["run_id"]]["kpi"]["vehicle_delay_s"] == 12.5
+        assert runs[row["run_id"]]["integrity"] == "VERIFIED"
+        assert runs[row["run_id"]]["seed"] == 95321
+        assert runs[missing["run_id"]]["kpi"] is None
+        assert runs[missing["run_id"]]["integrity"] == "REPLAY_ARTIFACT_UNAVAILABLE"
