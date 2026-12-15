@@ -192,3 +192,13 @@ P04-01–P04-23 được ghi theo từng liên kết nguồn. Quyết định ch
 |---|---|---|
 | P06-D01 | Batch xác nhận đi qua `POST /v1/runs` của backend Phase 04, 30 seed ghép cặp 96001–96030, hai thí nghiệm V2 và fixture, kế hoạch máy đọc được phải FROZEN mới chạy | tests/test_phase06_batch.py |
 | P06-D02 | Phân tích theo cặp seed: bootstrap CI, Wilcoxon, Holm; non-inferiority bị chặn khi chưa có biên GVHD | tests/test_phase06_batch.py |
+| P06-D03 | Digital Twin 3D chạy trên trình duyệt bằng three.js đóng gói cục bộ, thay Unity (chủ dự án chọn 2026-12-15) | /ui/twin/, test_twin_page_loads_without_errors |
+
+## Phase 05C và 07
+
+| ID | Quyết định | Kiểm chứng |
+|---|---|---|
+| P05C-D01 | Phản ánh sự cố chỉ là MOCK: cần phiên mock, chặn PII trong mô tả, kiểm đoạn đường, không chuyển ra ngoài | test_mock_incident_flow |
+| P05C-D02 | Migration SQLite theo bậc (v1 → v2), nâng cấp tại chỗ không mất run | test_phase04_database_upgrades_in_place |
+| P05C-D03 | `kpi_summary` thêm `vehicle_delay_basis`; S0/S1 V2 dùng SUMO timeLoss và ghi rõ định nghĩa | test_kpi_summary_names_vehicle_delay_basis |
+| P07-D01 | `/ui/` là cửa vào hệ thống; chế độ trình bày chạy cặp SUMO thật và chỉ coi một cặp seed là minh họa | Chromium |

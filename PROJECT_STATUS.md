@@ -46,3 +46,7 @@
 ## Phase 05A · nền thiết kế
 
 PARTIALLY IMPLEMENTED. 19 tài liệu, bộ token, 96 SVG, 46 mẫu và catalogue 15 màn hình đã bàn giao. Preview chạy offline. Figma trực tiếp bị chặn, 15 icon đề xuất chờ duyệt. [Nghiệm thu](docs/phase05a/PHASE_05A_COMPLETION_REPORT.md) · [Preview](apps/design-system/index.html)
+
+## Phase 05B–07 · sản phẩm chạy thật cục bộ
+
+Dashboard D1–D5, Citizen App và Digital Twin 3D (web, three.js) dùng API Phase 04 thật khi mở qua backend; trang `/ui/` có chế độ trình bày chạy cặp SUMO. Phản ánh sự cố là MOCK. Các mục H30/H60, ETA interval, DPLA Văn Thánh, D4 và VNeID vẫn chặn. Kế hoạch batch Phase 06 (`simulation/configs/phase06-confirmatory.json`) ở trạng thái DRAFT, chờ giá trị GVHD. [Báo cáo hoàn thiện](reports/phase05c-07/SYSTEM_COMPLETION_REPORT.md) · [05B](docs/phase05b/PHASE_05B_PROTOTYPE_REPORT.md)
