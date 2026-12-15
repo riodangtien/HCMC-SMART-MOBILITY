@@ -217,9 +217,12 @@
         out.innerHTML = Object.keys(names).map((p, i) => {
           const r = res[i];
           if (r.error) return '<p class="small"><b>' + names[p] + "</b> " + err(r.error) + "</p>";
-          const o = (r.options || {})[p] || {}, route = r.routes.find(x => x.route_id === (o.route_id || r.selected_route_id));
+          const o = (r.options || {})[p] || {};
+          if (p === "reliable" && o.status !== "AVAILABLE") return '<p class="small"><b>' + names[p] + "</b> chưa có: cần số đếm xe thật để tính độ ổn định.</p>";
+          // with no calibrated ETA the fastest option falls back to the shortest empty-road route
+          const route = r.routes.find(x => x.route_id === (o.route_id || r.selected_route_id)) || (p === "fastest" ? r.routes[0] : null);
           return '<p class="small"><b>' + names[p] + "</b> " + (route ? travel(route) + " · " + (route.distance_m / 1000).toLocaleString("vi-VN", {maximumFractionDigits:1}) + " km · " + route.edges.length + " đoạn · " + esc(route.estimate_source) : (r.status === "NO_ROUTE" || !r.routes?.length ? NO_ROUTE : tag(o.status === "BLOCKED" ? "BLOCKED" : "UNAVAILABLE", esc(o.reason || o.status || "NO_ROUTE")))) + "</p>";
-        }).join("") + "<p class='small muted'>Khoảng dao động ETA: " + (fast.eta_interval_s == null ? "UNAVAILABLE" : fast.eta_interval_s) + "</p>";
+        }).join("") + "<p class='small muted'>" + (fast.eta_interval_s == null ? "Thời gian là cận dưới khi đường thoáng; chưa có khoảng dao động vì chưa hiệu chỉnh bằng số đếm thật." : "Khoảng dao động: " + fast.eta_interval_s) + "</p>";
         const route = fast.routes?.find(x => x.route_id === fast.selected_route_id) || fast.routes?.[0];
         if (route) {
           try {
@@ -290,7 +293,7 @@
     el.innerHTML = !SIGNED.has(s.mode)
       ? '<p class="small">Cần đăng nhập để gửi. <a href="#c1">Đăng nhập</a>.</p>'
       : mine.length
-        ? '<ol class="reports">' + mine.slice(0, 5).map(x => "<li><b>" + esc(CATEGORY[x.category] || x.category) + "</b> · " + esc(x.edge_id || "không rõ vị trí") + " · <span class='state on'>" + esc(STATUS[x.status] || x.status) + "</span><small class='mono'>" + esc(x.incident_id) + " · " + new Date(x.created_utc_s * 1000).toLocaleTimeString("vi-VN") + "</small></li>").join("") + "</ol>"
+        ? '<ol class="reports">' + mine.slice(0, 5).map(x => "<li><b>" + esc(CATEGORY[x.category] || x.category) + "</b> · " + esc(x.edge_id ? placeName(x.edge_id) : "không rõ vị trí") + " · <span class='state on'>" + esc(STATUS[x.status] || x.status) + "</span><small class='mono'>" + esc(x.incident_id) + " · " + new Date(x.created_utc_s * 1000).toLocaleTimeString("vi-VN") + "</small></li>").join("") + "</ol>"
         : '<p class="small">Bạn chưa gửi phản ánh nào.</p>';
   }
 
@@ -300,10 +303,16 @@
     let network = null;
     for (const n of ["van-thanh-v2", "dpla-lab-v1"]) {
       try {
-        const geo = await API.map(n);
-        const ids = geo.features.map(f => f.id).filter(id => !id.startsWith(":"));
-        const step = Math.max(1, Math.floor(ids.length / 40));
-        loc.innerHTML = '<select id="c10-edge" aria-label="Đoạn đường">' + ids.filter((_, i) => i % step === 0).map(id => "<option>" + esc(id) + "</option>").join("") + "</select><span class='net mono'>" + esc(n) + "</span>";
+        let opts;
+        if (n === "van-thanh-v2") {  // residents pick a street, not an edge id
+          opts = (await places()).list.map(p => '<option value="' + esc(p.id) + '">' + esc(p.name || p.id) + "</option>");
+        } else {
+          const geo = await API.map(n);
+          const ids = geo.features.map(f => f.properties?.edge_id || f.id).filter(id => !id.startsWith(":"));
+          const step = Math.max(1, Math.floor(ids.length / 40));
+          opts = [...new Set(ids)].filter((_, i) => i % step === 0).map(id => '<option value="' + esc(id) + '">' + esc(id) + "</option>");
+        }
+        loc.innerHTML = '<select id="c10-edge" aria-label="Đoạn đường"><option value="">Không rõ vị trí</option>' + opts.join("") + "</select>";
         network = n;
         loc.closest(".loc").querySelector(".src-tag")?.replaceWith(Object.assign(document.createElement("span"), {className: "src-tag", textContent: n === "van-thanh-v2" ? "Mạng OSM" : "Mạng tổng hợp"}));
         break;
