@@ -102,10 +102,20 @@ def append(path, row):
         f.write(json.dumps(row, ensure_ascii=False, sort_keys=True) + "\n")
 
 
-def summary_kpi(client, run_id):
-    events = client.call("GET", f"/v1/runs/{run_id}/replay?kind=kpi_summary&limit=5")
-    rows = events.get("events", []) if isinstance(events, dict) else []
-    return rows[-1]["payload"] if rows else None
+def summary_kpi(client, run_id, max_pages=200):
+    """Page the kind-filtered replay until the cursor stops: each call scans a bounded window."""
+    after, last = 0, None
+    for _ in range(max_pages):
+        path = f"/v1/runs/{run_id}/replay?kind=kpi_summary&limit=100&after={after}"
+        page = client.call("GET", path)
+        rows = page.get("events", []) if isinstance(page, dict) else []
+        if rows:
+            last = rows[-1]["payload"]
+        cursor = page.get("next_after") if isinstance(page, dict) else None
+        if cursor is None or cursor <= after:
+            break
+        after = cursor
+    return last
 
 
 def fetch_artifacts(client, run_id, folder):

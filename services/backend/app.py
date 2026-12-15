@@ -536,8 +536,14 @@ def create_app(settings=None):
             rid = row["run_id"]
             if rid not in history_cache:
                 try:
-                    events = evidence.replay(rid, 0, 100, None, None, "kpi_summary")["events"]
-                    kpi = events[-1]["payload"] if events else None
+                    kpi, after = None, 0
+                    for _ in range(500):  # kind filters scan a bounded window per page
+                        page = evidence.replay(rid, after, 100, None, None, "kpi_summary")
+                        if page["events"]:
+                            kpi = page["events"][-1]["payload"]
+                        if page["next_after"] is None or page["next_after"] <= after:
+                            break
+                        after = page["next_after"]
                     history_cache[rid] = {"kpi": kpi, "integrity": "VERIFIED"}
                 except ServiceError as exc:
                     history_cache[rid] = {"kpi": None, "integrity": exc.code}

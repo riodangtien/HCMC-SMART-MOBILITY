@@ -9,8 +9,15 @@ const CATEGORY = {congestion:"Ùn tắc", minor_crash:"Va chạm nhẹ", floodin
 const DASH = {free:"", slow:"15 10", congested:"5 5", stopped:"1 9"};
 
 function freshState() {
-  return {cls:new Map(), veh:new Map(), signals:new Map(), decisions:[], safety:[], kpi:null, dpla:new Map(), lanes:new Map(),
+  return {cls:new Map(), veh:new Map(), signals:new Map(), decisions:[], safety:[], kpi:null, dpla:new Map(), lanes:new Map(), laneLog:[],
     status:null, simTime:null, counts:{}, forecasts:new Map(), routing:[], departures:[], fairness:[]};
+}
+// keep every state change (and warning start) so a recorded run shows its activation history, not only its end
+function logLane(s, kind, prev, p, t) {
+  const warnStart = p.warning_remaining_s != null && prev?.warning_remaining_s == null;
+  if (prev && prev.state === p.state && !warnStart) return;
+  s.laneLog.push({t, kind, lane: p.lane_id, from: prev ? prev.state : null, to: p.state, warn: p.warning_remaining_s});
+  if (s.laneLog.length > 200) s.laneLog.shift();
 }
 function reduce(e) {
   const s = LIVE.s, p = e.payload || {};
@@ -23,8 +30,8 @@ function reduce(e) {
     case "controller_decision": s.decisions.unshift({...p, t:e.sim_time_s}); s.decisions.length = Math.min(s.decisions.length, 40); break;
     case "safety_event": s.safety.unshift({...p, t:e.sim_time_s, q:e.data_quality}); s.safety.length = Math.min(s.safety.length, 40); break;
     case "kpi_summary": s.kpi = p; break;
-    case "dpla_state": s.dpla.set(p.lane_id, {...p, t:e.sim_time_s}); break;
-    case "lane_snapshot": s.lanes.set(p.lane_id, {...p, t:e.sim_time_s}); break;
+    case "dpla_state": logLane(s, "dpla_state", s.dpla.get(p.lane_id), p, e.sim_time_s); s.dpla.set(p.lane_id, {...p, t:e.sim_time_s}); break;
+    case "lane_snapshot": logLane(s, "lane_snapshot", s.lanes.get(p.lane_id), p, e.sim_time_s); s.lanes.set(p.lane_id, {...p, t:e.sim_time_s}); break;
     case "simulation_status": s.status = p; break;
     case "forecast_prediction": s.forecasts.set(p.edge_id, p); break;
     case "routing_recommendation": s.routing.unshift(p); s.routing.length = Math.min(s.routing.length, 20); break;
@@ -112,8 +119,17 @@ function laneCountdown() {
   const lanes = [...LIVE.s.lanes.values()];
   const warn = lanes.find(l => l.warning_remaining_s != null) || lanes[0];
   if (!warn) return empty("Chưa có lane_snapshot", LIVE.network === "dpla-lab-v1" ? "Chọn bản ghi S3-FIXTURE" : "DPLA chỉ có trên dpla-lab-v1");
+  const recorded = LIVE.mode === "RECORDED REPLAY";
+  const log = [...LIVE.s.laneLog].sort((a, b) => (a.t ?? 0) - (b.t ?? 0));
+  const tl = log.length
+    ? '<div class="table-well well"><table><thead><tr><th>t (s)</th><th>Làn</th><th>Chuyển trạng thái</th><th>Nguồn</th></tr></thead><tbody>' +
+      log.slice(-30).map(x => "<tr><td class='mono'>" + fmt(x.t, 0) + "</td><td class='mono'>" + esc(x.lane) + "</td><td>" + (x.from ? esc(x.from) + " → " : "") + "<b>" + esc(x.to) + "</b>" +
+        (x.warn != null ? " · cảnh báo " + fmt(x.warn, 0) + " s" : "") + "</td><td class='mono'>" + esc(x.kind) + "</td></tr>").join("") + "</tbody></table></div>" +
+      "<p class='sub'>" + log.length + " lần chuyển trạng thái" + (log.length > 30 ? ", hiện 30 lần cuối" : "") + ".</p>"
+    : "";
   return '<div class="count-ring raised"><span class="mono huge">' + (warn.warning_remaining_s != null ? fmt(warn.warning_remaining_s, 0) : "—") + "</span><small>" +
-    (warn.warning_remaining_s != null ? "giây cảnh báo còn lại" : "không có cảnh báo đang chạy") + "</small></div><p class='sub'>Làn <b class='mono'>" + esc(warn.lane_id) + "</b> · " + esc(warn.state) + " · t = " + fmt(warn.t, 0) + " s</p>";
+    (warn.warning_remaining_s != null ? "giây cảnh báo còn lại" : "không có cảnh báo đang chạy") + "</small></div><p class='sub'>" + (recorded ? "Trạng thái cuối bản ghi · " : "") + "Làn <b class='mono'>" + esc(warn.lane_id) + "</b> · " + esc(warn.state) + " · t = " + fmt(warn.t, 0) + " s</p>" +
+    (tl ? "<h4 class='sub'>Diễn biến kích hoạt</h4>" + tl : "");
 }
 
 const LV = {
@@ -209,9 +225,9 @@ async function selectRun(id) {
       }});
     } else {
       for (const kind of ["kpi_summary", "traffic_classification", "signal_state", "controller_decision", "safety_event", "dpla_state", "lane_snapshot", "simulation_status"]) {
-        try { (await API.replayAll(id, kind, 4)).forEach(reduce); } catch { /* kind not in legacy archive */ }
+        try { (await API.replayAll(id, kind, 12)).forEach(reduce); } catch { /* kind not in legacy archive */ }
       }
-      try { (await API.replayAll(id, "vehicle_snapshot", 3)).forEach(reduce); } catch { /* optional */ }
+      try { (await API.replayAll(id, "vehicle_snapshot", 12)).forEach(reduce); } catch { /* optional */ }
       setConn("RECORDED REPLAY · " + id + " · checksum đã kiểm", "RECORDED REPLAY");
     }
   } catch (err) {

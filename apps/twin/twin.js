@@ -20,7 +20,7 @@ const PAGE = 100, MAX_PAGES = 60, THROTTLE_MS = 260;  // backend allows 240 requ
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const S = {run: null, network: null, mode: "mirror", live: false, stop: null, t: 0, tMin: 0, tMax: 0, playing: false, speed: 10,
-  tracks: new Map(), signals: new Map(), cls: new Map(), forecast: new Map(), counts: {}, center: [0, 0], edges: new Map()};
+  tracks: new Map(), loose: new Map(), looseT: [], signals: new Map(), cls: new Map(), forecast: new Map(), counts: {}, center: [0, 0], edges: new Map()};
 
 /* ---------- three.js scene ---------- */
 const canvas = $("scene");
@@ -104,10 +104,15 @@ function addEvent(e) {
   const p = e.payload || {}, t = e.sim_time_s;
   S.counts[e.kind] = (S.counts[e.kind] || 0) + 1;
   if (t != null) { S.tMin = Math.min(S.tMin, t); S.tMax = Math.max(S.tMax, t); }
-  if (e.kind === "vehicle_snapshot" && p.entity_id && p.x_m != null) {
-    const list = S.tracks.get(p.entity_id) || [];
-    list.push({t, x: p.x_m, y: p.y_m, h: p.heading_deg, v: p.speed_mps, c: p.vehicle_class});
-    S.tracks.set(p.entity_id, list);
+  if (e.kind === "vehicle_snapshot" && p.x_m != null) {
+    const pt = {t, x: p.x_m, y: p.y_m, h: p.heading_deg, v: p.speed_mps, c: p.vehicle_class};
+    if (p.entity_id) {
+      const list = S.tracks.get(p.entity_id) || []; list.push(pt); S.tracks.set(p.entity_id, list);
+    } else {
+      // anonymous samples (e.g. the synthetic fixture) cannot be linked across frames: draw per frame only
+      if (!S.loose.has(t)) { S.loose.set(t, []); S.looseT.push(t); }
+      S.loose.get(t).push(pt);
+    }
   } else if (e.kind === "signal_state") {
     const list = S.signals.get(p.signal_id) || []; list.push({t, s: p.actual_state}); S.signals.set(p.signal_id, list);
   } else if (e.kind === "traffic_classification") {
@@ -124,7 +129,8 @@ async function loadKind(kind, label) {
     $("overlay").textContent = "Đang đọc " + label + " (trang " + (i + 1) + ")…";
     const page = await API.get("/v1/runs/" + encodeURIComponent(S.run) + "/replay?kind=" + kind + "&limit=" + PAGE + "&after=" + after);
     (page.events || []).forEach(addEvent);
-    if (!page.events?.length || page.events.length < PAGE || page.next_after === after) return i + 1 >= MAX_PAGES;
+    // kind filters scan a bounded window per call: an empty or short page is not the end
+    if (page.next_after == null || page.next_after <= after) return false;
     after = page.next_after;
     await sleep(THROTTLE_MS);
   }
@@ -139,6 +145,7 @@ function lastAt(list, t) {
 }
 
 function sortAll() {
+  S.looseT.sort((a, b) => a - b);
   for (const m of [S.tracks, S.signals, S.cls, S.forecast]) for (const l of m.values()) l.sort((a, b) => a.t - b.t);
 }
 
@@ -165,6 +172,22 @@ function updateVehicles() {
     vehicles.setMatrixAt(n, dummy.matrix);
     vehicles.setColorAt(n, tmpColor.set(vehicleColor(a)));
     if (++n >= 4000) break;
+  }
+  // unlinked samples: show the latest frame at or before t, never interpolated
+  const lt = S.looseT;
+  let lo = 0, hi = lt.length - 1, best = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (lt[m] <= S.t) { best = m; lo = m + 1; } else hi = m - 1; }
+  if (best >= 0 && S.t - lt[best] <= GAP_S) {
+    for (const a of S.loose.get(lt[best])) {
+      if (n >= 4000) break;
+      const [sx, sz] = toScene(a.x, a.y);
+      dummy.position.set(sx, 0.8 * S.scale, sz);
+      dummy.rotation.set(0, a.h == null ? 0 : Math.PI / 2 - a.h * Math.PI / 180, 0);
+      dummy.updateMatrix();
+      vehicles.setMatrixAt(n, dummy.matrix);
+      vehicles.setColorAt(n, tmpColor.set(vehicleColor(a)));
+      n++;
+    }
   }
   vehicles.count = n;
   vehicles.instanceMatrix.needsUpdate = true;
@@ -224,7 +247,7 @@ function updateEdges() {
 function facts(nVeh, nSig) {
   const rows = [
     ["Bản ghi", S.run], ["Mạng", S.network], ["Nguồn", S.live ? "LIVE SIMULATION (WebSocket)" : "RECORDED REPLAY (checksum đã kiểm)"],
-    ["Thời gian mô phỏng", fmt(S.t) + " / " + fmt(S.tMax) + " s"], ["Phương tiện đang hiện", nVeh + " / " + S.tracks.size + " đã thấy"],
+    ["Thời gian mô phỏng", fmt(S.t) + " / " + fmt(S.tMax) + " s"], ["Phương tiện đang hiện", nVeh + " / " + (S.tracks.size ? S.tracks.size + " đã thấy" : S.looseT.length + " khung ẩn danh")],
     ["Đèn có trạng thái", nSig], [S.mode === "forecast" ? "Cột dự báo (tốc độ ×2 m)" : "Đoạn có phân loại", S.mode === "forecast" ? S.bars : S.colored],
     ["Sự kiện đã nạp", Object.entries(S.counts).map(([k, v]) => k + " " + v).join(" · ") || "—"]
   ];
@@ -257,7 +280,7 @@ function source(label, text) { const el = $("src"); el.dataset.src = label; el.t
 /* ---------- loading a run ---------- */
 async function open(runId) {
   S.stop?.(); S.stop = null;
-  Object.assign(S, {run: runId, tracks: new Map(), signals: new Map(), cls: new Map(), forecast: new Map(), counts: {}, t: 0, tMin: Infinity, tMax: 0, live: false});
+  Object.assign(S, {run: runId, tracks: new Map(), loose: new Map(), looseT: [], signals: new Map(), cls: new Map(), forecast: new Map(), counts: {}, t: 0, tMin: Infinity, tMax: 0, live: false});
   lastEdgeT = null; setPlaying(false);
   history.replaceState(null, "", "?run=" + encodeURIComponent(runId));
   $("overlay").hidden = false;
@@ -286,7 +309,8 @@ async function open(runId) {
     if (!Number.isFinite(S.tMin)) S.tMin = 0;
     S.t = S.tMin;
     source("RECORDED REPLAY", "RECORDED REPLAY · " + run.state);
-    $("overlay").hidden = S.tracks.size > 0 || S.signals.size > 0;
+    $("overlay").hidden = S.tracks.size > 0 || S.looseT.length > 0 || S.signals.size > 0;
+    if (S.looseT.length) $("note").textContent += " Bản ghi này có mẫu xe không có entity_id: vẽ theo từng khung, không nối, không nội suy.";
     if (!$("overlay").hidden) $("overlay").textContent = "Bản ghi không có vehicle_snapshot hay signal_state. Mạng vẫn hiển thị.";
     if (capped.length) $("note").textContent += " Đã dừng đọc sau " + MAX_PAGES + " trang với: " + capped.join(", ") + ".";
     if (!reduced) setPlaying(true);

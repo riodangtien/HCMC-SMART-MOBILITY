@@ -119,7 +119,7 @@
   async function c6() {
     const el = card("c6", "Sự kiện an toàn thật", tag("RECORDED REPLAY", "Mô phỏng"));
     const run = await latestRun("van-thanh-v2");
-    const ev = await API.replayAll(run, "safety_event", 2, 50);
+    const ev = await API.replayAll(run, "safety_event", 12, 50);
     el.innerHTML = ev.length
       ? ev.slice(0, 4).map(e => '<p class="small"><b>' + esc(e.payload.code) + "</b> · t = " + e.sim_time_s + " s" + (e.payload.failed_closed ? " · đã khóa an toàn" : "") + "</p>").join("") + "<p class='small muted'>" + esc(run) + "</p>"
       : '<p class="small">Bản ghi <span class="mono">' + esc(run) + "</span> không có safety_event.</p>";

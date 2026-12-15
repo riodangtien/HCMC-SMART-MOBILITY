@@ -36,13 +36,15 @@ window.HCMCLive = (() => {
   }
 
   /** Page through recorded events of one kind (bounded). */
-  async function replayAll(runId, kind, maxPages = 6, limit = 100) {
+  async function replayAll(runId, kind, maxPages = 12, limit = 100) {
     let after = 0, out = [];
     for (let i = 0; i < maxPages; i++) {
       const q = "/v1/runs/" + encodeURIComponent(runId) + "/replay?limit=" + limit + "&after=" + after + (kind ? "&kind=" + kind : "");
       const page = await get(q);
       out = out.concat(page.events || []);
-      if (!page.events?.length || page.next_after === after) break;
+      // A kind filter scans a bounded window per call, so an empty page does not mean the end:
+      // stop only when the cursor no longer moves.
+      if (page.next_after == null || page.next_after <= after) break;
       after = page.next_after;
     }
     return out;
