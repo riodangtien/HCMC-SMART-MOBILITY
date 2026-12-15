@@ -120,7 +120,13 @@ function laneCountdown() {
   const warn = lanes.find(l => l.warning_remaining_s != null) || lanes[0];
   if (!warn) return empty("Chưa có lane_snapshot", LIVE.network === "dpla-lab-v1" ? "Chọn bản ghi S3-FIXTURE" : "DPLA chỉ có trên dpla-lab-v1");
   const recorded = LIVE.mode === "RECORDED REPLAY";
-  const log = [...LIVE.s.laneLog].sort((a, b) => (a.t ?? 0) - (b.t ?? 0));
+  const merged = new Map();
+  for (const x of LIVE.s.laneLog) {  // dpla_state and lane_snapshot often report the same change: one row, both sources
+    const key = x.t + "|" + x.lane + "|" + x.to, m = merged.get(key);
+    if (m) { if (!m.kind.includes(x.kind)) m.kind += " + " + x.kind; if (m.warn == null) m.warn = x.warn; if (!m.from) m.from = x.from; }
+    else merged.set(key, {...x});
+  }
+  const log = [...merged.values()].sort((a, b) => (a.t ?? 0) - (b.t ?? 0));
   const tl = log.length
     ? '<div class="table-well well"><table><thead><tr><th>t (s)</th><th>Làn</th><th>Chuyển trạng thái</th><th>Nguồn</th></tr></thead><tbody>' +
       log.slice(-30).map(x => "<tr><td class='mono'>" + fmt(x.t, 0) + "</td><td class='mono'>" + esc(x.lane) + "</td><td>" + (x.from ? esc(x.from) + " → " : "") + "<b>" + esc(x.to) + "</b>" +
@@ -142,7 +148,7 @@ const LV = {
     const sig = [...LIVE.s.signals.values()];
     return '<div class="grid d4">' +
       panel("Trạng thái đèn", sig.length ? '<div class="table-well well"><table><thead><tr><th>Đèn</th><th>Trạng thái pha</th><th>t (s)</th></tr></thead><tbody>' + sig.slice(0, 12).map(x => "<tr><td class='mono'>" + esc(x.signal_id) + "</td><td class='mono sig'>" + esc(x.actual_state).replace(/G/g, "<b class=g>G</b>").replace(/r/g, "<b class=r>r</b>").replace(/y/g, "<b class=y>y</b>") + "</td><td class='mono'>" + fmt(x.t, 0) + "</td></tr>").join("") + "</tbody></table></div><p class='sub'>Chuỗi pha SUMO: G/g xanh, y vàng, r đỏ, mỗi ký tự là một luồng rẽ.</p>" : empty("Chưa có signal_state", "Kịch bản không phát trạng thái đèn"), {src: modeTag()}) +
-      panel("Quyết định bộ điều khiển", LIVE.s.decisions.length ? '<div class="table-well well"><table><thead><tr><th>t (s)</th><th>Bộ điều khiển</th><th>Hành động</th><th>Lý do</th></tr></thead><tbody>' + LIVE.s.decisions.slice(0, 12).map(d => "<tr><td class='mono'>" + fmt(d.t, 0) + "</td><td>" + esc(d.controller) + "</td><td>" + esc(d.action) + "</td><td>" + esc(d.reason) + "</td></tr>").join("") + "</tbody></table></div>" : empty("Chưa có controller_decision", "Chọn kịch bản S1-SINGLE hoặc S1-FIXTURE để có điều khiển tín hiệu"), {src: modeTag()}) +
+      panel("Quyết định bộ điều khiển", LIVE.s.decisions.length ? '<div class="table-well well"><table><thead><tr><th>t (s)</th><th>Bộ điều khiển</th><th>Hành động</th><th>Lý do</th></tr></thead><tbody>' + LIVE.s.decisions.slice(0, 12).map(d => "<tr><td class='mono'>" + fmt(d.t, 0) + "</td><td>" + esc(d.controller) + "</td><td>" + esc(d.action) + "</td><td>" + esc(d.reason) + "</td></tr>").join("") + "</tbody></table></div>" : empty("Bản ghi này không có controller_decision", "S1-FIXTURE ghi quyết định bộ điều khiển; S1-SINGLE trên Văn Thánh V2 chỉ ghi signal_state"), {src: modeTag()}) +
       panel("Hàng chờ theo đoạn", edgeQueues(), {src: modeTag() + srcTag("UNAVAILABLE", "Camera UNAVAILABLE"), cls:"span-2"}) + "</div>";
   },
 
@@ -188,12 +194,12 @@ async function afterRender(id) {
       try {
         const r = await API.twin("what-if", a, b);
         if (r.status !== "AVAILABLE") { out.innerHTML = empty("Không so sánh được", r.reason); return; }
-        const keys = [...new Set([...Object.keys(r.base.kpi || {}), ...Object.keys(r.variant.kpi || {})])].filter(k => typeof (r.base.kpi || {})[k] === "number");
+        const keys = [...new Set([...Object.keys(r.base.kpi || {}), ...Object.keys(r.variant.kpi || {})])].filter(k => typeof (r.base.kpi || {})[k] === "number" && typeof (r.variant.kpi || {})[k] === "number");
         const norm = (r.comparable || []).filter(c => c.status !== "UNAVAILABLE");
         out.innerHTML = (norm.length ? '<p class="sub">Chỉ số chuẩn hóa (khóa khác nhau giữa hai họ KPI được ghép theo định nghĩa)</p><div class="deltas">' + norm.map(c =>
           '<div class="delta-card raised"><small class="mono">' + esc(c.metric) + '</small><p class="mono"><span class="muted">' + fmt(c.base) + "</span> → " + fmt(c.variant) + "</p>" +
-          (c.change_pct == null ? "" : '<span class="delta flat mono">' + (c.change_pct < 0 ? "▼ " : "▲ ") + fmt(c.change_pct) + "%</span>") +
-          (c.status === "COMPARABLE" ? "" : '<small class="muted">Cần kiểm định nghĩa: ' + esc(c.base_key) + " ↔ " + esc(c.variant_key) + "</small>") + "</div>").join("") + '</div><p class="sub">Mọi chỉ số cùng tên</p>' : "") +
+          (c.change_pct == null || c.status !== "COMPARABLE" ? "" : '<span class="delta flat mono">' + (c.change_pct < 0 ? "▼ " : "▲ ") + fmt(c.change_pct) + "%</span>") +
+          (c.status === "COMPARABLE" ? "" : '<small class="muted">Không tính % thay đổi: định nghĩa khác (' + esc(c.base_key) + " ↔ " + esc(c.variant_key) + ")</small>") + "</div>").join("") + '</div><p class="sub">Mọi chỉ số cùng tên</p>' : "") +
           '<div class="deltas">' + keys.map(k => {
           const x = r.base.kpi[k], y = r.variant.kpi[k], d = x ? (y - x) / Math.abs(x) * 100 : null;
           return '<div class="delta-card raised"><small class="mono">' + esc(k) + '</small><p class="mono"><span class="muted">' + fmt(x) + "</span> → " + fmt(y) + "</p>" + (d == null ? "" : '<span class="delta flat mono">' + (d < 0 ? "▼ " : "▲ ") + fmt(d) + "%</span>") + "</div>";
@@ -368,11 +374,11 @@ async function historyPanel() {
       const g = groups.get(key) || []; g.push(x); groups.set(key, g);
     }
     box.innerHTML = groups.size
-      ? '<div class="table-well well"><table><thead><tr><th>Kịch bản · mạng · tải</th><th>Lượt</th><th>Hoàn tất TB</th><th>Trễ xe TB (s)</th><th>Xu hướng trễ xe</th><th>Lần cuối</th></tr></thead><tbody>' +
+      ? '<div class="table-well well"><table><thead><tr><th>Kịch bản · mạng · tải</th><th>Lượt</th><th>Hoàn tất TB</th><th>Trễ xe TB (s)</th><th>Trễ người TB (người·s)</th><th>Xu hướng trễ xe</th><th>Lần cuối</th></tr></thead><tbody>' +
         [...groups].map(([k, g]) => {
           const vd = g.map(x => x.kpi?.vehicle_delay_s ?? null), basis = g.find(x => x.kpi?.vehicle_delay_basis)?.kpi.vehicle_delay_basis;
-          return "<tr><td>" + esc(k) + "</td><td class='mono'>" + g.length + (vd.filter(v => v != null).length !== g.length ? " <small>(" + vd.filter(v => v != null).length + " có KPI)</small>" : "") + "</td><td class='mono'>" + fmt(mean(g.map(x => x.kpi?.completed ?? null)), 0) + "</td><td class='mono'>" + fmt(mean(vd), 0) +
-            (basis === "SUMO_TIME_LOSS_COMPLETED" ? " <small>time loss</small>" : "") + "</td><td>" + spark(vd) + "</td><td class='mono'>" + new Date(g[g.length - 1].created_utc_s * 1000).toLocaleString("vi-VN") + "</td></tr>";
+          return "<tr><td>" + esc(k) + "</td><td class='mono'>" + g.length + (vd.filter(v => v != null).length !== g.length ? " <small>(" + vd.filter(v => v != null).length + " có trễ xe)</small>" : "") + "</td><td class='mono'>" + fmt(mean(g.map(x => x.kpi?.completed ?? null)), 0) + "</td><td class='mono'>" + fmt(mean(vd), 0) +
+            (basis === "SUMO_TIME_LOSS_COMPLETED" ? " <small>time loss</small>" : "") + "</td><td class='mono'>" + fmt(mean(g.map(x => x.kpi?.person_delay_person_s ?? null)), 0) + "</td><td>" + spark(vd) + "</td><td class='mono'>" + new Date(g[g.length - 1].created_utc_s * 1000).toLocaleString("vi-VN") + "</td></tr>";
         }).join("") + "</tbody></table></div>"
       : empty("Chưa có lượt hoàn tất", "Chạy kịch bản bằng nút \"Chạy SUMO mới\"");
   } catch (err) { box.innerHTML = empty("Không đọc được lịch sử", err.code); }

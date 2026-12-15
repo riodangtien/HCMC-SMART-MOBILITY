@@ -80,7 +80,7 @@
       const rows = (w.comparable || []).filter(r => r.status !== "UNAVAILABLE");
       const main = rows.length
         ? "<h3>Chỉ số chuẩn hóa</h3><table><thead><tr><th>Chỉ số</th><th>" + esc(p.a) + "</th><th>" + esc(p.b) + "</th><th>Thay đổi</th><th>Định nghĩa</th></tr></thead><tbody>" +
-          rows.map(r => "<tr><td class='mono'>" + esc(r.metric) + " <small>(" + (r.direction === "lower" ? "thấp hơn tốt hơn" : "cao hơn tốt hơn") + ")</small></td><td class='mono'>" + fmt(r.base) + "</td><td class='mono'>" + fmt(r.variant) + "</td><td class='mono'>" + pct(r.change_pct) +
+          rows.map(r => "<tr><td class='mono'>" + esc(r.metric) + " <small>(" + (r.direction === "lower" ? "thấp hơn tốt hơn" : "cao hơn tốt hơn") + ")</small></td><td class='mono'>" + fmt(r.base) + "</td><td class='mono'>" + fmt(r.variant) + "</td><td class='mono'>" + (r.status === "COMPARABLE" ? pct(r.change_pct) : "<span class='muted' title='Hai bên dùng định nghĩa khác nhau'>không so</span>") +
             "</td><td>" + (r.status === "COMPARABLE" ? "Cùng khóa <span class='mono'>" + esc(r.base_key) + "</span>" : "<b>Cần kiểm định nghĩa</b>: <span class='mono'>" + esc(r.base_key) + "</span> ↔ <span class='mono'>" + esc(r.variant_key) + "</span>") + "</td></tr>").join("") + "</tbody></table>"
         : "";
       const raw = keys.length
