@@ -143,7 +143,7 @@ function scheduleRedraw() {
 
 async function selectRun(id) {
   LIVE.stop?.(); LIVE.stop = null;
-  if (!id) { LIVE.active = false; show(location.hash.slice(1) || "d1"); return; }
+  if (!id) { LIVE.active = false; labelDataState(); show(location.hash.slice(1) || "d1"); return; }
   LIVE.runId = id; LIVE.s = freshState(); LIVE.active = true; LIVE.geoError = null;
   setConn("Đang đọc " + id + "…", "DEMO");
   try {
@@ -157,7 +157,8 @@ async function selectRun(id) {
     if (LIVE.mode === "LIVE SIMULATION") {
       LIVE.stop = API.stream(id, {onEvent: e => { reduce(e); scheduleRedraw(); }, onState: st => {
         setConn((st.channel || "") + " · " + (st.state || st.error || ""), st.error ? "UNAVAILABLE" : "LIVE SIMULATION");
-        if (st.terminal) { LIVE.mode = "RECORDED REPLAY"; refreshRuns(id); }
+        if (st.state) setRunLabel(id, st.state);
+        if (st.terminal) { LIVE.mode = "RECORDED REPLAY"; labelDataState(); refreshRuns(id); }
       }});
     } else {
       for (const kind of ["kpi_summary", "traffic_classification", "signal_state", "controller_decision", "safety_event", "dpla_state", "lane_snapshot", "simulation_status"]) {
@@ -170,7 +171,21 @@ async function selectRun(id) {
     LIVE.mode = "UNAVAILABLE";
     setConn(id + " · " + (err.code || err.message), "UNAVAILABLE");
   }
+  labelDataState();
   show(location.hash.slice(1) || "d1");
+}
+
+function labelDataState() {
+  const opt = document.querySelector('#data-state option[value="ready"]');
+  if (opt) opt.textContent = "Có dữ liệu (" + (LIVE.active ? LIVE.mode : "DEMO") + ")";
+}
+
+function setRunLabel(id, state) {
+  const run = runList.find(r => r.id === id);
+  if (!run) return;
+  run.label = run.label.replace(/ · [A-Z_]+ · /, " · " + state + " · ");
+  const opt = [...document.getElementById("run-pick").options].find(o => o.value === id);
+  if (opt) opt.textContent = run.label;
 }
 
 function setConn(text, src) {
