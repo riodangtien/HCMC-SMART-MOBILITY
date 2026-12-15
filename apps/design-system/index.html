@@ -9,9 +9,9 @@
 <body>
 <a class="skip" href="#main">Đến nội dung chính</a>
 <aside class="rail">
-  <div class="project">HCMC<br>Smart Mobility</div>
+  <div class="project"><span class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/><path d="M12 4v2m0 12v2m-8-8h2m12 0h2"/></svg></span><span>HCMC<br>Smart Mobility</span></div>
   <nav aria-label="Bộ thiết kế">
-    <a href="#main" aria-current="location">Tổng quan</a><a href="#colors">Bộ màu</a><a href="#type">Kiểu chữ</a>
+    <a href="#main" aria-current="location">Tổng quan</a><a href="#colors">Bộ màu</a><a href="#surface">Bề mặt</a><a href="#type">Kiểu chữ</a>
     <a href="#icons">Biểu tượng</a><a href="#components">Thành phần</a><a href="#layout">Bố cục</a><a href="#access">Trợ năng</a>
   </nav>
   <a class="guide" href="guide.html">Hướng dẫn sử dụng <span aria-hidden="true">↗</span></a>
@@ -63,6 +63,39 @@
       <article class="panel"><h3>Cấp ưu tiên</h3><div id="priority"></div></article>
     </div>
     <details class="panel"><summary>Ma trận tương phản và vai trò màu</summary><div id="contrast"></div></details>
+  </section>
+  <section id="surface">
+    <div class="section-head"><div><h2>Bề mặt Soft UI</h2><p>Một nguồn sáng ở góc trên trái. Nổi cho thẻ và nút, lõm cho ô nhập và vùng dữ liệu.</p></div>
+      <div class="segmented" role="group" aria-label="Mẫu bộ chọn kỳ"><button type="button" aria-pressed="true">15 phút</button><button type="button" aria-pressed="false">1 giờ</button><button type="button" aria-pressed="false">Ngày</button></div>
+    </div>
+    <div class="elevation">
+      <div class="level canvas"><b>Nền</b><small>--canvas · vùng làm việc</small></div>
+      <div class="level raised"><b>Nổi</b><small>--shadow-raised · thẻ, nút, mục chọn</small></div>
+      <div class="level well"><b>Lõm sâu</b><small>--shadow-well · biểu đồ, danh sách</small></div>
+      <div class="level pressed"><b>Nhấn</b><small>--shadow-pressed · ô nhập, trạng thái đang chọn</small></div>
+      <div class="level overlay"><b>Lớp phủ</b><small>--shadow-overlay · hộp thoại, menu</small></div>
+    </div>
+    <div class="compose">
+      <article class="panel ring-card"><h3>Tốc độ trung bình mạng</h3>
+        <div class="ring"><div><small>Bản ghi mô phỏng</small><span class="mono">24,6</span><small>km/h · H15</small></div></div>
+        <span class="demo-tag">DEMO · SỐ MINH HỌA</span>
+      </article>
+      <article class="panel"><h3>Tóm tắt điều hành</h3>
+        <div class="stat-list" style="margin-top:.9rem">
+          <div class="stat"><span class="well-icon"><img src="icons/outline/junction.svg" alt=""></span><span><b>Nút giao theo dõi</b><small>Văn Thánh V2 · không gian giả lập</small></span><span class="mono">12</span></div>
+          <div class="stat"><span class="well-icon"><img src="icons/outline/traffic-congested.svg" alt=""></span><span><b>Đoạn ùn tắc</b><small>V/C ≥ 0,95 trong khung đang xem</small></span><span class="mono">3</span></div>
+          <div class="stat"><span class="well-icon"><img src="icons/outline/recommendation.svg" alt=""></span><span><b>Đề xuất AI chờ duyệt</b><small>Người vận hành quyết định</small></span><span class="mono">2</span></div>
+        </div>
+        <div class="chart-well" role="img" aria-label="Biểu đồ minh họa tốc độ trung bình theo 15 phút, dữ liệu DEMO">
+          <svg viewBox="0 0 420 120" aria-hidden="true">
+            <g stroke="var(--line)" stroke-dasharray="3 5"><path d="M0 30H420M0 60H420M0 90H420"/></g>
+            <path d="M0 52C30 48 45 70 70 66S110 38 140 44 190 92 220 88 270 40 300 46 360 80 390 72 410 60 420 58" fill="none" stroke="var(--color-brand-primary)" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M300 46C330 50 360 80 390 72S410 60 420 58" fill="none" stroke="var(--color-brand-ai)" stroke-width="2.5" stroke-dasharray="6 6" opacity=".9"/>
+          </svg>
+          <small class="meta">— Quan sát mô phỏng · - - Dự báo H15 (độ mờ 0,4 khi chưa xác minh) · DEMO</small>
+        </div>
+      </article>
+    </div>
   </section>
   <section id="type">
     <div class="section-head"><div><h2>Kiểu chữ</h2><p>Be Vietnam Pro cho chữ và Roboto Mono cho số liệu.</p></div></div>

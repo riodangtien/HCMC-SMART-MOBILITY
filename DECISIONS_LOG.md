@@ -175,3 +175,4 @@ P04-01–P04-23 được ghi theo từng liên kết nguồn. Quyết định ch
 | P05A-D03 | Giữ thông số P0 1 Hz trong đặc tả và render tĩnh ở Preview | Motion Guidelines, reduced motion |
 | P05A-D04 | Bàn giao cục bộ khi thiếu Figma, mỗi màn hình giữ phân loại dữ liệu Phase 04 | Figma Guide, Screen Catalog |
 | P05A-D05 | Khóa hành động khi lái hoặc chưa biết xe đã dừng, giọng đọc chỉ chạy local | Chrome browser-verification |
+| P05A-D06 | Lớp bề mặt Soft UI (token v1.1.0) theo bản mẫu chủ dự án cung cấp; giữ màu, font, icon 05A; không chép mã bản mẫu vì giấy phép UNKNOWN | Phụ lục Soft UI, 30 cặp màu, Chromium sáng/tối/mobile |

@@ -2,7 +2,8 @@
 
 | Mục | Trạng thái | Điều kiện mở |
 |---|---|---|
-| Nghiệm thu Phase 05A | PARTIALLY IMPLEMENTED | Chủ dự án duyệt bàn giao tại đây |
+| Nghiệm thu Phase 05A | PARTIALLY IMPLEMENTED | Chủ dự án duyệt bàn giao tại đây, gồm lớp Soft UI token v1.1.0 |
+| Giấy phép bản mẫu Soft UI | UNKNOWN | Không chép tài sản của bản mẫu; chỉ cần làm rõ nếu muốn dùng lại mã hoặc ảnh |
 | Figma Foundation trực tiếp | BLOCKED | Cung cấp kết nối và quyền thích hợp khi muốn dựng file. Bộ nhập cục bộ đã có |
 | 15 icon đề xuất | PENDING APPROVAL | Duyệt tên, nhóm và mức độ phù hợp trước khi đưa vào thiết kế chính thức |
 | Nhấp P0 trong giao diện | PENDING APPROVAL | Thẩm định an toàn và thiết bị đích; token 1 Hz đã ghi, Preview giữ tĩnh |

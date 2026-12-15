@@ -150,6 +150,9 @@ def main():
         ("focus", "surface"),
         ("focus", "canvas"),
         ("controlBorder", "surface"),
+        ("ink", "well"),
+        ("muted", "well"),
+        ("controlBorder", "canvas"),
     ]
     ratios = []
     for theme, roles in tokens["color"]["theme"].items():
