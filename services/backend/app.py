@@ -3,6 +3,7 @@
 import asyncio
 import contextlib
 import logging
+import mimetypes
 import os
 import re
 import sqlite3
@@ -43,6 +44,10 @@ from services.backend.store import TERMINAL, ServiceError, Store
 from services.cms.policy import Registry
 from services.unified.common import ROOT, read
 from services.unified.contracts import KINDS, schema
+
+# Windows registries can map .js to text/plain; module scripts need a JavaScript type.
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("text/css", ".css")
 
 LOG = logging.getLogger(__name__)
 Limit = Annotated[int, Query(ge=1, le=100)]

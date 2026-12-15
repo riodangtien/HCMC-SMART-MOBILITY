@@ -111,3 +111,16 @@ def test_citizen_incident_reaches_dashboard(server):
         assert app.evaluate("document.documentElement.scrollWidth") <= 390
         assert errors == []
         browser.close()
+
+
+def test_twin_page_loads_without_errors(server):
+    with sync_api.sync_playwright() as p:
+        browser = launch(p)
+        page = browser.new_page(viewport={"width": 1280, "height": 800})
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(server + "/ui/twin/")
+        page.wait_for_function("document.getElementById('overlay').textContent.includes('bản ghi')")
+        assert "Chưa có bản ghi" in page.text_content("#overlay") or page.is_visible("#scene")
+        assert errors == []
+        browser.close()

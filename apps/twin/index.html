@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Digital Twin 3D · HCMC Smart Mobility</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230A6CFF%27/%3E%3Cpath d=%27M8 22 16 8l8 14z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../design-system/tokens.css">
+<link rel="stylesheet" href="../design-system/soft-ui.css">
+<link rel="stylesheet" href="twin.css">
+<script defer src="../shared/hcmc-live.js"></script>
+<script type="module" src="twin.js"></script>
+</head>
+<body>
+<a class="skip" href="#summary">Đến bảng tóm tắt</a>
+<div class="twin-layout">
+  <header class="twin-bar raised">
+    <div class="title">
+      <p class="eyebrow">Phase 06 · Digital Twin 3D</p>
+      <h1>Bản sao số mạng giao thông</h1>
+    </div>
+    <label>Bản ghi <select id="run"></select></label>
+    <div class="segmented" role="group" aria-label="Chế độ">
+      <button type="button" data-mode="mirror" aria-pressed="true">Mirror</button>
+      <button type="button" data-mode="forecast" aria-pressed="false">Forecast</button>
+    </div>
+    <span class="src-tag" id="src" data-src="UNAVAILABLE">Chưa nối</span>
+    <a class="link" href="../dashboard/index.html#d4">Dashboard D4</a>
+  </header>
+  <main class="stage well" id="stage">
+    <canvas id="scene" role="img" aria-label="Mô hình 3D mạng đường và phương tiện mô phỏng"></canvas>
+    <div class="overlay" id="overlay" role="status">Đang tải…</div>
+  </main>
+  <aside class="side raised" id="summary" aria-label="Tóm tắt">
+    <section class="controls">
+      <button type="button" id="play" aria-pressed="false">▶ Phát</button>
+      <label>Tốc độ <select id="speed"><option>1</option><option selected>10</option><option>30</option><option>60</option></select>×</label>
+      <label class="time">Thời gian mô phỏng <input id="time" type="range" min="0" max="0" step="1" value="0"><output id="clock" class="mono">t = 0 s</output></label>
+      <button type="button" id="reset-cam">Góc nhìn ban đầu</button>
+    </section>
+    <dl class="facts" id="facts"></dl>
+    <section class="legend">
+      <h2>Chú giải</h2>
+      <ul>
+        <li><i class="sw free"></i>Thông thoáng</li><li><i class="sw slow"></i>Chậm</li><li><i class="sw congested"></i>Ùn tắc</li><li><i class="sw none"></i>Chưa có phân loại</li>
+        <li><i class="sw car"></i>Phương tiện (hộp, hướng theo heading)</li><li><i class="sw sig"></i>Đèn: xanh / vàng / đỏ theo pha thật</li>
+      </ul>
+      <p class="small muted" id="note">Tọa độ SUMO (mét cục bộ). Giữa hai khung chỉ nội suy vị trí cho cùng một xe.</p>
+    </section>
+  </aside>
+</div>
+</body>
+</html>

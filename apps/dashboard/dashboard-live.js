@@ -143,7 +143,7 @@ const LV = {
 
   d4: () => '<div class="grid d4">' +
     panel("So sánh hai bản ghi cùng mạng, seed, tải", '<div class="whatif"><label>Bản ghi A <select id="wa">' + runOptions(LIVE.runId) + '</select></label><label>Bản ghi B <select id="wb">' + runOptions("") + '</select></label><button class="primary" id="wgo" type="button">So sánh</button></div><div id="wout" class="whatif-out">' + empty("Chọn bản ghi B", "/v1/twin/what-if cần hai bản ghi cùng network_sha256, seed và tải") + "</div>", {src: srcTag("RECORDED REPLAY"), cls:"span-2"}) +
-    panel("Khung 3D đồng bộ", empty("Unity scene UNAVAILABLE", "D4 BLOCKED trong /v1/capabilities"), {src: srcTag("UNAVAILABLE")}) +
+    panel("Digital Twin 3D", '<p class="sub">Mạng ' + esc(LIVE.network) + ' dựng 3D trong trình duyệt, xe chạy theo vehicle_snapshot, đèn theo signal_state của bản ghi này.</p><a class="action" href="../twin/?run=' + encodeURIComponent(LIVE.runId) + '">Mở Digital Twin 3D</a>', {src: modeTag()}) +
     panel("Mạng hiện tại", '<div class="map-well well">' + liveMap() + "</div>", {src: modeTag()}) + "</div>",
 
   d5: () => '<div class="grid d5">' +

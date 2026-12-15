@@ -264,6 +264,10 @@ def test_product_ui_is_served_same_origin(api_client):
     assert page.status_code == 200 and "hcmc-live.js" in page.text
     assert api_client.get("/ui/citizen-app/").status_code == 200
     assert api_client.get("/ui/shared/hcmc-live.js").status_code == 200
+    assert "twin.js" in api_client.get("/ui/twin/").text
+    three = api_client.get("/ui/vendor/three/three-twin.js")
+    assert three.status_code == 200
+    assert three.headers["content-type"].startswith("text/javascript")
     assert api_client.get("/ui/design-system/tokens.css").headers["x-frame-options"] == "DENY"
     assert api_client.get("/ui/../services/backend/config.py").status_code == 404
 
