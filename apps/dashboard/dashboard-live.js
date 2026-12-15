@@ -189,7 +189,12 @@ async function afterRender(id) {
         const r = await API.twin("what-if", a, b);
         if (r.status !== "AVAILABLE") { out.innerHTML = empty("Không so sánh được", r.reason); return; }
         const keys = [...new Set([...Object.keys(r.base.kpi || {}), ...Object.keys(r.variant.kpi || {})])].filter(k => typeof (r.base.kpi || {})[k] === "number");
-        out.innerHTML = '<div class="deltas">' + keys.map(k => {
+        const norm = (r.comparable || []).filter(c => c.status !== "UNAVAILABLE");
+        out.innerHTML = (norm.length ? '<p class="sub">Chỉ số chuẩn hóa (khóa khác nhau giữa hai họ KPI được ghép theo định nghĩa)</p><div class="deltas">' + norm.map(c =>
+          '<div class="delta-card raised"><small class="mono">' + esc(c.metric) + '</small><p class="mono"><span class="muted">' + fmt(c.base) + "</span> → " + fmt(c.variant) + "</p>" +
+          (c.change_pct == null ? "" : '<span class="delta flat mono">' + (c.change_pct < 0 ? "▼ " : "▲ ") + fmt(c.change_pct) + "%</span>") +
+          (c.status === "COMPARABLE" ? "" : '<small class="muted">Cần kiểm định nghĩa: ' + esc(c.base_key) + " ↔ " + esc(c.variant_key) + "</small>") + "</div>").join("") + '</div><p class="sub">Mọi chỉ số cùng tên</p>' : "") +
+          '<div class="deltas">' + keys.map(k => {
           const x = r.base.kpi[k], y = r.variant.kpi[k], d = x ? (y - x) / Math.abs(x) * 100 : null;
           return '<div class="delta-card raised"><small class="mono">' + esc(k) + '</small><p class="mono"><span class="muted">' + fmt(x) + "</span> → " + fmt(y) + "</p>" + (d == null ? "" : '<span class="delta flat mono">' + (d < 0 ? "▼ " : "▲ ") + fmt(d) + "%</span>") + "</div>";
         }).join("") + "</div>";
@@ -366,7 +371,7 @@ async function historyPanel() {
       ? '<div class="table-well well"><table><thead><tr><th>Kịch bản · mạng · tải</th><th>Lượt</th><th>Hoàn tất TB</th><th>Trễ xe TB (s)</th><th>Xu hướng trễ xe</th><th>Lần cuối</th></tr></thead><tbody>' +
         [...groups].map(([k, g]) => {
           const vd = g.map(x => x.kpi?.vehicle_delay_s ?? null), basis = g.find(x => x.kpi?.vehicle_delay_basis)?.kpi.vehicle_delay_basis;
-          return "<tr><td>" + esc(k) + "</td><td class='mono'>" + g.length + "</td><td class='mono'>" + fmt(mean(g.map(x => x.kpi?.completed ?? null)), 0) + "</td><td class='mono'>" + fmt(mean(vd), 0) +
+          return "<tr><td>" + esc(k) + "</td><td class='mono'>" + g.length + (vd.filter(v => v != null).length !== g.length ? " <small>(" + vd.filter(v => v != null).length + " có KPI)</small>" : "") + "</td><td class='mono'>" + fmt(mean(g.map(x => x.kpi?.completed ?? null)), 0) + "</td><td class='mono'>" + fmt(mean(vd), 0) +
             (basis === "SUMO_TIME_LOSS_COMPLETED" ? " <small>time loss</small>" : "") + "</td><td>" + spark(vd) + "</td><td class='mono'>" + new Date(g[g.length - 1].created_utc_s * 1000).toLocaleString("vi-VN") + "</td></tr>";
         }).join("") + "</tbody></table></div>"
       : empty("Chưa có lượt hoàn tất", "Chạy kịch bản bằng nút \"Chạy SUMO mới\"");

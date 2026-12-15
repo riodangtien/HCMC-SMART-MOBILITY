@@ -70,7 +70,7 @@ function panel(title, body, {src = "", cls = "", sub = ""} = {}) {
 
 /* ---------- D1 · Trung tâm điều hành ---------- */
 function d1() {
-  const k = data.d1.kpi.map(x => '<div class="kpi raised"><span class="kpi-icon pressed">' + icon(x.icon) + '</span><div><p>' + x.label + '</p><p class="kpi-value mono">' + x.value + ' <small>' + x.unit + '</small></p></div><span class="delta ' + x.dir + ' mono">' + (x.dir === "up" ? "▲" : x.dir === "down" ? "▼" : "■") + " " + x.delta + "</span></div>").join("");
+  const k = data.d1.kpi.map(x => '<div class="kpi raised"><span class="kpi-icon pressed">' + icon(x.icon) + '</span><div><p>' + x.label + " " + srcTag("DEMO") + '</p><p class="kpi-value mono">' + x.value + ' <small>' + x.unit + '</small></p></div><span class="delta ' + x.dir + ' mono">' + (x.dir === "up" ? "▲" : x.dir === "down" ? "▼" : "■") + " " + x.delta + "</span></div>").join("");
   const alerts = data.d1.alerts.map(a => '<li class="alert raised" data-p="' + a.p + '"><span class="kpi-icon pressed">' + icon(a.icon) + '</span><div><b>' + a.title + "</b><small>" + a.meta + "</small></div>" + badge(a.p) + "</li>").join("");
   return '<div class="grid d1">' +
     panel("Bản đồ nhiệt mạng", '<div class="map-well well">' + mapSvg({label:"Bản đồ nhiệt mạng mô phỏng, trục G–H–I ùn tắc"}) + "</div>" + legend(), {src: srcTag("RECORDED REPLAY") + srcTag("UNAVAILABLE", "Toàn thành phố UNAVAILABLE"), cls:"span-map", sub:data.network.scope + " · " + data.clock}) +
@@ -124,7 +124,7 @@ function d4() {
 /* ---------- D5 · Báo cáo KPI nghiên cứu (nền sáng) ---------- */
 function d5() {
   const d = data.d5;
-  const k = d.kpi.map(x => '<div class="kpi raised"><div><p>' + x.label + '</p><p class="kpi-value mono">' + x.value + "<small>" + x.unit + '</small></p><small class="muted">' + x.target + "</small></div></div>").join("");
+  const k = d.kpi.map(x => '<div class="kpi raised"><div><p>' + x.label + " " + srcTag("DEMO") + '</p><p class="kpi-value mono">' + x.value + "<small>" + x.unit + '</small></p><small class="muted">' + x.target + "</small></div></div>").join("");
   const weeks = d.weeks.map((_, i) => "T" + (i + 1));
   return '<div class="grid d5">' +
     '<div class="kpis row span-3">' + k + "</div>" +

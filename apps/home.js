@@ -76,11 +76,19 @@
       const keys = [...new Set([...Object.keys(w.base?.kpi || {}), ...Object.keys(w.variant?.kpi || {})])].filter(k => typeof (w.base?.kpi || {})[k] === "number" && typeof (w.variant?.kpi || {})[k] === "number");
       const [ea, eb] = await Promise.all([API.get("/v1/runs/" + a.run_id + "/artifacts"), API.get("/v1/runs/" + b.run_id + "/artifacts")]);
       step("Bằng chứng: " + p.a + " " + ea.status + ", " + p.b + " " + eb.status, ea.status === "VERIFIED" && eb.status === "VERIFIED");
-      $("result").innerHTML = (keys.length
-        ? "<table><thead><tr><th>Chỉ số</th><th>" + esc(p.a) + "</th><th>" + esc(p.b) + "</th><th>Thay đổi</th></tr></thead><tbody>" +
+      const pct = d => d == null ? "—" : (d > 0 ? "+" : "") + fmt(d) + "%";
+      const rows = (w.comparable || []).filter(r => r.status !== "UNAVAILABLE");
+      const main = rows.length
+        ? "<h3>Chỉ số chuẩn hóa</h3><table><thead><tr><th>Chỉ số</th><th>" + esc(p.a) + "</th><th>" + esc(p.b) + "</th><th>Thay đổi</th><th>Định nghĩa</th></tr></thead><tbody>" +
+          rows.map(r => "<tr><td class='mono'>" + esc(r.metric) + " <small>(" + (r.direction === "lower" ? "thấp hơn tốt hơn" : "cao hơn tốt hơn") + ")</small></td><td class='mono'>" + fmt(r.base) + "</td><td class='mono'>" + fmt(r.variant) + "</td><td class='mono'>" + pct(r.change_pct) +
+            "</td><td>" + (r.status === "COMPARABLE" ? "Cùng khóa <span class='mono'>" + esc(r.base_key) + "</span>" : "<b>Cần kiểm định nghĩa</b>: <span class='mono'>" + esc(r.base_key) + "</span> ↔ <span class='mono'>" + esc(r.variant_key) + "</span>") + "</td></tr>").join("") + "</tbody></table>"
+        : "";
+      const raw = keys.length
+        ? "<details" + (rows.length ? "" : " open") + "><summary>Mọi chỉ số cùng tên (" + keys.length + ")</summary><table><thead><tr><th>Chỉ số</th><th>" + esc(p.a) + "</th><th>" + esc(p.b) + "</th><th>Thay đổi</th></tr></thead><tbody>" +
           keys.map(k => { const x = w.base.kpi[k], y = w.variant.kpi[k], d = x ? (y - x) / Math.abs(x) * 100 : null;
-            return "<tr><td class='mono'>" + esc(k) + "</td><td class='mono'>" + fmt(x) + "</td><td class='mono'>" + fmt(y) + "</td><td class='mono'>" + (d == null ? "—" : (d > 0 ? "+" : "") + fmt(d) + "%") + "</td></tr>"; }).join("") + "</tbody></table>"
-        : "<p class='muted'>Hai bản ghi không có chỉ số chung để so.</p>") +
+            return "<tr><td class='mono'>" + esc(k) + "</td><td class='mono'>" + fmt(x) + "</td><td class='mono'>" + fmt(y) + "</td><td class='mono'>" + pct(d) + "</td></tr>"; }).join("") + "</tbody></table></details>"
+        : "";
+      $("result").innerHTML = (main || raw ? main + raw : "<p class='muted'>Hai bản ghi không có chỉ số chung để so.</p>") +
         "<p class='muted'>Một cặp seed là minh họa, không phải kết luận thống kê. Kết quả bất lợi được giữ nguyên.</p>" +
         '<div class="links"><a href="twin/?run=' + encodeURIComponent(a.run_id) + '">Twin 3D: ' + esc(p.a) + '</a><a href="twin/?run=' + encodeURIComponent(b.run_id) + '">Twin 3D: ' + esc(p.b) + "</a>" +
         '<a href="/v1/runs/' + encodeURIComponent(a.run_id) + '/export">ZIP bằng chứng ' + esc(p.a) + '</a><a href="/v1/runs/' + encodeURIComponent(b.run_id) + '/export">ZIP bằng chứng ' + esc(p.b) + '</a><a href="dashboard/index.html#d4">Dashboard D4</a></div>';

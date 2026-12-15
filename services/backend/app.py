@@ -22,6 +22,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.staticfiles import StaticFiles
 
 from services.backend import __version__
+from services.backend.compare import comparable, flat
 from services.backend.config import ARCHIVE_IDS, Settings
 from services.backend.domain import Domain
 from services.backend.dto import (
@@ -45,6 +46,7 @@ from services.backend.store import TERMINAL, ServiceError, Store
 from services.cms.policy import Registry
 from services.unified.common import ROOT, read
 from services.unified.contracts import KINDS, schema
+from services.unified.publish import kpi_summary_payload
 
 # Windows registries can map .js to text/plain; module scripts need a JavaScript type.
 mimetypes.add_type("text/javascript", ".js")
@@ -544,9 +546,21 @@ def create_app(settings=None):
                         if page["next_after"] is None or page["next_after"] <= after:
                             break
                         after = page["next_after"]
-                    history_cache[rid] = {"kpi": kpi, "integrity": "VERIFIED"}
+                    source = "KPI_SUMMARY_EVENT" if kpi else None
+                    if kpi is None:
+                        # some families (departure, routing pilots) record KPI only in the manifest
+                        _, manifest, _, _ = evidence.checked(rid)
+                        raw = flat(manifest.get("kpi"))
+                        if raw:
+                            kpi = kpi_summary_payload(raw, manifest.get("steps"))
+                            source = "RUN_MANIFEST_KPI"
+                    history_cache[rid] = {
+                        "kpi": kpi,
+                        "kpi_source": source,
+                        "integrity": "VERIFIED",
+                    }
                 except ServiceError as exc:
-                    history_cache[rid] = {"kpi": None, "integrity": exc.code}
+                    history_cache[rid] = {"kpi": None, "kpi_source": None, "integrity": exc.code}
             request = json.loads(row["request_json"])
             out.append(
                 {
@@ -697,6 +711,7 @@ def create_app(settings=None):
                 "network_sha256": a["network_sha256"],
                 "base": {"run_id": run_id, "kpi": a.get("kpi")},
                 "variant": {"run_id": other_run_id, "kpi": b.get("kpi")},
+                "comparable": comparable(a.get("kpi"), b.get("kpi")),
             }
         if run_id not in ARCHIVE_IDS and store.run(run_id)["state"] not in TERMINAL:
             return {
