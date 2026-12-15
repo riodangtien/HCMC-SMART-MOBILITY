@@ -103,7 +103,9 @@ def main():
             "seed": 7104,
             "source_demand_sha256": sha256(root / "demand.rou.xml"),
             "snapshot_scope": "sampled entities, no complete trajectories",
-            "turn_scope": "scheduled adjacent route edges, no inferred actual downstream turn count",
+            "turn_scope": (
+                "scheduled adjacent route edges, no inferred actual downstream turn count"
+            ),
             "denied_extension_scope": "a site-level decision may appear in multiple movement rows",
             "source_approach_sha256": sha256(file),
         },
