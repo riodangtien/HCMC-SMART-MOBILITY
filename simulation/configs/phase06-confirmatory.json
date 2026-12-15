@@ -1,0 +1,273 @@
+{
+  "schema_version": 1,
+  "plan_id": "phase06-confirmatory",
+  "scope": "SYNTHETIC_AND_PROVISIONAL_SUMO_RESEARCH",
+  "status": "DRAFT",
+  "status_rule": "Confirmatory runs require status FROZEN and every advisor_decisions field filled. Edit the plan only before the first confirmatory run; the runner refuses a ledger written under another plan hash.",
+  "advisor_decisions": {
+    "research_question": null,
+    "primary_contrast": "H1-FIXTURE-S3",
+    "fairness_margin_person_s": null,
+    "alpha": 0.05,
+    "target_venue": null,
+    "approved_by": null,
+    "approved_date": null,
+    "source": "RD-02, RD-04, RD-06, RD-07 in docs/RESEARCH_SCOPE_DECISIONS.md"
+  },
+  "seeds": [
+    96001,
+    96002,
+    96003,
+    96004,
+    96005,
+    96006,
+    96007,
+    96008,
+    96009,
+    96010,
+    96011,
+    96012,
+    96013,
+    96014,
+    96015,
+    96016,
+    96017,
+    96018,
+    96019,
+    96020,
+    96021,
+    96022,
+    96023,
+    96024,
+    96025,
+    96026,
+    96027,
+    96028,
+    96029,
+    96030
+  ],
+  "pilot_seeds": [
+    96901,
+    96902
+  ],
+  "order_seed": 96000,
+  "bootstrap": {
+    "resamples": 10000,
+    "seed": 96000,
+    "confidence": 0.95
+  },
+  "stop_rule": "Stop the batch after a FAILED, BLOCKED or CANCELLED run or a communication error; keep partial results. A rerun gets a new run ID and the failed row stays in the ledger.",
+  "experiments": {
+    "v2": {
+      "network_id": "van-thanh-v2",
+      "load": "pilot",
+      "baseline": "S0",
+      "arms": {
+        "S0": {
+          "forecast": "off"
+        },
+        "S1-SINGLE": {
+          "forecast": "off"
+        },
+        "S2-ROUTING-PILOT": {
+          "forecast": "h5"
+        },
+        "S2-DEPARTURE-PILOT": {
+          "forecast": "off"
+        }
+      }
+    },
+    "fixture": {
+      "network_id": "dpla-lab-v1",
+      "load": "peak",
+      "baseline": "S0-FIXTURE",
+      "arms": {
+        "S0-FIXTURE": {
+          "forecast": "off"
+        },
+        "S1-FIXTURE": {
+          "forecast": "off"
+        },
+        "S2-FIXTURE": {
+          "forecast": "off"
+        },
+        "S3-DPLA-OFF": {
+          "forecast": "off"
+        },
+        "S3-FIXTURE": {
+          "forecast": "off"
+        }
+      }
+    }
+  },
+  "metrics": {
+    "person_delay_person_s": {
+      "direction": "lower",
+      "keys": [
+        "kpi.person_delay_all_lower_bound_person_s",
+        "kpi-fixture.person_delay_all_lower_bound_person_s",
+        "kpi-routing.person_delay_all_lower_bound_person_s",
+        "kpi.person_delay_person_s",
+        "kpi-fixture.person_delay_person_s",
+        "kpi-routing.person_delay_person_s",
+        "summary.person_delay_person_s"
+      ]
+    },
+    "vehicle_delay_s": {
+      "direction": "lower",
+      "keys": [
+        "kpi.vehicle_delay_all_lower_bound_s",
+        "kpi-fixture.vehicle_delay_all_lower_bound_s",
+        "kpi-routing.vehicle_delay_all_lower_bound_s",
+        "kpi.vehicle_delay_s",
+        "kpi-fixture.vehicle_delay_s",
+        "kpi-routing.vehicle_delay_s",
+        "summary.vehicle_delay_s"
+      ]
+    },
+    "mean_travel_time_s": {
+      "direction": "lower",
+      "keys": [
+        "kpi.mean_travel_time_s",
+        "kpi-fixture.mean_travel_time_s",
+        "kpi-routing.mean_travel_time_s",
+        "kpi.travel_time_mean_s",
+        "kpi-fixture.travel_time_mean_s",
+        "kpi-routing.travel_time_mean_s",
+        "kpi.mean_duration_s",
+        "kpi-fixture.mean_duration_s",
+        "kpi-routing.mean_duration_s"
+      ]
+    },
+    "completed_fraction": {
+      "direction": "higher",
+      "ratio": [
+        "summary.completed",
+        "summary.scheduled"
+      ]
+    },
+    "nonpriority_person_delay_p95_s": {
+      "direction": "lower",
+      "keys": [
+        "group-kpis.non_priority.person_delay_p95_s",
+        "group-kpis.groups.non_priority.person_delay_p95_s",
+        "group-kpis.non-priority.person_delay_p95_s"
+      ]
+    },
+    "network_speed_kmh": {
+      "direction": "higher",
+      "keys": [
+        "kpi.network_speed_kmh",
+        "kpi-fixture.network_speed_kmh",
+        "kpi-routing.network_speed_kmh",
+        "kpi.space_mean_speed_kmh",
+        "kpi-fixture.space_mean_speed_kmh",
+        "kpi-routing.space_mean_speed_kmh"
+      ]
+    }
+  },
+  "metric_rule": "Each metric takes the first key present in the run's artifacts. Run the pilot, list the real keys with analyze --list-keys, and fix this list before FROZEN.",
+  "contrasts": [
+    {
+      "id": "H1-FIXTURE-S3",
+      "hypothesis": "H1",
+      "experiment": "fixture",
+      "treatment": "S3-FIXTURE",
+      "control": "S0-FIXTURE",
+      "metric": "mean_travel_time_s",
+      "test": "superiority",
+      "min_relative_effect": 0.15,
+      "confirmatory": true
+    },
+    {
+      "id": "H1-V2-S2R",
+      "hypothesis": "H1",
+      "experiment": "v2",
+      "treatment": "S2-ROUTING-PILOT",
+      "control": "S0",
+      "metric": "mean_travel_time_s",
+      "test": "superiority",
+      "min_relative_effect": 0.15,
+      "confirmatory": true
+    },
+    {
+      "id": "H2-FIXTURE-S3",
+      "hypothesis": "H2",
+      "experiment": "fixture",
+      "treatment": "S3-FIXTURE",
+      "control": "S0-FIXTURE",
+      "metric": "network_speed_kmh",
+      "test": "superiority",
+      "min_relative_effect": 0.2,
+      "confirmatory": false,
+      "note": "Confirmatory only once a 17-19 h window and a vehicle-km/vehicle-hour key exist"
+    },
+    {
+      "id": "H5-FIXTURE-S3-S2",
+      "hypothesis": "H5",
+      "experiment": "fixture",
+      "treatment": "S3-FIXTURE",
+      "control": "S2-FIXTURE",
+      "metric": "nonpriority_person_delay_p95_s",
+      "test": "noninferiority",
+      "margin": "fairness_margin_person_s",
+      "confirmatory": true
+    },
+    {
+      "id": "DPLA-ABLATION",
+      "hypothesis": "ablation",
+      "experiment": "fixture",
+      "treatment": "S3-FIXTURE",
+      "control": "S3-DPLA-OFF",
+      "metric": "person_delay_person_s",
+      "test": "superiority",
+      "min_relative_effect": 0.0,
+      "confirmatory": false
+    },
+    {
+      "id": "S1-V2",
+      "hypothesis": "component",
+      "experiment": "v2",
+      "treatment": "S1-SINGLE",
+      "control": "S0",
+      "metric": "vehicle_delay_s",
+      "test": "superiority",
+      "min_relative_effect": 0.0,
+      "confirmatory": false
+    },
+    {
+      "id": "S2D-V2",
+      "hypothesis": "component",
+      "experiment": "v2",
+      "treatment": "S2-DEPARTURE-PILOT",
+      "control": "S0",
+      "metric": "person_delay_person_s",
+      "test": "superiority",
+      "min_relative_effect": 0.0,
+      "confirmatory": false
+    },
+    {
+      "id": "S1-FIXTURE",
+      "hypothesis": "component",
+      "experiment": "fixture",
+      "treatment": "S1-FIXTURE",
+      "control": "S0-FIXTURE",
+      "metric": "person_delay_person_s",
+      "test": "superiority",
+      "min_relative_effect": 0.0,
+      "confirmatory": false
+    },
+    {
+      "id": "S2-FIXTURE",
+      "hypothesis": "component",
+      "experiment": "fixture",
+      "treatment": "S2-FIXTURE",
+      "control": "S1-FIXTURE",
+      "metric": "person_delay_person_s",
+      "test": "superiority",
+      "min_relative_effect": 0.0,
+      "confirmatory": false
+    }
+  ],
+  "analysis_rule": "Unit of analysis is the paired seed. Per contrast: mean paired difference, ratio of means, percentile bootstrap CI over seeds, Shapiro-Wilk on differences, Wilcoxon signed-rank (primary p) and paired t (secondary). Holm correction across confirmatory contrasts. Superiority is SUPPORTED when the Holm-adjusted Wilcoxon p is below alpha, the CI of the relative change excludes zero in the favourable direction and the point estimate reaches min_relative_effect. Non-inferiority is SUPPORTED when the CI upper bound of (treatment - control) for a lower-is-better metric is below the approved margin. Report every contrast, including unfavourable ones."
+}

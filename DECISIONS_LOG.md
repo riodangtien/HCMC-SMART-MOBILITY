@@ -185,3 +185,10 @@ P04-01–P04-23 được ghi theo từng liên kết nguồn. Quyết định ch
 | P05B-D02 | Mỗi panel/màn hình gắn nhãn nguồn DEMO, RECORDED REPLAY, UNAVAILABLE, BLOCKED hoặc DEFERRED; phần thiếu hiển thị trạng thái thay vì số đoán | Báo cáo prototype 05B |
 | P05B-D03 | Khóa "Áp dụng" ngoài mô phỏng (D2) và thao tác chi tiết khi đang di chuyển hoặc chưa xác nhận dừng (C4) | Playwright: khóa/mở đúng |
 | P05B-D04 | Backend phục vụ `apps/` tại `/ui` cùng origin; giao diện tự dùng API thật khi có backend, giữ DEMO khi mở `file://`; không mở CORS | test_product_ui_is_served_same_origin, Chromium |
+
+## Phase 06
+
+| ID | Quyết định | Kiểm chứng |
+|---|---|---|
+| P06-D01 | Batch xác nhận đi qua `POST /v1/runs` của backend Phase 04, 30 seed ghép cặp 96001–96030, hai thí nghiệm V2 và fixture, kế hoạch máy đọc được phải FROZEN mới chạy | tests/test_phase06_batch.py |
+| P06-D02 | Phân tích theo cặp seed: bootstrap CI, Wilcoxon, Holm; non-inferiority bị chặn khi chưa có biên GVHD | tests/test_phase06_batch.py |
