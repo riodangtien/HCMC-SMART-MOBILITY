@@ -8,15 +8,17 @@ import pandas as pd
 import pytest
 
 from scripts.compare_runs import compare
-from scripts.run_smoke import ROOT, run
+from scripts.run_smoke import ROOT, run, sumo_binary
 
 pytestmark = pytest.mark.simulation
 
 
 def test_sumo_binaries():
+    # Resolve like the simulation code does (eclipse-sumo package bin, *_BINARY, SUMO_HOME,
+    # then PATH) so the test does not depend on an activated environment.
     for name in ("sumo", "sumo-gui", "netconvert"):
-        executable = shutil.which(name)
-        assert executable, f"{name} not on the environment PATH"
+        executable = shutil.which(sumo_binary(name))
+        assert executable, f"{name} not found in the eclipse-sumo package, SUMO_HOME or PATH"
         report = subprocess.run(
             [executable, "--version"], capture_output=True, text=True, check=True, timeout=15
         )

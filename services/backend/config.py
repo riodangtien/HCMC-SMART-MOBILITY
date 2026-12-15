@@ -7,7 +7,26 @@ from pathlib import Path
 
 from services.unified.common import FORECAST_MODELS, ROOT, V2_NETWORK
 
-HISTORICAL = ROOT.parent / "2026-12-13/phase-00-audit-m-i-tr/outputs"
+# Historical Phase 03 artifacts (fixture network, departure reference, evidence archive).
+# Resolution order: HCMC_HISTORICAL_OUTPUTS, then the in-repo location, then the legacy
+# sibling folder used before the paths became configurable.
+IN_REPO_HISTORICAL = ROOT / "outputs/historical"
+LEGACY_HISTORICAL = ROOT.parent / "2026-12-13/phase-00-audit-m-i-tr/outputs"
+FIXTURE_SUBPATH = "PHASE_03F2/work/network"
+REFERENCE_SUBPATH = "PHASE_03E2/work/reference/van-thanh-v2/reference.json"
+
+
+def historical_root():
+    value = os.environ.get("HCMC_HISTORICAL_OUTPUTS")
+    if value:
+        return Path(value).expanduser().resolve()
+    for candidate in (IN_REPO_HISTORICAL, LEGACY_HISTORICAL):
+        if candidate.is_dir():
+            return candidate.resolve()
+    return IN_REPO_HISTORICAL.resolve()
+
+
+HISTORICAL = historical_root()
 
 
 def env_path(key, default):
@@ -25,8 +44,8 @@ def env_int(key, default, low, high):
 @dataclass(frozen=True)
 class Settings:
     data: Path = field(default_factory=lambda: ROOT / "outputs/phase04-backend")
-    fixture: Path = HISTORICAL / "PHASE_03F2/work/network"
-    reference: Path = HISTORICAL / "PHASE_03E2/work/reference/van-thanh-v2/reference.json"
+    fixture: Path = HISTORICAL / FIXTURE_SUBPATH
+    reference: Path = HISTORICAL / REFERENCE_SUBPATH
     archive: Path = HISTORICAL
     db_path: Path | None = None
     output_path: Path | None = None
@@ -48,11 +67,12 @@ class Settings:
         research = os.environ.get("HCMC_RESEARCH_MODE", "1")
         if research not in ("0", "1"):
             raise ValueError("INVALID_SETTING:RESEARCH_MODE")
+        historical = historical_root()
         return cls(
             data=data,
-            fixture=env_path("FIXTURE_NETWORK", cls.fixture),
-            reference=env_path("DEPARTURE_REFERENCE", cls.reference),
-            archive=env_path("HISTORICAL_OUTPUTS", cls.archive),
+            fixture=env_path("FIXTURE_NETWORK", historical / FIXTURE_SUBPATH),
+            reference=env_path("DEPARTURE_REFERENCE", historical / REFERENCE_SUBPATH),
+            archive=historical,
             db_path=env_path("DATABASE", data / "metadata.sqlite3"),
             output_path=env_path("RUN_OUTPUT", data / "runs"),
             export_path=env_path("ARTIFACT_OUTPUT", data / "exports"),

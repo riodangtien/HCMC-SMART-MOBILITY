@@ -66,3 +66,7 @@ Preflight 192 PASS. Full pytest 226 PASS, một cảnh báo deprecation test cli
 ## Phase 05A · 14/12/2026
 
 229 regression PASS, 1 cảnh báo deprecation từ FastAPI TestClient/Starlette. 29 kiểm Chrome Windows qua file:// và 13 ảnh. 96 SVG, 46 mẫu, 4 font, 24 cặp màu đã kiểm. [QA và minh chứng](docs/phase05a/PHASE_05A_QA_REPORT.md).
+
+## Bảo trì sau audit · 15/12/2026
+
+Ruff toàn repo PASS (sửa E501 ở `scripts/diagnose_phase03e0_7104.py`). `test_sumo_binaries` tìm binary qua `sumo_binary` (gói eclipse-sumo, `*_BINARY`, `SUMO_HOME`, rồi PATH), không còn phụ thuộc môi trường đã kích hoạt: trên Linux cloud với PATH tối thiểu, bản cũ FAIL, bản mới PASS. Thêm `tests/test_backend_config.py` (3 PASS) cho thứ tự ưu tiên đường dẫn lịch sử. Full suite 229+3 cần chạy lại trên Windows bằng launcher env. `scripts/fetch_historical.py --archive` với archive v1: 135/135 tệp khớp SHA-256, `reference.json` khớp `REFERENCE_SHA256`, `Settings.load()` thấy fixture và reference khi `HCMC_HISTORICAL_OUTPUTS` trỏ tới bản giải nén.
