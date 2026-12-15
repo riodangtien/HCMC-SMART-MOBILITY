@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from services.backend.cameras import PublicCameras, lat_lng, parse_ajaxpro
+from services.backend.cameras import PublicCameras, lat_lng, parse_ajaxpro, records
 from services.backend.store import ServiceError
 
 
@@ -32,9 +32,42 @@ def test_lat_lng_accepts_common_formats():
     assert lat_lng("nowhere") is None
 
 
-def test_parse_ajaxpro_strips_dates_and_comment():
-    data = parse_ajaxpro('{"value":[1,new Date(Date.UTC(2026,0,1))]};/*')
-    assert data == {"value": [1, None]}
+def test_parse_ajaxpro_reads_datatables_and_constructors():
+    text = (
+        '{"value":[{"Name":"x ( new Foo("},[[{"Properties":[{"Name":"CamId","Value":"1"}]}],'
+        'new Ajax.Web.DataTable([["CamId","System.String"],["Location","System.String"]],'
+        '[["1","POINT (106.7 10.8)"],["2",null]])],680,new Date(Date.UTC(2026,0,1))]};/*'
+    )
+    data = parse_ajaxpro(text)
+    assert data["value"][0]["Name"] == "x ( new Foo("
+    assert data["value"][2] == 680
+    rows = list(records(data))
+    assert rows[1] == {"CamId": "1", "Location": "POINT (106.7 10.8)"}
+    with pytest.raises(ValueError):
+        parse_ajaxpro('{"a":new X(1}')
+
+
+def test_cameras_without_coordinates_match_by_street_name():
+    portal = FakePortal(
+        [
+            camera("dbp", None, "Điện Biên Phủ - Nguyễn Bỉnh Khiêm"),
+            camera("bd", None, "Mỹ Phước Tân Vạn - Điện Biên Phủ"),
+            camera("q1", None, "Cầu vượt An Sương 3"),
+        ]
+    )
+    out = PublicCameras(http=portal).listing()
+    assert [(c["camera_id"], c["match"]) for c in out["cameras"]] == [("dbp", "STREET_NAME")]
+    assert out["cameras"][0]["distance_m"] is None
+
+
+def test_unparseable_list_has_its_own_reason():
+    class Broken(FakePortal):
+        def request(self, method, url, body=None, headers=None):
+            if "ajaxpro" in url:
+                return 200, "text/plain", b'{"value":new X(}'
+            return super().request(method, url, body, headers)
+
+    assert PublicCameras(http=Broken([])).listing()["reason"] == "CAMERA_LIST_UNPARSEABLE"
 
 
 def test_only_nearby_cameras_are_listed_and_snapshots_are_throttled():

@@ -57,15 +57,62 @@ class Http:
             return res.status, res.headers.get("Content-Type", ""), res.read(MAX_IMAGE + 1)
 
 
+CALL = re.compile(r"(?:new\s+)?([A-Za-z_$][\w.$]*)\(")
+
+
 def parse_ajaxpro(text):
-    """AjaxPro answers are JSON with JavaScript dates and a trailing comment."""
-    text = re.sub(r"new Date\([^()]*(\([^()]*\))?[^()]*\)", "null", text.strip())
-    text = re.sub(r";/\*.*$", "", text, flags=re.S)
-    return json.loads(text)
+    """AjaxPro answers are JSON plus JavaScript constructors and calls such as
+    ``new Ajax.Web.DataTable(cols, rows)`` and a trailing ``;/*``. One pass outside
+    string literals turns each constructor into {"__new": name, "args": [...]}."""
+    text = re.sub(r";/\*.*$", "", text.strip(), flags=re.S)
+    out, i, start, in_str, depth = [], 0, 0, False, 0
+    while i < len(text):
+        c = text[i]
+        if in_str:
+            if c == "\\":
+                i += 1
+            elif c == '"':
+                in_str = False
+        elif c == '"':
+            in_str = True
+        elif (c.isalpha() or c in "_$") and (m := CALL.match(text, i)):
+            out.append(text[start:i] + '{"__new":' + json.dumps(m.group(1)) + ',"args":[')
+            depth += 1
+            i = start = m.end()
+            continue
+        elif c == ")":
+            if not depth:
+                raise ValueError("UNBALANCED_CONSTRUCTOR")
+            out.append(text[start:i] + "]}")
+            depth -= 1
+            start = i + 1
+        i += 1
+    if depth or in_str:
+        raise ValueError("UNBALANCED_CONSTRUCTOR")
+    out.append(text[start:])
+    return json.loads("".join(out))
+
+
+def column(col):
+    if isinstance(col, list) and col:
+        return col[0]
+    if isinstance(col, dict):
+        return col.get("Name") or col.get("name")
+    return col
 
 
 def records(node):
-    """Every object carrying a Properties [{Name, Value}] list, wherever it sits."""
+    """Every object carrying a Properties [{Name, Value}] list, and every DataTable row."""
+    if isinstance(node, dict) and node.get("__new", "").endswith("DataTable"):
+        args = node.get("args") or [[], []]
+        cols = [column(c) for c in args[0]] if args and isinstance(args[0], list) else []
+        rows = args[1] if len(args) > 1 and isinstance(args[1], list) else []
+        for row in rows:
+            if isinstance(row, list):
+                yield dict(zip(cols, row, strict=False))
+            elif isinstance(row, dict):
+                yield row
+        return
     if isinstance(node, dict):
         props = node.get("Properties")
         if isinstance(props, list):
@@ -101,6 +148,30 @@ def lat_lng(location):
     return (lat, lng) if lat is not None and lng is not None else None
 
 
+# The portal list carries no coordinates for most cameras; then a camera counts as near
+# Van Thanh when its name names a street of the study area, outside Bình Dương/Đồng Nai.
+STREETS = (
+    "điện biên phủ",
+    "xô viết nghệ tĩnh",
+    "nguyễn hữu cảnh",
+    "ngô tất tố",
+    "đinh bộ lĩnh",
+    "ung văn khiêm",
+    "nguyễn văn thương",
+    "hàng xanh",
+    "văn thánh",
+    "phan văn hân",
+    "bạch đằng",
+    "nguyễn gia trí",
+)
+ELSEWHERE = ("bình dương", "mỹ phước", "tân vạn", "đồng nai", "dĩ an", "thủ dầu một")
+
+
+def street_match(r):
+    text = " ".join(str(r.get(k) or "") for k in ("DisplayName", "Code", "Disctrict")).lower()
+    return any(s in text for s in STREETS) and not any(s in text for s in ELSEWHERE)
+
+
 def distance_m(a, b):
     k = math.pi / 180
     dlat, dlng = (b[0] - a[0]) * k, (b[1] - a[1]) * k
@@ -117,63 +188,87 @@ class PublicCameras:
         self.cameras, self.listed_at, self.list_error, self.total = [], 0.0, None, 0
         self.images = {}  # cam id -> (fetched_at, content_type, bytes), memory only
 
+    def _page(self, page):
+        body = {
+            "path": "/root/vdms/tangthu/data/layerdata/camera",
+            "isInTree": False,
+            "searchKey": "",
+            "layer": ["CAMERA"],
+            "detail": False,
+            "page": page,
+            "limit": 100,
+            "filterQuery": ["Publish:true AND CamStatus:UP"],
+            "sortby": {"SortInfo": [{"Field": "ModifiedDate", "Direction": 1}]},
+            "returnFields": FIELDS,
+        }
+        _, _, raw = self.http.request(
+            "POST",
+            LIST_URL,
+            json.dumps(body).encode(),
+            {
+                "X-AjaxPro-Method": "SearchQuery",
+                "Content-Type": "text/plain; charset=utf-8",
+                "Referer": PORTAL,
+            },
+        )
+        try:
+            data = parse_ajaxpro(raw.decode("utf-8", "replace"))
+        except ValueError:
+            raise ServiceError("CAMERA_LIST_UNPARSEABLE", 502) from None
+        if isinstance(data, dict) and data.get("error"):
+            raise ServiceError("CAMERA_LIST_REFUSED", 502)
+        value = data.get("value") if isinstance(data, dict) else None
+        total = value[2] if isinstance(value, list) and len(value) > 2 else None
+        return list(records(data)), total if isinstance(total, int) else None
+
     def _list(self):
         self.http.request("GET", PORTAL)  # the visitor session cookie
-        found, page = {}, 1
+        found, page, total = {}, 1, None
         while page <= 10:
-            body = {
-                "path": "/root/vdms/tangthu/data/layerdata/camera",
-                "isInTree": False,
-                "searchKey": "",
-                "layer": ["CAMERA"],
-                "detail": False,
-                "page": page,
-                "limit": 100,
-                "filterQuery": ["Publish:true AND CamStatus:UP"],
-                "sortby": {"SortInfo": [{"Field": "ModifiedDate", "Direction": 1}]},
-                "returnFields": FIELDS,
-            }
-            _, _, raw = self.http.request(
-                "POST",
-                LIST_URL,
-                json.dumps(body).encode(),
-                {
-                    "X-AjaxPro-Method": "SearchQuery",
-                    "Content-Type": "text/plain; charset=utf-8",
-                    "Referer": PORTAL,
-                },
-            )
-            data = parse_ajaxpro(raw.decode("utf-8", "replace"))
-            if isinstance(data, dict) and data.get("error"):
-                raise ServiceError("CAMERA_LIST_REFUSED", 502)
-            rows = list(records(data))
+            rows, total = self._page(page)
+            before = len(found)
             for r in rows:
-                if r.get("CamId"):
-                    found[str(r["CamId"])] = r
-            if len(rows) < 100:
+                if r.get("CamId"):  # NodeInfo and DataTable rows describe the same camera
+                    merged = found.setdefault(str(r["CamId"]), {})
+                    merged.update({k: v for k, v in r.items() if v not in (None, "")})
+            done = len(found) == before or (total is not None and page * 100 >= total)
+            if done or total is None and len(rows) < 100:
                 break
             page += 1
             time.sleep(1)
         near = []
         for r in found.values():
-            pos = lat_lng(r.get("Location"))
-            if pos is None:
+            pos = lat_lng(r.get("Location") or r.get("Latlng") or r.get("LatLng"))
+            if pos is not None:
+                d = distance_m(CENTER, pos)
+                if d > self.radius_m:
+                    continue
+                match = "DISTANCE"
+            elif street_match(r):
+                d, match = None, "STREET_NAME"
+            else:
                 continue
-            d = distance_m(CENTER, pos)
-            if d <= self.radius_m:
-                near.append(
-                    {
-                        "camera_id": str(r["CamId"]),
-                        "name": r.get("DisplayName") or r.get("Code") or str(r["CamId"]),
-                        "district": r.get("Disctrict"),
-                        "status": r.get("CamStatus"),
-                        "lat": pos[0],
-                        "lng": pos[1],
-                        "distance_m": round(d),
-                        "snapshot_url": r.get("SnapshotUrl"),
-                    }
-                )
-        near.sort(key=lambda c: c["distance_m"])
+            near.append(
+                {
+                    "camera_id": str(r["CamId"]),
+                    "name": r.get("DisplayName") or r.get("Code") or str(r["CamId"]),
+                    "district": r.get("Disctrict"),
+                    "status": r.get("CamStatus"),
+                    "lat": pos[0] if pos else None,
+                    "lng": pos[1] if pos else None,
+                    "distance_m": None if d is None else round(d),
+                    "match": match,
+                    "snapshot_url": r.get("SnapshotUrl"),
+                }
+            )
+        near.sort(
+            key=lambda c: (
+                c["distance_m"] is None,
+                c["distance_m"] or 0,
+                "bình thạnh" not in str(c["district"] or "").lower(),  # Van Thanh's district first
+                c["name"],
+            )
+        )
         return near[: self.max_cameras], len(found)
 
     def listing(self):
@@ -189,7 +284,7 @@ class PublicCameras:
                     self.list_error = None
                 except ServiceError as exc:
                     self.list_error = exc.code
-                except (OSError, ValueError):
+                except OSError:
                     self.list_error = "CAMERA_PORTAL_UNREACHABLE"
         public = [{k: v for k, v in c.items() if k != "snapshot_url"} for c in self.cameras]
         return {
