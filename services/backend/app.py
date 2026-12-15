@@ -656,6 +656,8 @@ def create_app(settings=None):
     api.mount("/console-assets", StaticFiles(directory=static), name="console-assets")
     swagger_assets = str(files("fastapi_swagger").joinpath("resources"))
     api.mount("/swagger-assets", StaticFiles(directory=swagger_assets), name="swagger-assets")
+    # Phase 05B product UI (dashboard, citizen app, design system), same-origin with /v1.
+    api.mount("/ui", StaticFiles(directory=ROOT / "apps", html=True), name="product-ui")
 
     @api.get("/docs", include_in_schema=False)
     def swagger():

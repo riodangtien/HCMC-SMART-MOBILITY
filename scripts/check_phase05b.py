@@ -13,8 +13,15 @@ APPS = ROOT / "apps"
 ICONS = APPS / "design-system/icons/outline"
 LABELS = {"DEMO", "LIVE SIMULATION", "RECORDED REPLAY", "UNAVAILABLE", "BLOCKED", "DEFERRED"}
 FILES = {
-    "dashboard": ["index.html", "dashboard.css", "dashboard.js", "dashboard-data.js"],
-    "citizen-app": ["index.html", "citizen.css", "citizen.js"],
+    "dashboard": [
+        "index.html",
+        "dashboard.css",
+        "dashboard.js",
+        "dashboard-data.js",
+        "dashboard-live.js",
+    ],
+    "citizen-app": ["index.html", "citizen.css", "citizen.js", "citizen-live.js"],
+    "shared": ["hcmc-live.js"],
 }
 
 
@@ -41,10 +48,11 @@ def main():
     icons |= set(re.findall(r'icon:"([a-z0-9-]+)"', dash + data))
     missing = sorted(i for i in icons if not (ICONS / f"{i}.svg").is_file())
     assert not missing, missing
-    for app in FILES:
+    for app in ("dashboard", "citizen-app"):
         html = texts[f"{app}/index.html"]
         assert 'lang="vi"' in html and 'class="skip"' in html, app
         assert "../design-system/tokens.css" in html and "../design-system/soft-ui.css" in html, app
+        assert "../shared/hcmc-live.js" in html, app
     result = {
         "dashboards": dashboards,
         "citizen_screens": screens,

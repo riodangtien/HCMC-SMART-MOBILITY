@@ -12,6 +12,32 @@ Ngày 2026-12-15. Chủ dự án duyệt hướng Soft UI của Phase 05A ("dùn
 
 Không cần mạng, server hay cài đặt: mở file bằng trình duyệt.
 
+## Chế độ thật (LIVE) qua backend Phase 04
+
+Khi backend Phase 04 chạy (`START_BACKEND.bat`, mặc định cổng 8000), giao diện được phục vụ cùng origin tại:
+
+- Dashboard: `http://127.0.0.1:8000/ui/dashboard/`
+- Citizen App: `http://127.0.0.1:8000/ui/citizen-app/`
+
+Cùng origin nên `LocalGuard` (chỉ nhận origin loopback cùng cổng) và cookie phiên `/v1` hoạt động mà không mở CORS. Lớp kết nối dùng chung là `apps/shared/hcmc-live.js`. Mở bằng `file://` thì vẫn là prototype DEMO như trên.
+
+| Phần | Công nghệ thật đang dùng | Nhãn |
+|---|---|---|
+| Thanh "Chạy mô phỏng" (Dashboard) | `POST /v1/runs` khởi chạy SUMO/TraCI với kịch bản trong `/v1/catalog`, tải và seed; kịch bản thiếu điều kiện bị khóa kèm lý do backend trả | LIVE SIMULATION |
+| D1 bản đồ, KPI | Hình học cạnh thật từ `/v1/networks/{id}/map`, màu theo `traffic_classification`, xe theo `vehicle_snapshot`, KPI từ `kpi_summary` qua WebSocket `/events` (dự phòng polling) | LIVE SIMULATION / RECORDED REPLAY |
+| D2 tín hiệu | `signal_state`, `controller_decision` | LIVE SIMULATION / RECORDED REPLAY |
+| D3 an toàn | `safety_event` | LIVE SIMULATION / RECORDED REPLAY |
+| D4 nghiên cứu | `/v1/research/dpla/states`, `dpla_state`, `lane_snapshot`, `/v1/models` | RECORDED REPLAY |
+| D5 Digital Twin | `/v1/twin/what-if` so sánh hai run thật, link `/export` | RECORDED REPLAY |
+| C1, C8 | Phiên mock, consent `schedule/priority/accessibility`, thu hồi, đăng xuất (`/v1/sessions`, `/v1/consents`) | LIVE SIMULATION (định danh vẫn là mock) |
+| C2, C3 | `/v1/catalog`, `/v1/routing` (fastest/reliable/greenest), `/v1/departures` | LIVE SIMULATION |
+| C4, C6, C7 | DPLA của run `dpla-lab-v1` mới nhất, `safety_event`, `/v1/research/cms` | RECORDED REPLAY |
+| C9 | Đọc tiếng Việt bằng Web Speech API của trình duyệt (chỉ khi máy có giọng vi-VN) | LIVE |
+| C10 | `/v1/citizen/10` trả `MOCK_INCIDENT_SUBMISSION_DEFERRED` | DEFERRED |
+| VNeID, dữ liệu camera/GPS thật, gửi báo cáo sự cố | Không có hệ thống thật trong dự án | DEMO / BLOCKED |
+
+Thiếu artifact (mạng V2, mô hình, outputs lịch sử) thì panel hiện mã lỗi backend (ví dụ `NETWORK_ARTIFACT_UNAVAILABLE`, `REPLAY_ARTIFACT_UNAVAILABLE`) thay vì số giả.
+
 ## Ánh xạ Dashboard
 
 | ID | Thành phần đã dựng | Nhãn nguồn | Phần thiếu xử lý thế nào |
@@ -46,11 +72,14 @@ Không cần mạng, server hay cài đặt: mở file bằng trình duyệt.
 | Tương phản thêm cho 05B: focus/mutedSurface 5,16 (sáng) và 8,31 (tối); muted trên mặt nổi 5,78/9,54 | Đạt 4,5:1 | VERIFIED IN TEST |
 | Chromium (Playwright) D1–D5 ở 1600 × 900 và 390 px, chữ 200%; Citizen ở 1500 px, 390 px, chữ 150% | Không lỗi console, không ảnh hỏng, không tràn ngang | VERIFIED IN TEST |
 | Bảy trạng thái dữ liệu trên Dashboard, khóa C4 khi di chuyển/chưa dừng | Hoạt động đúng | VERIFIED IN TEST |
+| `pytest tests/test_phase04.py` trên cloud (gồm `test_product_ui_is_served_same_origin`: phục vụ /ui, header bảo mật, chặn `..`) | 31 pass, 3 skip vì thiếu evidence V2 | VERIFIED IN TEST |
+| Chế độ LIVE trên cloud, backend NOT_READY (có SUMO, thiếu mạng/mô hình) | Phiên mock tạo thật, lỗi thiếu artifact hiển thị đúng mã, không lỗi JS | VERIFIED IN TEST |
+| Chạy SUMO đầy đủ với mạng V2 trên máy Windows | Chưa chạy | NOT VERIFIED |
 | Trình đọc màn hình, thiết bị thật, thử với người dùng | Chưa làm | NOT VERIFIED |
 
 ## Giới hạn và bước sau
 
-- Prototype đọc dữ liệu DEMO trong `dashboard-data.js`/`citizen.js`, chưa nối `/v1/dashboard/{1..5}` và `/v1/citizen/{1..10}`. Nối API là bước 05C, cần backend chạy được ngoài máy hiện tại (AUD-01 trong audit).
+- Chế độ LIVE cần artifact chỉ có trên máy Windows của chủ dự án (mạng V2, mô hình, outputs lịch sử); trên máy khác panel báo thiếu artifact (AUD-01 trong audit).
 - Bản đồ là mạng tổng hợp 15 nút, không phải địa lý TP.HCM.
 - 15 icon đề xuất và nhấp P0 vẫn chờ duyệt như 05A; prototype không dùng nhấp nháy.
 

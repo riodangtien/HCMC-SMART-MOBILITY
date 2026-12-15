@@ -164,9 +164,13 @@ function show(id, focus) {
   root.dataset.theme = userTheme || v.theme || "dark";
   $("theme").setAttribute("aria-pressed", String(root.dataset.theme === "light"));
   $("eyebrow").textContent = v.eyebrow; $("title").textContent = v.title; $("question").textContent = v.question;
-  $("chips").innerHTML = '<span class="chip pressed">' + icon("junction") + data.network.scope + '</span><span class="chip pressed mono">' + data.clock + '</span><span class="chip pressed mono">' + data.run + "</span>";
+  const live = window.LIVE?.active;
+  $("chips").innerHTML = live
+    ? '<span class="chip pressed">' + icon("junction") + window.LIVE.network + '</span><span class="chip pressed mono">' + window.LIVE.runId + "</span>"
+    : '<span class="chip pressed">' + icon("junction") + data.network.scope + '</span><span class="chip pressed mono">' + data.clock + '</span><span class="chip pressed mono">' + data.run + "</span>";
   panelCount = 0;
-  $("view").innerHTML = v.render();
+  $("view").innerHTML = window.liveView?.(v.id) || v.render();
+  window.liveAfter?.(v.id);
   $("view").dataset.view = v.id;
   document.querySelectorAll(".dock-btn[data-view]").forEach(b => b.setAttribute("aria-current", String(b.dataset.view === v.id)));
   applyState($("data-state").value);

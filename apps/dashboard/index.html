@@ -8,6 +8,8 @@
 <link rel="stylesheet" href="dashboard.css">
 <script defer src="dashboard-data.js"></script>
 <script defer src="dashboard.js"></script>
+<script defer src="../shared/hcmc-live.js"></script>
+<script defer src="dashboard-live.js"></script>
 </head>
 <body>
 <a class="skip" href="#view">Đến nội dung chính</a>
@@ -26,6 +28,17 @@
       </div>
       <div class="meta-block">
         <div class="chips" id="chips"></div>
+        <div class="live-bar" id="live-bar" hidden>
+          <span class="src-tag" id="conn" data-src="DEMO">Đang kiểm backend…</span>
+          <label class="state-pick">Nguồn <select id="run-pick"><option value="">DEMO (không nối dữ liệu)</option></select></label>
+          <button type="button" id="run-new" class="primary">Chạy SUMO mới</button>
+        </div>
+        <form class="run-form raised" id="run-form" hidden>
+          <label>Kịch bản <select id="nr-scenario"></select></label>
+          <label>Tải <select id="nr-load"></select></label>
+          <label>Seed <input id="nr-seed" type="number" min="0" value="95321"></label>
+          <button class="primary" type="submit">Bắt đầu</button>
+        </form>
         <label class="state-pick">Trạng thái dữ liệu
           <select id="data-state">
             <option value="ready">Có dữ liệu (DEMO)</option><option value="loading">Loading</option><option value="empty">Empty</option>

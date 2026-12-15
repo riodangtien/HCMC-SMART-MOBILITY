@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="../design-system/soft-ui.css">
 <link rel="stylesheet" href="citizen.css">
 <script defer src="citizen.js"></script>
+<script defer src="../shared/hcmc-live.js"></script>
+<script defer src="citizen-live.js"></script>
 </head>
 <body>
 <a class="skip" href="#screens">Đến các màn hình</a>
@@ -14,7 +16,8 @@
   <div>
     <p class="eyebrow">Phase 05B · Citizen App · 390 × 844</p>
     <h1>Mười màn hình cho người dân</h1>
-    <p class="muted">Nguyên mẫu Soft UI. Mọi số liệu là DEMO, định danh là mock, không dùng VNeID, GPS hay dữ liệu cá nhân thật.</p>
+    <p class="src-tag" id="live-state" data-src="LIVE SIMULATION" hidden></p>
+    <p class="muted">Nguyên mẫu Soft UI. Mở qua backend (/ui/citizen-app/) để có thẻ "API thật" trên từng màn hình; mở file trực tiếp thì số liệu là DEMO. Định danh luôn là mock, không dùng VNeID, GPS hay dữ liệu cá nhân thật.</p>
   </div>
   <div class="controls">
     <label class="toggle"><input id="moving" type="checkbox" role="switch"> Xe đang di chuyển</label>

@@ -244,6 +244,15 @@ def test_health_console_swagger_and_privacy_failure(api_client):
     assert api_client.get("/").status_code == 200
 
 
+def test_product_ui_is_served_same_origin(api_client):
+    page = api_client.get("/ui/dashboard/index.html")
+    assert page.status_code == 200 and "hcmc-live.js" in page.text
+    assert api_client.get("/ui/citizen-app/").status_code == 200
+    assert api_client.get("/ui/shared/hcmc-live.js").status_code == 200
+    assert api_client.get("/ui/design-system/tokens.css").headers["x-frame-options"] == "DENY"
+    assert api_client.get("/ui/../services/backend/config.py").status_code == 404
+
+
 def test_host_origin_and_request_size(api_client):
     assert api_client.get("/health/live", headers={"Host": "example.test"}).status_code == 400
     assert (

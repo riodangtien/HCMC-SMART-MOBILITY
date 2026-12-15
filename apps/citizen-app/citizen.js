@@ -89,7 +89,7 @@ const SCREENS = [
 
   {id:"c9", title:"Chế độ tiếp cận", task:"Chữ lớn, đọc thành tiếng, tương phản và hỗ trợ", render:() =>
     head("Chế độ tiếp cận") + '<div class="screen-body">' +
-    '<div class="preview-text raised"><p class="mono small muted">Xem trước</p><p class="read">Làn ưu tiên bên trái, còn 42 giây.</p></div>' +
+    '<div class="preview-text raised"><p class="mono small muted">Xem trước</p><p class="read" id="c9-text">Làn ưu tiên bên trái, còn 42 giây.</p><button type="button" id="c9-try">Đọc thử</button><p class="small" id="c9-status" role="status"></p></div>' +
     sw("c9-large", "Chữ lớn 150%", "Áp dụng cho toàn ứng dụng, nút tự xuống dòng.") +
     sw("c9-speak", "Đọc thành tiếng", "Dùng giọng tiếng Việt có sẵn trên máy. Chữ vẫn hiển thị.") +
     sw("c9-contrast", "Tương phản cao", "Viền rõ, bỏ bóng mờ.") +
@@ -122,6 +122,25 @@ function c4State() {
   $("c4-state").textContent = moving ? "Đang di chuyển. Thao tác đã khóa." : ok ? "Đã dừng. Có thể xem chi tiết." : "Chưa xác minh đã dừng. Thao tác đã khóa.";
 }
 
+/* Real Web Speech API: reads only with a local Vietnamese voice; text stays on screen either way. */
+function speak() {
+  const status = $("c9-status");
+  if (!("speechSynthesis" in window)) { status.textContent = "Trình duyệt chưa hỗ trợ đọc thành tiếng."; return; }
+  const pick = () => speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith("vi"));
+  const go = voice => {
+    if (!voice) { status.textContent = "Máy chưa có giọng tiếng Việt. Cài giọng Việt trong cài đặt hệ điều hành để nghe."; return; }
+    const u = new SpeechSynthesisUtterance($("c9-text").textContent);
+    u.voice = voice; u.lang = voice.lang;
+    u.onstart = () => { status.textContent = "Đang đọc bằng giọng " + voice.name + (voice.localService ? " (cục bộ)" : " (trực tuyến)") + "."; };
+    u.onend = () => { status.textContent = "Đã đọc xong · " + voice.name + "."; };
+    u.onerror = () => { status.textContent = "Không phát được giọng đọc."; };
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  };
+  const v = pick();
+  if (v || speechSynthesis.getVoices().length) go(v);
+  else speechSynthesis.addEventListener("voiceschanged", () => go(pick()), {once: true});
+}
+
 function wire() {
   const shift = $("c3-shift");
   shift.addEventListener("input", () => {
@@ -133,6 +152,8 @@ function wire() {
   $("c4-parked").addEventListener("change", c4State);
   $("c8-del").addEventListener("click", () => { $("c8-out").textContent = "Đã xóa lịch trình quen trên máy này (mock). Hiệu lực ngay cho phạm vi lịch trình."; });
   $("c9-large").addEventListener("change", e => { $("large").checked = e.target.checked; root.classList.toggle("large", e.target.checked); });
+  $("c9-try").addEventListener("click", speak);
+  $("c9-speak").addEventListener("change", e => { if (e.target.checked) speak(); });
   $("c9-motion").addEventListener("change", e => { root.dataset.reduced = String(e.target.checked); });
   $("c9-contrast").addEventListener("change", e => { root.dataset.contrast = e.target.checked ? "high" : ""; });
   document.querySelectorAll(".segmented").forEach(g => g.addEventListener("click", e => { const b = e.target.closest("button"); if (b) g.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); }));

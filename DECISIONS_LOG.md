@@ -184,3 +184,4 @@ P04-01–P04-23 được ghi theo từng liên kết nguồn. Quyết định ch
 | P05B-D01 | Prototype HTML cục bộ dùng chung `soft-ui.css`, không Figma; dữ liệu DEMO riêng cho prototype | check_phase05b, Chromium |
 | P05B-D02 | Mỗi panel/màn hình gắn nhãn nguồn DEMO, RECORDED REPLAY, UNAVAILABLE, BLOCKED hoặc DEFERRED; phần thiếu hiển thị trạng thái thay vì số đoán | Báo cáo prototype 05B |
 | P05B-D03 | Khóa "Áp dụng" ngoài mô phỏng (D2) và thao tác chi tiết khi đang di chuyển hoặc chưa xác nhận dừng (C4) | Playwright: khóa/mở đúng |
+| P05B-D04 | Backend phục vụ `apps/` tại `/ui` cùng origin; giao diện tự dùng API thật khi có backend, giữ DEMO khi mở `file://`; không mở CORS | test_product_ui_is_served_same_origin, Chromium |

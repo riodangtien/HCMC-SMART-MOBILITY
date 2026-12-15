@@ -172,3 +172,14 @@ html.large .device-screen{height:auto;min-height:810px;overflow:visible}
 html.large .device-wrap,html.large .device{width:auto;max-width:410px}
 html.large .device-screen,html.large .status-bar{width:100%}
 @media(max-width:460px){.device-wrap,.device{width:100%}.device-screen,.status-bar{width:100%}.screens{grid-template-columns:1fr}}
+
+/* Live mode */
+#live-state{margin:.4rem 0}
+.live-card{border:1px solid var(--focus)!important}
+.live-card .card-head b{font-size:.86rem}
+.live-body p{margin:.2rem 0}
+.live-body .lg{font-size:1.3rem;font-weight:700}
+.live-form{display:grid;gap:8px;font-size:.8rem;font-weight:600}
+.live-form label{display:grid;gap:4px}
+.live-form select{min-height:44px;font-size:.82rem}
+#c9-try{margin-top:8px;min-height:44px}
