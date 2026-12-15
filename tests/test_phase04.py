@@ -48,9 +48,24 @@ def payload(**kwargs):
 def test_schema_migration_and_reopen(store):
     store.migrate()
     with store.connect() as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 1
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 2
         assert db.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal"
     assert store.list() == []
+
+
+def test_phase04_database_upgrades_in_place(tmp_path):
+    from services.unified.common import ROOT
+
+    db = Store(tmp_path / "old.sqlite")
+    with db.connect() as con:
+        con.executescript((ROOT / "database/phase04-v1.sql").read_text(encoding="utf-8"))
+        con.execute("PRAGMA user_version=1")
+        con.execute("INSERT INTO mock_sessions VALUES('h','synthetic-old',9e12)")
+    db.migrate()
+    with db.connect() as con:
+        assert con.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert con.execute("SELECT alias FROM mock_sessions").fetchone()[0] == "synthetic-old"
+        assert con.execute("SELECT count(*) FROM mock_incidents").fetchone()[0] == 0
 
 
 def test_migration_rejects_future_version(store):
@@ -281,6 +296,34 @@ def test_session_cookies_and_revoke(api_client):
     assert api_client.post("/v1/mock/consents", json={"scopes": ["schedule"]}).status_code == 200
     assert api_client.post("/v1/mock/consents/revoke").json()["consents"] == []
     assert api_client.post("/v1/mock/session/logout").json()["mode"] == "GUEST"
+
+
+def test_mock_incident_flow(api_client):
+    body = {
+        "category": "flooding",
+        "network_id": "dpla-lab-v1",
+        "edge_id": "main_e",
+        "note": "Ngập",
+    }
+    assert api_client.post("/v1/mock/incidents", json=body).status_code == 401
+    api_client.post("/v1/mock/sessions", json={})
+    for note in ("gọi 0912 345 678", "mail a.b@example.test", "CCCD 012345678901"):
+        r = api_client.post("/v1/mock/incidents", json=dict(body, note=note))
+        assert r.status_code == 422 and r.json()["error"]["code"] == "PII_NOT_ALLOWED"
+    assert api_client.post("/v1/mock/incidents", json=dict(body, category="x")).status_code == 422
+    r = api_client.post("/v1/mock/incidents", json=body)
+    assert r.status_code == 201
+    item = r.json()
+    assert item["status"] == "RECEIVED" and item["alias"].startswith("synthetic-")
+    assert item["dispatched"] is False and item["data_class"] == "MOCK"
+    listed = api_client.get("/v1/mock/incidents?status=RECEIVED").json()
+    assert [x["incident_id"] for x in listed["incidents"]] == [item["incident_id"]]
+    url = f"/v1/mock/incidents/{item['incident_id']}/status"
+    assert api_client.post(url, json={"status": "ACKNOWLEDGED"}).json()["status"] == "ACKNOWLEDGED"
+    assert api_client.post(url, json={"status": "DISMISSED"}).status_code == 409
+    missing = api_client.post("/v1/mock/incidents/inc-0/status", json={"status": "DISMISSED"})
+    assert missing.status_code == 404
+    assert api_client.get("/v1/citizen/10").json()["endpoint"] == "/v1/mock/incidents"
 
 
 def test_scenario_scope_and_model_gate(api_client):

@@ -29,6 +29,10 @@ def flatten(value, prefix=""):
             out.update(flatten(v, f"{prefix}.{k}" if prefix else str(k)))
     elif isinstance(value, list) and len(value) == 1:
         out.update(flatten(value[0], prefix))
+    elif isinstance(value, list):
+        for i, item in enumerate(value):
+            name = item.get("group") or item.get("name") if isinstance(item, dict) else None
+            out.update(flatten(item, f"{prefix}.{name if isinstance(name, str) else i}"))
     elif isinstance(value, bool):
         pass
     elif isinstance(value, int | float) and math.isfinite(value):
@@ -56,7 +60,7 @@ def metric(values, spec):
         return (num / den, "/".join(spec["ratio"])) if num is not None and den else (None, None)
     for key in spec["keys"]:
         if key in values:
-            return values[key], key
+            return values[key] * spec.get("scale", 1.0), key
     return None, None
 
 
@@ -86,13 +90,19 @@ def bootstrap(treat, ctrl, resamples, seed, confidence):
     )
 
 
-def compare(contrast, table, plan):
+def compare(contrast, table, plan, keys=None):
     exp = contrast["experiment"]
     t_rows = table.get((exp, contrast["treatment"]), {})
     c_rows = table.get((exp, contrast["control"]), {})
+    keys = keys or {}
+    t_keys = sorted(keys.get((exp, contrast["treatment"]), ()))
+    c_keys = sorted(keys.get((exp, contrast["control"]), ()))
     seeds = sorted(s for s in t_rows if s in c_rows and None not in (t_rows[s], c_rows[s]))
     out = {k: contrast[k] for k in contrast}
     out["n_pairs"] = len(seeds)
+    out["keys"] = {"treatment": t_keys, "control": c_keys}
+    if t_keys and c_keys and t_keys != c_keys:
+        out["definition_check"] = "DEFINITION_CHECK_REQUIRED"
     if len(seeds) < 3:
         out["verdict"] = "INSUFFICIENT_DATA"
         return out
@@ -149,7 +159,7 @@ def analyze(batch, plan, digest):
     latest = {}
     for r in runs:
         latest[(r["experiment"], r["arm"], r["seed"])] = r
-    table, used_keys, per_run = {}, {}, []
+    table, used_keys, per_run, arm_keys = {}, {}, [], {}
     for (exp, arm, seed), r in sorted(latest.items(), key=lambda x: str(x[0])):
         values = run_values(batch, r) if r["state"] == "COMPLETED" else {}
         rec = {
@@ -166,12 +176,16 @@ def analyze(batch, plan, digest):
             table.setdefault((exp, arm), {}).setdefault(name, {})[seed] = value
             if key:
                 used_keys.setdefault(name, set()).add(key)
+                arm_keys.setdefault(name, {}).setdefault((exp, arm), set()).add(key)
         per_run.append(rec)
     by_metric = {}
     for (exp, arm), metrics in table.items():
         for name, seeds in metrics.items():
             by_metric.setdefault(name, {})[(exp, arm)] = seeds
-    contrasts = [compare(c, by_metric.get(c["metric"], {}), plan) for c in plan["contrasts"]]
+    contrasts = [
+        compare(c, by_metric.get(c["metric"], {}), plan, arm_keys.get(c["metric"]))
+        for c in plan["contrasts"]
+    ]
     confirm = [
         c
         for c in contrasts
@@ -230,7 +244,8 @@ def report(result):
             f"{fmt(c.get('treatment_mean'))} | {fmt(c.get('mean_diff'))} {fmt(c.get('diff_ci'))} | "
             f"{fmt(rel * 100 if rel is not None else None)}% "
             f"{fmt([v * 100 for v in rel_ci] if rel_ci else None)} | "
-            f"{fmt(c.get('wilcoxon_p'))} | {fmt(c.get('holm_p'))} | {c['verdict']} |"
+            f"{fmt(c.get('wilcoxon_p'))} | {fmt(c.get('holm_p'))} | {c['verdict']}"
+            f"{' · ' + c['definition_check'] if c.get('definition_check') else ''} |"
         )
     lines += [
         "",

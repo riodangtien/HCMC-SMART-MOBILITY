@@ -2,6 +2,8 @@
 /* Phase 05B Citizen App prototype. All values are DEMO; identity is mock; no real GPS, VNeID or personal data. */
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
+const APP = document.body.dataset.mode === "app";
+const TAB_SCREEN = {home:"c2", route:"c3", alert:"c6", me:"c8"};
 const ICONS = "../design-system/icons/outline/";
 const icon = (name, label = "") => '<img class="icon" src="' + ICONS + name + '.svg" alt="' + label + '" width="24" height="24">';
 const src = (s, text) => '<span class="src-tag" data-src="' + s + '">' + (text || s) + "</span>";
@@ -9,8 +11,8 @@ const sw = (id, label, note, checked = false, extra = "") =>
   '<div class="setting pressed"><div><label for="' + id + '"><b>' + label + "</b></label><small>" + note + '</small></div><input id="' + id + '" type="checkbox" role="switch"' + (checked ? " checked" : "") + extra + "></div>";
 const tabbar = active => '<nav class="tabbar raised" aria-label="Điều hướng ứng dụng">' +
   [["home", "junction", "Trang chủ"], ["route", "detour", "Tuyến"], ["alert", "alert-history", "Cảnh báo"], ["me", "anonymity", "Tôi"]].map(([k, ic, t]) =>
-    '<a href="#" class="tab' + (k === active ? " on" : "") + '"' + (k === active ? ' aria-current="page"' : "") + ">" + icon(ic) + "<span>" + t + "</span></a>").join("") + "</nav>";
-const head = (title, back = true, tag = "") => '<header class="app-head">' + (back ? '<button class="round" type="button" aria-label="Quay lại">‹</button>' : '<span class="round ghost" aria-hidden="true"></span>') +
+    '<a href="#' + TAB_SCREEN[k] + '" class="tab' + (k === active ? " on" : "") + '"' + (k === active ? ' aria-current="page"' : "") + ">" + icon(ic) + "<span>" + t + "</span></a>").join("") + "</nav>";
+const head = (title, back = true, tag = "") => '<header class="app-head">' + (back ? '<button class="round back" type="button" aria-label="Quay lại">‹</button>' : '<span class="round ghost" aria-hidden="true"></span>') +
   "<h2>" + title + '</h2><span class="head-tag">' + tag + "</span></header>";
 
 const miniMap = () => '<svg class="mini-map" viewBox="0 0 320 150" role="img" aria-label="Bản đồ nhỏ giữa nhà và cơ quan, không gian giả lập">' +
@@ -35,7 +37,7 @@ const SCREENS = [
   {id:"c2", title:"Trang chủ", task:"Nhìn nhanh hành trình quen và giờ nên đi", render:() =>
     '<div class="screen-body">' + '<header class="home-head"><div><p class="muted small">Thứ Ba, 15/12</p><h2 class="big-title left">Chào buổi sáng</h2></div><span class="avatar raised">' + icon("guest") + "</span></header>" +
     '<section class="card raised"><div class="card-head"><b>Nhà → Cơ quan</b>' + src("DEMO") + '</div><div class="map-well well">' + miniMap() + '</div><div class="trip-row"><div><small class="muted">Nên đi lúc</small><p class="mono huge">07:40</p></div><div class="right"><small class="muted">Dự kiến</small><p class="mono mid">32 phút</p></div></div><p class="reason">' + icon("forecast") + " Đoạn Điện Biên Phủ thường chậm sau 07:55 (dự báo H15, mạng mô phỏng).</p></section>" +
-    '<div class="shortcuts">' + [["detour", "Tìm tuyến"], ["priority-lane", "Làn ưu tiên"], ["incident-report", "Phản ánh"]].map(([i, t]) => '<button class="shortcut" type="button">' + '<span class="sc-icon pressed">' + icon(i) + "</span>" + t + "</button>").join("") + "</div>" +
+    '<div class="shortcuts">' + [["detour", "Tìm tuyến", "c3"], ["priority-lane", "Làn ưu tiên", "c4"], ["incident-report", "Phản ánh", "c10"]].map(([i, t, to]) => '<a class="shortcut raised" href="#' + to + '">' + '<span class="sc-icon pressed">' + icon(i) + "</span>" + t + "</a>").join("") + "</div>" +
     '<p class="updated muted small">' + icon("clock") + " Cập nhật 07:12 · bản ghi mô phỏng</p></div>" + tabbar("home")},
 
   {id:"c3", title:"Tuyến và giờ đi", task:"So sánh ba loại tuyến và dời giờ đi ±30 phút", render:() =>
@@ -85,7 +87,9 @@ const SCREENS = [
     [["anonymity", "Vị trí ẩn danh", "Mục đích: tình trạng đường · Phạm vi: mạng mô phỏng", true], ["clock", "Lịch trình quen", "Mục đích: gợi ý giờ đi · Lưu trên máy", false], ["consent", "Thuộc tính ưu tiên", "Mục đích: tính điểm chuyến · Theo từng chuyến", false]].map(([i, t, m, on]) =>
       '<div class="data-row raised"><span class="sc-icon pressed">' + icon(i) + "</span><div><b>" + t + "</b><small>" + m + '</small></div><span class="state ' + (on ? "on" : "") + '">' + (on ? "Đang chia sẻ" : "Đã tắt") + "</span>" + (on ? '<button class="small-btn" type="button">Thu hồi</button>' : "") + "</div>").join("") +
     '<section class="card pressed"><div class="card-head"><b>' + icon("access-log") + " Nhật ký truy cập</b>" + src("BLOCKED") + '</div><p class="small">Nhật ký chi tiết chưa có backend. Khi có, mỗi dòng ghi ai đọc, lúc nào, vì sao.</p></section>' +
-    '<section class="card raised danger"><div class="card-head"><b>' + icon("delete-data") + ' Xóa dữ liệu</b></div><p class="small">Xóa lịch trình quen trên máy này (mock). Xóa toàn bộ dữ liệu hiện ' + src("BLOCKED") + '.</p><button class="wide danger-btn" type="button" id="c8-del">Xóa lịch trình quen</button><p class="small" id="c8-out" role="status"></p></section></div>' + tabbar("me")},
+    '<section class="card raised danger"><div class="card-head"><b>' + icon("delete-data") + ' Xóa dữ liệu</b></div><p class="small">Xóa lịch trình quen trên máy này (mock). Xóa toàn bộ dữ liệu hiện ' + src("BLOCKED") + '.</p><button class="wide danger-btn" type="button" id="c8-del">Xóa lịch trình quen</button><p class="small" id="c8-out" role="status"></p></section>' +
+    '<nav class="more" aria-label="Mục khác">' + [["pedestrian-crossing", "Chế độ tiếp cận", "c9"], ["priority-lane", "Điểm chuyến đi (CMS)", "c7"], ["metro", "Hành trình kết hợp", "c5"], ["incident-report", "Phản ánh sự cố", "c10"], ["mock-shield", "Phiên và đồng thuận", "c1"]].map(([i, t, to]) =>
+      '<a class="data-row raised" href="#' + to + '"><span class="sc-icon pressed">' + icon(i) + "</span><div><b>" + t + '</b></div><span aria-hidden="true">›</span></a>').join("") + "</nav></div>" + tabbar("me")},
 
   {id:"c9", title:"Chế độ tiếp cận", task:"Chữ lớn, đọc thành tiếng, tương phản và hỗ trợ", render:() =>
     head("Chế độ tiếp cận") + '<div class="screen-body">' +
@@ -99,10 +103,11 @@ const SCREENS = [
   {id:"c10", title:"Phản ánh", task:"Gửi phản ánh có ảnh, loại sự cố và vị trí", render:() =>
     head("Phản ánh sự cố", true, src("DEFERRED")) + '<div class="screen-body">' +
     '<div class="photo well"><span class="sc-icon raised">' + icon("incident-report") + '</span><b>Thêm ảnh</b><small>Ảnh tổng hợp trong prototype. Mặt người và biển số sẽ được làm mờ trước khi gửi.</small></div>' +
-    '<h3 class="group-title">Loại sự cố</h3><div class="types" role="radiogroup" aria-label="Loại sự cố">' + [["collision", "Va chạm"], ["flood", "Ngập"], ["breakdown", "Xe hỏng"], ["road-closed", "Chắn đường"], ["signal", "Đèn hỏng"], ["construction", "Thi công"]].map(([i, t], k) =>
-      '<button type="button" role="radio" aria-checked="' + (k === 1) + '" class="type' + (k === 1 ? " on" : "") + '">' + icon(i) + "<span>" + t + "</span></button>").join("") + "</div>" +
-    '<div class="loc pressed">' + icon("junction") + '<div><b>Vị trí</b><small>Nút H · không gian giả lập</small></div>' + src("DEMO") + "</div>" +
-    '<button class="primary wide" type="button" disabled aria-describedby="c10-why">Gửi phản ánh</button><p class="small muted" id="c10-why">Tiếp nhận phản ánh đang DEFERRED: chưa có endpoint tạo sự cố trong Phase 04.</p></div>'}
+    '<h3 class="group-title">Loại sự cố</h3><div class="types" role="radiogroup" aria-label="Loại sự cố">' + [["collision", "Va chạm", "minor_crash"], ["flood", "Ngập", "flooding"], ["traffic-congested", "Ùn tắc", "congestion"], ["road-closed", "Chắn đường", "obstruction"], ["signal", "Đèn hỏng", "signal_fault"], ["construction", "Khác", "other"]].map(([i, t, cat], k) =>
+      '<button type="button" role="radio" data-cat="' + cat + '" aria-checked="' + (k === 1) + '" class="type' + (k === 1 ? " on" : "") + '">' + icon(i) + "<span>" + t + "</span></button>").join("") + "</div>" +
+    '<div class="loc pressed">' + icon("junction") + '<div><b>Vị trí</b><small id="c10-loc">Nút H · không gian giả lập</small></div>' + src("DEMO") + "</div>" +
+    '<label class="note-label" for="c10-note"><b>Mô tả ngắn</b><small>Không ghi số điện thoại, email, số giấy tờ.</small></label><textarea id="c10-note" maxlength="280" rows="3"></textarea>' +
+    '<button class="primary wide" id="c10-send" type="button" disabled aria-describedby="c10-why">Gửi phản ánh</button><p class="small muted" id="c10-why" role="status">Mở ứng dụng qua backend (/ui/citizen-app/) để gửi phản ánh mock thật. Phản ánh không được chuyển cho cơ quan nào.</p></div>'}
 ];
 
 function render() {
@@ -111,6 +116,18 @@ function render() {
     '<section class="device-wrap" id="' + s.id + '" aria-labelledby="' + s.id + '-t"><div class="device-cap"><span class="mono id">' + s.id.toUpperCase() + '</span><div><h2 id="' + s.id + '-t">' + s.title + '</h2><p class="muted small">' + s.task + "</p></div></div>" +
     '<div class="device raised"' + (s.dark ? ' data-theme="dark"' : "") + '><div class="status-bar mono" aria-hidden="true"><span>07:12</span><span class="notch"></span><span>5G ▮▮▮</span></div><div class="device-screen">' + s.render() + "</div></div></section>").join("");
   wire();
+  if (APP) route();
+}
+
+/* App mode (app.html): one phone, hash routing between screens, tab bar and back buttons work. */
+function route() {
+  const id = SCREENS.some(x => "#" + x.id === location.hash) ? location.hash.slice(1) : "c1";
+  document.querySelectorAll(".device-wrap").forEach(w => { const on = w.id === id; w.classList.toggle("active", on); w.hidden = !on; });
+  const wrap = $(id), heading = wrap.querySelector(".app-head h2, .big-title");
+  wrap.querySelector(".device-screen").scrollTop = 0;
+  document.title = SCREENS.find(x => x.id === id).title + " · HCMC Smart Mobility";
+  if (heading) { heading.setAttribute("tabindex", "-1"); if (route.started) heading.focus(); }
+  route.started = true;
 }
 
 function c4State() {
@@ -150,6 +167,8 @@ function wire() {
     $("c3-reason").textContent = Number(shift.value) > 10 ? "Đi " + t + ": vào khung ùn tắc, dự kiến thêm 9 phút (DEMO)." : Number(shift.value) < -10 ? "Đi " + t + ": đường thoáng nhưng đến sớm hơn giờ làm (DEMO)." : "Đi " + t + ": ít ùn tắc nhất trong khung đang xem.";
   });
   $("c4-parked").addEventListener("change", c4State);
+  document.querySelectorAll(".back").forEach(b => b.addEventListener("click", () => { if (!APP) return; if (history.length > 1) history.back(); else location.hash = "#c2"; }));
+  if (APP) document.querySelectorAll("#c1 .screen-body > button").forEach(b => b.addEventListener("click", () => { if (root.dataset.live !== "true") location.hash = "#c2"; }));
   $("c8-del").addEventListener("click", () => { $("c8-out").textContent = "Đã xóa lịch trình quen trên máy này (mock). Hiệu lực ngay cho phạm vi lịch trình."; });
   $("c9-large").addEventListener("change", e => { $("large").checked = e.target.checked; root.classList.toggle("large", e.target.checked); });
   $("c9-try").addEventListener("click", speak);
@@ -168,4 +187,5 @@ $("theme").addEventListener("click", () => {
   root.dataset.theme = dark ? "dark" : "light";
   $("theme").setAttribute("aria-pressed", String(dark)); $("theme").textContent = dark ? "Nền sáng" : "Nền tối";
 });
+if (APP) addEventListener("hashchange", route);
 render();

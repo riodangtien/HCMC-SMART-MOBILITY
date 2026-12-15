@@ -101,72 +101,57 @@
     }
   },
   "metrics": {
+    "mean_travel_time_s": {
+      "direction": "lower",
+      "keys": [
+        "kpi-fixture.kpi.mean_completed_travel_s",
+        "kpi.duration_mean_s",
+        "kpi.mean_actual_travel_s",
+        "kpi-routing.mean_completed_s"
+      ]
+    },
     "person_delay_person_s": {
       "direction": "lower",
       "keys": [
-        "kpi.person_delay_all_lower_bound_person_s",
-        "kpi-fixture.person_delay_all_lower_bound_person_s",
-        "kpi-routing.person_delay_all_lower_bound_person_s",
-        "kpi.person_delay_person_s",
-        "kpi-fixture.person_delay_person_s",
-        "kpi-routing.person_delay_person_s",
-        "summary.person_delay_person_s"
+        "kpi-fixture.kpi.person_delay_all_lower_bound_person_s",
+        "kpi-routing.person_delay_s",
+        "kpi.person_delay_lower_bound_s"
       ]
     },
     "vehicle_delay_s": {
       "direction": "lower",
       "keys": [
-        "kpi.vehicle_delay_all_lower_bound_s",
-        "kpi-fixture.vehicle_delay_all_lower_bound_s",
-        "kpi-routing.vehicle_delay_all_lower_bound_s",
-        "kpi.vehicle_delay_s",
-        "kpi-fixture.vehicle_delay_s",
-        "kpi-routing.vehicle_delay_s",
-        "summary.vehicle_delay_s"
+        "kpi-fixture.kpi.vehicle_delay_all_lower_bound_s",
+        "kpi.total_time_loss_s",
+        "kpi-routing.vehicle_delay_s"
       ]
     },
-    "mean_travel_time_s": {
-      "direction": "lower",
+    "network_speed_kmh": {
+      "direction": "higher",
+      "scale": 3.6,
       "keys": [
-        "kpi.mean_travel_time_s",
-        "kpi-fixture.mean_travel_time_s",
-        "kpi-routing.mean_travel_time_s",
-        "kpi.travel_time_mean_s",
-        "kpi-fixture.travel_time_mean_s",
-        "kpi-routing.travel_time_mean_s",
-        "kpi.mean_duration_s",
-        "kpi-fixture.mean_duration_s",
-        "kpi-routing.mean_duration_s"
+        "kpi-fixture.kpi.network_speed_proxy_mps",
+        "kpi.network_speed_mps",
+        "kpi-routing.network_speed_mps"
       ]
     },
     "completed_fraction": {
       "direction": "higher",
-      "ratio": [
-        "summary.completed",
-        "summary.scheduled"
+      "keys": [
+        "kpi-fixture.kpi.completion_rate",
+        "kpi.completion_rate",
+        "kpi-routing.completion_rate"
       ]
     },
     "nonpriority_person_delay_p95_s": {
       "direction": "lower",
       "keys": [
         "group-kpis.non_priority.person_delay_p95_s",
-        "group-kpis.groups.non_priority.person_delay_p95_s",
-        "group-kpis.non-priority.person_delay_p95_s"
-      ]
-    },
-    "network_speed_kmh": {
-      "direction": "higher",
-      "keys": [
-        "kpi.network_speed_kmh",
-        "kpi-fixture.network_speed_kmh",
-        "kpi-routing.network_speed_kmh",
-        "kpi.space_mean_speed_kmh",
-        "kpi-fixture.space_mean_speed_kmh",
-        "kpi-routing.space_mean_speed_kmh"
+        "group-kpis.groups.non_priority.person_delay_p95_s"
       ]
     }
   },
-  "metric_rule": "Each metric takes the first key present in the run's artifacts. Run the pilot, list the real keys with analyze --list-keys, and fix this list before FROZEN.",
+  "metric_rule": "Each metric takes the first key present in the run's artifacts (mapping fixed from pilot 96901-96902, 2026-12-15). When treatment and control resolve to different keys the contrast is flagged DEFINITION_CHECK_REQUIRED. vehicle_delay_s on V2 S0/S1-SINGLE is SUMO total_time_loss_s, a different definition from kpi-routing.vehicle_delay_s. The H5 key needs the group-kpis artifact layout; until it resolves H5 stays INSUFFICIENT_DATA.",
   "contrasts": [
     {
       "id": "H1-FIXTURE-S3",
@@ -222,7 +207,8 @@
       "metric": "person_delay_person_s",
       "test": "superiority",
       "min_relative_effect": 0.0,
-      "confirmatory": false
+      "confirmatory": false,
+      "note": "Pilot: S3-DPLA-OFF equals S2-FIXTURE on every KPI (CMS alone has no traffic effect), so this contrast isolates DPLA."
     },
     {
       "id": "S1-V2",
@@ -241,7 +227,7 @@
       "experiment": "v2",
       "treatment": "S2-DEPARTURE-PILOT",
       "control": "S0",
-      "metric": "person_delay_person_s",
+      "metric": "mean_travel_time_s",
       "test": "superiority",
       "min_relative_effect": 0.0,
       "confirmatory": false

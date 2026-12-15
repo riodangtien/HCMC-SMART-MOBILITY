@@ -183,3 +183,30 @@ html.large .device-screen,html.large .status-bar{width:100%}
 .live-form label{display:grid;gap:4px}
 .live-form select{min-height:44px;font-size:.82rem}
 #c9-try{margin-top:8px;min-height:44px}
+
+/* Phase 05C: navigable app mode (app.html) and incident form */
+a.shortcut,.more a.data-row{text-decoration:none;color:inherit}
+.more{display:grid;gap:10px;margin-top:6px}
+.note-label{display:grid;gap:2px}
+.note-label small{color:var(--muted);font-size:.76rem}
+#c10 textarea{width:100%;box-sizing:border-box;border-radius:16px;padding:10px 12px;font:inherit;color:var(--ink);background:var(--recessed);border:1px solid var(--controlBorder);box-shadow:var(--shadow-well);resize:vertical}
+#c10 textarea:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+#c10-loc select{max-width:100%}
+.reports{margin:0;padding-left:1.1rem;display:grid;gap:6px;font-size:.84rem}
+.reports small{display:block;color:var(--muted)}
+body[data-mode="app"]{margin:0;padding:12px;min-height:100dvh;box-sizing:border-box}
+body[data-mode="app"] .app-bar{display:flex;gap:.6rem;align-items:flex-start;justify-content:center;flex-wrap:wrap;margin:0 auto 12px;max-width:410px}
+.app-tools{font-size:.85rem}
+.app-tools[open]{display:grid;gap:.5rem;padding:.8rem;border-radius:18px;background:var(--raised);box-shadow:var(--shadow-control)}
+.app-tools summary{cursor:pointer;min-height:40px;display:flex;align-items:center}
+body[data-mode="app"] .screens{display:block;margin:0}
+body[data-mode="app"] .device-wrap{margin:0 auto}
+body[data-mode="app"] .device-cap{display:none}
+@media (max-width:480px){
+  body[data-mode="app"]{padding:0}
+  body[data-mode="app"] .app-bar{margin:0;padding:6px 10px}
+  body[data-mode="app"] .device-wrap,body[data-mode="app"] .device{width:100%}
+  body[data-mode="app"] .device{height:auto;min-height:calc(100dvh - 52px);border-radius:0;padding:0;box-shadow:none}
+  body[data-mode="app"] .status-bar{display:none}
+  body[data-mode="app"] .device-screen{width:100%;height:calc(100dvh - 52px);border-radius:0}
+}

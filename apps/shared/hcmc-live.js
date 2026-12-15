@@ -114,6 +114,9 @@ window.HCMCLive = (() => {
     revoke: () => post("/v1/mock/consents/revoke"),
     logout: () => post("/v1/mock/session/logout"),
     routing: body => post("/v1/routing", body),
-    departures: body => post("/v1/departures", body)
+    departures: body => post("/v1/departures", body),
+    incidents: (status, limit = 30) => get("/v1/mock/incidents?limit=" + limit + (status ? "&status=" + status : "")),
+    report: body => post("/v1/mock/incidents", body),
+    setIncident: (id, status) => post("/v1/mock/incidents/" + encodeURIComponent(id) + "/status", {status})
   };
 })();

@@ -204,7 +204,9 @@ async function refreshRuns(select) {
 
 async function initLive() {
   if (!(await API.online())) return;
+  LIVE.online = true;
   document.getElementById("live-bar").hidden = false;
+  if ((location.hash.slice(1) || "d1") === "d3") incidentsPanel();
   try {
     const r = await API.ready();
     setConn("Backend " + r.status + " · SUMO " + (r.checks.sumo ? "có" : "thiếu") + " · mạng V2 " + (r.checks.v2_network ? "có" : "thiếu"), r.status === "READY" ? "LIVE SIMULATION" : "UNAVAILABLE");
@@ -230,6 +232,45 @@ async function initLive() {
   });
 }
 
+const CATEGORY = {congestion:"Ùn tắc", minor_crash:"Va chạm nhẹ", flooding:"Ngập", signal_fault:"Đèn hỏng", obstruction:"Chắn đường", other:"Khác"};
+let incidentTimer = null, incidentHtml = null, incidentAt = 0;
+async function incidentsPanel(force) {
+  clearTimeout(incidentTimer);
+  if ((location.hash.slice(1) || "d1") !== "d3") return;
+  const view = document.getElementById("view");
+  let box = document.getElementById("incidents");
+  if (!box) {
+    const grid = view.querySelector(".grid") || view;
+    grid.insertAdjacentHTML("beforeend", panel("Phản ánh từ người dân", '<div id="incidents">' + empty("Đang tải /v1/mock/incidents", "") + "</div>",
+      {src: srcTag("LIVE SIMULATION", "API thật · MOCK"), cls:"span-2", sub:"Gửi từ Citizen App C10 bằng phiên mock. Không chuyển cho cơ quan nào."}));
+    box = document.getElementById("incidents");
+    box.addEventListener("click", async e => {
+      const b = e.target.closest("button[data-id]");
+      if (!b) return;
+      b.disabled = true;
+      try { await API.setIncident(b.dataset.id, b.dataset.status); } catch (err) { b.textContent = err.code; }
+      incidentsPanel(true);
+    });
+  }
+  if (!force && incidentHtml && Date.now() - incidentAt < 8000) {
+    box.innerHTML = incidentHtml;
+    incidentTimer = setTimeout(() => incidentsPanel(true), 8000 - (Date.now() - incidentAt));
+    return;
+  }
+  incidentAt = Date.now();
+  try {
+    const r = await API.incidents();
+    box.innerHTML = r.incidents.length
+      ? '<div class="table-well well"><table><thead><tr><th>Lúc</th><th>Loại</th><th>Vị trí</th><th>Ghi chú</th><th>Người gửi</th><th>Trạng thái</th><th></th></tr></thead><tbody>' +
+        r.incidents.map(x => "<tr><td class='mono'>" + new Date(x.created_utc_s * 1000).toLocaleTimeString("vi-VN") + "</td><td><b>" + esc(CATEGORY[x.category] || x.category) + "</b></td><td class='mono'>" + esc(x.edge_id || "—") +
+          "</td><td>" + esc(x.note || "—") + "</td><td class='mono'>" + esc(x.alias) + "</td><td>" + esc(x.status) + "</td><td>" +
+          (x.status === "RECEIVED" ? '<button type="button" data-id="' + esc(x.incident_id) + '" data-status="ACKNOWLEDGED">Tiếp nhận</button> <button type="button" data-id="' + esc(x.incident_id) + '" data-status="DISMISSED">Bỏ qua</button>' : "") + "</td></tr>").join("") + "</tbody></table></div>"
+      : empty("Chưa có phản ánh", "Gửi thử từ Citizen App, màn hình C10");
+  } catch (err) { box.innerHTML = empty("Không đọc được phản ánh", err.code); }
+  incidentHtml = box.innerHTML;
+  incidentTimer = setTimeout(() => incidentsPanel(true), 10000);
+}
+
 window.liveView = id => LIVE.active && LV[id] ? LV[id]() : null;
-window.liveAfter = id => { if (LIVE.active) afterRender(id); };
+window.liveAfter = id => { if (LIVE.active) afterRender(id); if (LIVE.online && id === "d3") incidentsPanel(); };
 initLive();

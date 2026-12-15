@@ -26,6 +26,8 @@ from services.backend.dto import (
     ConsentInput,
     DepartureInput,
     ForecastInput,
+    IncidentInput,
+    IncidentStatusInput,
     RouteInput,
     RunInput,
     RunStatus,
@@ -34,6 +36,7 @@ from services.backend.dto import (
 from services.backend.evidence import Evidence, public_manifest
 from services.backend.fs import child
 from services.backend.identity import SESSION_COOKIE, Identity
+from services.backend.incidents import Incidents
 from services.backend.jobs import Jobs, last_event
 from services.backend.security import LocalGuard
 from services.backend.store import TERMINAL, ServiceError, Store
@@ -68,6 +71,7 @@ def create_app(settings=None):
     s = settings or Settings.load()
     store, domain = Store(s.db), Domain(s)
     jobs, identity = Jobs(s, store), Identity(store)
+    incidents = Incidents(store)
     evidence = Evidence(s, store, domain)
     ws_slots = asyncio.Semaphore(s.max_subscribers)
 
@@ -442,6 +446,28 @@ def create_app(settings=None):
         response.delete_cookie(SESSION_COOKIE, path="/v1")
         return result
 
+    @api.post("/v1/mock/incidents", status_code=201)
+    def incident_create(q: IncidentInput, request: Request) -> dict:
+        session = identity.access(request.cookies.get(SESSION_COOKIE))
+        if session["mode"] != "MOCK":
+            raise ServiceError("MOCK_SESSION_REQUIRED", 401)
+        return incidents.create(session["alias"], q)
+
+    @api.get("/v1/mock/incidents")
+    def incident_list(
+        limit: Limit = 50,
+        status: Annotated[str | None, Query(pattern="^(RECEIVED|ACKNOWLEDGED|DISMISSED)$")] = None,
+    ) -> dict:
+        return {
+            "data_class": "MOCK",
+            "dispatch": "NONE: reports stay inside the local prototype",
+            "incidents": incidents.list(limit, status),
+        }
+
+    @api.post("/v1/mock/incidents/{incident_id}/status")
+    def incident_status(incident_id: str, q: IncidentStatusInput) -> dict:
+        return incidents.set_status(incident_id, q.status)
+
     @api.get("/v1/research/cms/policies")
     def cms_policies() -> dict:
         return {
@@ -586,7 +612,7 @@ def create_app(settings=None):
             7: ("DEGRADED", "/v1/research/cms", "RESEARCH_AGGREGATE_ONLY"),
             8: ("AVAILABLE", "/v1/mock/consents/revoke", None),
             9: ("AVAILABLE", None, "UI_CLIENT_DESIGN_PENDING"),
-            10: ("UNAVAILABLE", None, "MOCK_INCIDENT_SUBMISSION_DEFERRED"),
+            10: ("DEGRADED", "/v1/mock/incidents", "MOCK_ONLY_NOT_DISPATCHED"),
         }
         if screen not in descriptions:
             raise ServiceError("SCREEN_NOT_FOUND", 404)

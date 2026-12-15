@@ -57,20 +57,26 @@ def write_ledger(folder, plan, digest, effect):
                 tt = base * factor + rng.normal(0, 5)
                 d = folder / "runs" / exp / arm / str(seed)
                 d.mkdir(parents=True)
-                (d / "kpi.json").write_text(
-                    json.dumps(
-                        [
-                            {
-                                "mean_travel_time_s": tt,
-                                "person_delay_all_lower_bound_person_s": tt * 2,
-                                "vehicle_delay_all_lower_bound_s": tt * 1.5,
-                            }
-                        ]
-                    )
+                kpi = {
+                    "mean_completed_travel_s": tt,
+                    "person_delay_all_lower_bound_person_s": tt * 2,
+                    "vehicle_delay_all_lower_bound_s": tt * 1.5,
+                    "network_speed_proxy_mps": 10.0,
+                }
+                name = "kpi-fixture" if exp == "fixture" else "kpi"
+                if exp == "v2":
+                    kpi = {"duration_mean_s": tt, "network_speed_mps": 10.0}
+                    if arm == "S2-ROUTING-PILOT":
+                        name, kpi = "kpi-routing", {"mean_completed_s": tt}
+                (d / f"{name}.json").write_text(
+                    json.dumps({"kpi": kpi} if exp == "fixture" else kpi)
                 )
-                (d / "group-kpis.json").write_text(
-                    json.dumps({"non_priority": {"person_delay_p95_s": 300 + rng.normal(0, 3)}})
-                )
+                p95 = 300 + rng.normal(0, 3)
+                groups = [
+                    {"group": "non_priority", "person_delay_p95_s": p95},
+                    {"group": "priority"},
+                ]
+                (d / "group-kpis.json").write_text(json.dumps({"groups": groups}))
                 rows.append(
                     {
                         "type": "run",
@@ -101,6 +107,9 @@ def test_analysis_detects_planted_effect(tmp_path):
     assert c["H1-FIXTURE-S3"]["relative_change"] == pytest.approx(-0.2, abs=0.02)
     assert c["H1-FIXTURE-S3"]["holm_p"] >= c["H1-FIXTURE-S3"]["wilcoxon_p"]
     assert c["H5-FIXTURE-S3-S2"]["verdict"] == "SUPPORTED"
+    assert c["H2-FIXTURE-S3"]["control_mean"] == pytest.approx(36.0)  # 10 m/s x 3.6
+    assert c["H1-V2-S2R"]["definition_check"] == "DEFINITION_CHECK_REQUIRED"
+    assert "definition_check" not in c["H1-FIXTURE-S3"]
     assert result["evidence_label"] == "EXPLORATORY"  # plan not FROZEN
     assert "SIMULATED" in analysis.report(result)
 

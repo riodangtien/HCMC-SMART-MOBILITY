@@ -10,6 +10,9 @@
   const min = s => s == null ? "—" : (s / 60).toLocaleString("vi-VN", {maximumFractionDigits:1}) + " phút";
   const err = e => tag("UNAVAILABLE", esc(e.code || e.message));
   const ctx = {};
+  const APP_MODE = document.body.dataset.mode === "app";
+  const CATEGORY = {congestion:"Ùn tắc", minor_crash:"Va chạm nhẹ", flooding:"Ngập", signal_fault:"Đèn hỏng", obstruction:"Chắn đường", other:"Khác"};
+  const STATUS = {RECEIVED:"Đã nhận", ACKNOWLEDGED:"Đã tiếp nhận", DISMISSED:"Đã bỏ qua"};
 
   function card(screen, title, src) {
     const body = document.querySelector("#" + screen + " .screen-body");
@@ -43,10 +46,15 @@
         await API.login(900);
         const scopes = [["c1-trip", "schedule"], ["c1-attr", "priority"], ["c1-loc", "accessibility"]].filter(([id]) => document.getElementById(id).checked).map(x => x[1]);
         if (scopes.length) await API.consent(scopes, 300);
-        await sessionView(el); refreshPrivacy();
+        await sessionView(el); refreshPrivacy(); refreshReports();
+        if (APP_MODE) location.hash = "#c2";
       } catch (e) { el.innerHTML = err(e); }
     };
-    guest.onclick = async () => { try { await API.logout(); } catch { /* already guest */ } await sessionView(el); refreshPrivacy(); };
+    guest.onclick = async () => {
+      try { await API.logout(); } catch { /* already guest */ }
+      await sessionView(el); refreshPrivacy(); refreshReports();
+      if (APP_MODE) location.hash = "#c2";
+    };
     document.querySelector('label[for="c1-loc"] b').textContent = "Nhu cầu tiếp cận";
     document.querySelector('label[for="c1-loc"]').nextElementSibling.textContent = "Scope accessibility: chỉ gửi nhãn tối giản. Không thu GPS thật.";
     document.getElementById("c1-loc").checked = false;
@@ -135,10 +143,51 @@
     }
   }
 
+  async function refreshReports() {
+    const el = document.querySelector("#c10 .live-body");
+    if (!el) return;
+    const [s, r] = await Promise.all([API.session(), API.incidents()]);
+    const mine = s.mode === "MOCK" ? r.incidents.filter(x => x.alias === s.alias) : [];
+    el.innerHTML = s.mode !== "MOCK"
+      ? '<p class="small">Cần phiên mock để gửi. <a href="#c1">Đăng nhập ở C1</a>.</p>'
+      : mine.length
+        ? '<ol class="reports">' + mine.slice(0, 5).map(x => "<li><b>" + esc(CATEGORY[x.category] || x.category) + "</b> · " + esc(x.edge_id || "không rõ vị trí") + " · <span class='state on'>" + esc(STATUS[x.status] || x.status) + "</span><small class='mono'>" + esc(x.incident_id) + " · " + new Date(x.created_utc_s * 1000).toLocaleTimeString("vi-VN") + "</small></li>").join("") + "</ol>"
+        : '<p class="small">Phiên <b class="mono">' + esc(s.alias) + "</b> chưa gửi phản ánh nào.</p>";
+  }
+
   async function c10() {
-    const el = card("c10", "Hợp đồng API thật", tag("DEFERRED"));
-    const r = await API.citizen(10);
-    el.innerHTML = '<p class="small">/v1/citizen/10: <b>' + esc(r.state) + "</b> · " + esc(r.reason) + "</p>";
+    card("c10", "Phản ánh của bạn (/v1/mock/incidents)", tag("LIVE SIMULATION", "API thật · MOCK"));
+    const send = document.getElementById("c10-send"), why = document.getElementById("c10-why"), loc = document.getElementById("c10-loc");
+    let network = null;
+    for (const n of ["van-thanh-v2", "dpla-lab-v1"]) {
+      try {
+        const geo = await API.map(n);
+        const ids = geo.features.map(f => f.id).filter(id => !id.startsWith(":"));
+        const step = Math.max(1, Math.floor(ids.length / 40));
+        loc.innerHTML = '<select id="c10-edge" aria-label="Đoạn đường">' + ids.filter((_, i) => i % step === 0).map(id => "<option>" + esc(id) + "</option>").join("") + "</select> · " + esc(n);
+        network = n;
+        loc.closest(".loc").querySelector(".src-tag")?.replaceWith(Object.assign(document.createElement("span"), {className: "src-tag", textContent: "Mạng thật"}));
+        break;
+      } catch { /* try next network */ }
+    }
+    if (!network) loc.textContent = "Mạng chưa có trên máy này · gửi không kèm vị trí";
+    send.disabled = false;
+    why.textContent = "Phản ánh lưu trong backend cục bộ, hiện trên Dashboard D3. Không chuyển cho cơ quan nào.";
+    send.onclick = async () => {
+      const cat = document.querySelector("#c10 .type.on")?.dataset.cat || "other";
+      const edge = document.getElementById("c10-edge")?.value || null;
+      send.disabled = true;
+      try {
+        const r = await API.report({category: cat, network_id: network, edge_id: edge, note: document.getElementById("c10-note").value});
+        why.textContent = "Đã gửi " + r.incident_id + " lúc " + new Date(r.created_utc_s * 1000).toLocaleTimeString("vi-VN") + ". Trạng thái: " + (STATUS[r.status] || r.status) + ".";
+        document.getElementById("c10-note").value = "";
+      } catch (e) {
+        why.textContent = e.code === "MOCK_SESSION_REQUIRED" ? "Cần phiên mock: mở C1 và bấm Tiếp tục." : e.code === "PII_NOT_ALLOWED" ? "Mô tả có vẻ chứa số điện thoại, email hoặc số giấy tờ. Hãy xóa rồi gửi lại." : "Không gửi được: " + (e.code || e.message);
+      }
+      send.disabled = false;
+      refreshReports();
+    };
+    await refreshReports();
   }
 
   async function run(name, fn) {
@@ -153,6 +202,7 @@
     document.documentElement.dataset.live = "true";
     const badge = document.getElementById("live-state");
     if (badge) { badge.hidden = false; badge.textContent = "Đã nối backend thật · 127.0.0.1"; }
+    addEventListener("hashchange", () => { if (location.hash === "#c10") refreshReports().catch(() => {}); });
     [["c1", c1], ["c2", c2], ["c3", c3], ["c4", c4], ["c6", c6], ["c7", c7], ["c8", refreshPrivacy], ["c10", c10]].forEach(([n, f]) => run(n, f));
   });
 })();
