@@ -74,7 +74,7 @@ Thiếu artifact (mạng V2, mô hình, outputs lịch sử) thì panel hiện m
 | Bảy trạng thái dữ liệu trên Dashboard, khóa C4 khi di chuyển/chưa dừng | Hoạt động đúng | VERIFIED IN TEST |
 | `pytest tests/test_phase04.py` trên cloud (gồm `test_product_ui_is_served_same_origin`: phục vụ /ui, header bảo mật, chặn `..`) | 31 pass, 3 skip vì thiếu evidence V2 | VERIFIED IN TEST |
 | Chế độ LIVE trên cloud, backend NOT_READY (có SUMO, thiếu mạng/mô hình) | Phiên mock tạo thật, lỗi thiếu artifact hiển thị đúng mã, không lỗi JS | VERIFIED IN TEST |
-| Chạy SUMO đầy đủ với mạng V2 trên máy Windows | Chưa chạy | NOT VERIFIED |
+| Máy Windows có artifact thật: pytest toàn bộ, backend READY, 4 lượt SUMO (S2-ROUTING-PILOT, S0, S3-FIXTURE, S1-SINGLE khởi chạy từ Dashboard), what-if S2/S0 | 230 pass; các run COMPLETED, replay có checksum | VERIFIED IN TEST |
 | Trình đọc màn hình, thiết bị thật, thử với người dùng | Chưa làm | NOT VERIFIED |
 
 ## Giới hạn và bước sau
