@@ -29,7 +29,8 @@ from services.unified.common import ROOT
 PORTAL = "https://giaothong.hochiminhcity.gov.vn/"
 LIST_URL = PORTAL + "ajaxpro/VDMS.Web.Library.AJAX.FolderAjax,VDMS.Web.Library.ashx"
 SNAPSHOT = "http://giaothong.hochiminhcity.gov.vn:8007/Render/CameraHandler.ashx"
-HOSTS = {"giaothong.hochiminhcity.gov.vn"}
+# the portal itself, and the snapshot host its own list points to (SnapshotUrl)
+HOSTS = {"giaothong.hochiminhcity.gov.vn", "camera.thongtingiaothong.vn"}
 SOURCE = "Sở Xây dựng TP.HCM · giaothong.hochiminhcity.gov.vn"
 # Van Thanh study area (Điện Biên Phủ, Xô Viết Nghệ Tĩnh, Nguyễn Hữu Cảnh), WGS84
 CENTER = (10.8008, 106.7165)
@@ -308,7 +309,13 @@ class PublicCameras:
                     self.list_error = exc.code
                 except OSError:
                     self.list_error = "CAMERA_PORTAL_UNREACHABLE"
-        public = [{k: v for k, v in c.items() if k != "snapshot_url"} for c in self.cameras]
+        # portal_image_url lets the viewer's browser load the image itself, as the portal page
+        # does, when the backend proxy is refused
+        public = [
+            {k: v for k, v in c.items() if k != "snapshot_url"}
+            | {"portal_image_url": self.image_url(c)}
+            for c in self.cameras
+        ]
         return {
             "status": "AVAILABLE" if public else "UNAVAILABLE",
             "reason": self.list_error or (None if public else "NO_PUBLIC_CAMERA_NEAR_VAN_THANH"),
@@ -321,6 +328,14 @@ class PublicCameras:
             "listed_at_utc_s": int(self.listed_at) or None,
             "cameras": public,
         }
+
+    @staticmethod
+    def image_url(cam):
+        url = cam.get("snapshot_url") or ""
+        if urllib.parse.urlsplit(url).hostname in HOSTS:
+            return url
+        query = urllib.parse.urlencode({"id": cam["camera_id"], "bg": "black", "w": 300, "h": 200})
+        return SNAPSHOT + "?" + query
 
     def snapshot(self, camera_id):
         if not self.enabled:
@@ -335,13 +350,7 @@ class PublicCameras:
             failed = self.failures.get(camera_id)
             if failed and time.time() < failed[0]:
                 raise ServiceError(failed[1], 502)
-            url = cam.get("snapshot_url") or ""
-            if urllib.parse.urlsplit(url).hostname not in HOSTS:
-                url = (
-                    SNAPSHOT
-                    + "?"
-                    + urllib.parse.urlencode({"id": camera_id, "bg": "black", "w": 300, "h": 200})
-                )
+            url = self.image_url(cam)
             sep = "&" if "?" in url else "?"
             try:
                 status, ctype, data = self.http.request(

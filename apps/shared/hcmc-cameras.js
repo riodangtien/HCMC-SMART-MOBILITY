@@ -24,22 +24,26 @@
     }
     const cams = r.cameras.slice(0, opts.max || 8);
     el.innerHTML = '<div class="cam-grid">' + cams.map(c =>
-      '<figure class="cam pressed"><img alt="Ảnh camera ' + esc(c.name) + '" data-cam="' + esc(c.camera_id) + '" width="300" height="200" loading="lazy">' +
+      '<figure class="cam pressed"><img alt="Ảnh camera ' + esc(c.name) + '" data-cam="' + esc(c.camera_id) + '" data-portal="' + esc(c.portal_image_url || "") + '" width="300" height="200" loading="lazy" referrerpolicy="no-referrer">' +
       "<figcaption><b>" + esc(c.name) + "</b><small>" + (c.distance_m != null ? c.distance_m.toLocaleString("vi-VN") + " m từ Văn Thánh" : "theo tên đường khu Văn Thánh") + (c.district ? " · " + esc(c.district) : "") +
       ' · <span class="cam-time">đang tải</span></small></figcaption></figure>').join("") + "</div>" +
-      '<p class="small muted">Ảnh công khai của ' + esc(r.source) + ", làm mới mỗi " + r.refresh_s + " s." + (cams.some(c => c.distance_m == null) ? " Trang nguồn không công bố tọa độ nên camera được chọn theo tên và quận, có rà soát tay." : "") + " Chỉ hiển thị: không lưu, không dùng để tính KPI hay huấn luyện. Ảnh có thể có người và biển số.</p>";
+      '<p class="small muted">Ảnh công khai của ' + esc(r.source) + " (qua backend, hoặc trình duyệt tải thẳng từ trang nguồn khi backend bị từ chối), làm mới mỗi " + r.refresh_s + " s." + (cams.some(c => c.distance_m == null) ? " Trang nguồn không công bố tọa độ nên camera được chọn theo tên và quận, có rà soát tay." : "") + " Chỉ hiển thị: không lưu, không dùng để tính KPI hay huấn luyện. Ảnh có thể có người và biển số.</p>";
+    const load = (img, direct) => {
+      const fig = img.closest("figure"), next = new Image();
+      next.onload = () => { img.src = next.src; fig.classList.remove("cam-off"); fig.querySelector(".cam-time").textContent = new Date().toLocaleTimeString("vi-VN") + (direct ? " · tải thẳng" : ""); };
+      next.onerror = () => {
+        // backend proxy refused: let this browser load the portal image itself, as the portal page does
+        if (!direct && img.dataset.portal) { img.dataset.via = "portal"; load(img, true); return; }
+        fig.classList.add("cam-off");
+        fig.querySelector(".cam-time").textContent = "ảnh tạm không tải được";
+      };
+      next.referrerPolicy = "no-referrer";
+      next.src = direct ? img.dataset.portal + (img.dataset.portal.includes("?") ? "&" : "?") + "t=" + Date.now()
+        : "/v1/cameras/" + encodeURIComponent(img.dataset.cam) + "/snapshot?t=" + Date.now();
+    };
     const refresh = () => {
       if (!el.isConnected) { clearInterval(timer); return; }
-      el.querySelectorAll("img[data-cam]").forEach(img => {
-        const next = new Image();
-        next.onload = () => { img.src = next.src; img.closest("figure").classList.remove("cam-off"); img.closest("figure").querySelector(".cam-time").textContent = new Date().toLocaleTimeString("vi-VN"); };
-        next.onerror = () => {
-          const fig = img.closest("figure");
-          fig.classList.add("cam-off");
-          fig.querySelector(".cam-time").textContent = "ảnh tạm không tải được";
-        };
-        next.src = "/v1/cameras/" + encodeURIComponent(img.dataset.cam) + "/snapshot?t=" + Date.now();
-      });
+      el.querySelectorAll("img[data-cam]").forEach(img => load(img, img.dataset.via === "portal"));
     };
     const timer = setInterval(refresh, r.refresh_s * 1000);
     refresh();
