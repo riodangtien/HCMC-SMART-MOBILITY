@@ -451,6 +451,11 @@ def create_app(settings=None):
         session = identity.access(request.cookies.get(SESSION_COOKIE))
         if session["mode"] != "MOCK":
             raise ServiceError("MOCK_SESSION_REQUIRED", 401)
+        if q.edge_id is not None:
+            if q.network_id is None:
+                raise ServiceError("EDGE_REQUIRES_NETWORK", 422)
+            if not domain.has_edge(q.network_id, q.edge_id):
+                raise ServiceError("EDGE_NOT_IN_NETWORK", 422)
         return incidents.create(session["alias"], q)
 
     @api.get("/v1/mock/incidents")

@@ -105,7 +105,7 @@ function d3() {
     panel("Strip map trục 48 đoạn", '<div class="strip well"><div class="lane-label">Làn 1</div><div class="lane">' + cells.replace(/ on/g, "") + '</div><div class="lane-label">Làn 2</div><div class="lane">' + cells.replace(/ on/g, "") + '</div><div class="lane-label prio">Làn ưu tiên</div><div class="lane priority">' + cells + '</div><div class="scale mono"><span>1</span><span>12</span><span>24</span><span>36</span><span>48</span></div></div><p class="sub">Đoạn ' + d.activeFrom + "–" + d.activeTo + " đang dành cho xe ưu tiên. Nhịp sọc tím giúp đọc được cả khi không phân biệt màu.</p>", {src: srcTag("DEMO", "DPLA fixture · tổng hợp") + srcTag("BLOCKED", "Văn Thánh BLOCKED"), cls:"span-2", sub:d.corridor}) +
     panel("Đếm ngược", '<div class="countdown raised"><span class="mono big">' + d.countdown + '</span><small>giây đến khi trả làn</small></div>', {src: srcTag("DEMO")}) +
     panel("Dự báo và tỷ lệ", '<div class="duo"><div class="mini raised"><small>V/C dự báo H15</small><span class="mono mid">' + d.vcForecast + '</span></div><div class="mini raised"><small>Tỷ lệ thời gian ưu tiên</small><span class="mono mid">' + d.ratio + "</span></div></div>", {src: srcTag("DEMO")}) +
-    panel("Nhật ký quyết định", '<div class="table-well well"><table><thead><tr><th>Thời điểm</th><th>Sự kiện</th><th>Lý do</th></tr></thead><tbody>' + log + "</tbody></table></div>", {src: srcTag("RECORDED REPLAY"), cls:"span-2"}) +
+    panel("Nhật ký quyết định", '<div class="table-well well"><table><thead><tr><th>Thời điểm</th><th>Sự kiện</th><th>Lý do</th></tr></thead><tbody>' + log + "</tbody></table></div>", {src: srcTag("DEMO"), cls:"span-2"}) +
     "</div>";
 }
 

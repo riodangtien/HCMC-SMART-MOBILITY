@@ -74,8 +74,9 @@ def test_citizen_incident_reaches_dashboard(server):
         assert visible(app) == ["c1"]
 
         app.click("#c1 .screen-body > button.primary")
-        app.wait_for_function("location.hash === '#c2'")
+        app.wait_for_function("!document.getElementById('c2').hidden")
         app.click('#c2 a.shortcut[href="#c10"]')
+        app.wait_for_function("!document.getElementById('c10').hidden")
         app.wait_for_function("!document.getElementById('c10-send').disabled")
         assert visible(app) == ["c10"]
 

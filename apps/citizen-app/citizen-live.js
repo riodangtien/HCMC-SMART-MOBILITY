@@ -164,9 +164,9 @@
         const geo = await API.map(n);
         const ids = geo.features.map(f => f.id).filter(id => !id.startsWith(":"));
         const step = Math.max(1, Math.floor(ids.length / 40));
-        loc.innerHTML = '<select id="c10-edge" aria-label="Đoạn đường">' + ids.filter((_, i) => i % step === 0).map(id => "<option>" + esc(id) + "</option>").join("") + "</select> · " + esc(n);
+        loc.innerHTML = '<select id="c10-edge" aria-label="Đoạn đường">' + ids.filter((_, i) => i % step === 0).map(id => "<option>" + esc(id) + "</option>").join("") + "</select><span class='net mono'>" + esc(n) + "</span>";
         network = n;
-        loc.closest(".loc").querySelector(".src-tag")?.replaceWith(Object.assign(document.createElement("span"), {className: "src-tag", textContent: "Mạng thật"}));
+        loc.closest(".loc").querySelector(".src-tag")?.replaceWith(Object.assign(document.createElement("span"), {className: "src-tag", textContent: n === "van-thanh-v2" ? "Mạng OSM" : "Mạng tổng hợp"}));
         break;
       } catch { /* try next network */ }
     }

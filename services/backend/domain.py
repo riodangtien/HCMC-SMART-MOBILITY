@@ -420,6 +420,14 @@ class Domain:
             "quality_status": "RESEARCH_ESTIMATE",
         }
 
+    def has_edge(self, network, edge_id):
+        folder, sha = self.bundle(network)
+        cache = self.__dict__.setdefault("_edge_ids", {})
+        if sha not in cache:
+            net = sumolib.net.readNet(str(folder / "network.net.xml"))
+            cache[sha] = frozenset(edge.getID() for edge in net.getEdges())
+        return edge_id in cache[sha]
+
     def geometry(self, network, sha, layer, coordinate_system):
         folder, _ = self.bundle(network)
         if network == FIXTURE and coordinate_system == "wgs84":

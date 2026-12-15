@@ -299,12 +299,7 @@ def test_session_cookies_and_revoke(api_client):
 
 
 def test_mock_incident_flow(api_client):
-    body = {
-        "category": "flooding",
-        "network_id": "dpla-lab-v1",
-        "edge_id": "main_e",
-        "note": "Ngập",
-    }
+    body = {"category": "flooding", "note": "Ngập"}
     assert api_client.post("/v1/mock/incidents", json=body).status_code == 401
     api_client.post("/v1/mock/sessions", json={})
     for note in ("gọi 0912 345 678", "mail a.b@example.test", "CCCD 012345678901"):
@@ -324,6 +319,14 @@ def test_mock_incident_flow(api_client):
     missing = api_client.post("/v1/mock/incidents/inc-0/status", json={"status": "DISMISSED"})
     assert missing.status_code == 404
     assert api_client.get("/v1/citizen/10").json()["endpoint"] == "/v1/mock/incidents"
+    r = api_client.post("/v1/mock/incidents", json=dict(body, edge_id="main_e"))
+    assert r.json()["error"]["code"] == "EDGE_REQUIRES_NETWORK"
+    r = api_client.post(
+        "/v1/mock/incidents", json=dict(body, network_id="van-thanh-v2", edge_id="no_such_edge")
+    )
+    assert r.json()["error"]["code"] in ("EDGE_NOT_IN_NETWORK", "NETWORK_ARTIFACT_UNAVAILABLE")
+    if (V2_NETWORK / "network.net.xml").is_file():
+        assert r.status_code == 422
 
 
 def test_scenario_scope_and_model_gate(api_client):

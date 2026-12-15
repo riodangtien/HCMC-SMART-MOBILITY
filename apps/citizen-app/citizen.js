@@ -101,7 +101,7 @@ const SCREENS = [
     '<section class="card raised"><div class="card-head"><b>' + icon("ambulance") + " Yêu cầu hỗ trợ đi khám</b>" + src("DEMO", "Mock") + '</div><p class="small">Gửi nhãn "cần hỗ trợ di chuyển" cho chuyến này. Không gửi hồ sơ bệnh án.</p><button class="wide" type="button">Tạo yêu cầu mẫu</button></section></div>' + tabbar("me")},
 
   {id:"c10", title:"Phản ánh", task:"Gửi phản ánh có ảnh, loại sự cố và vị trí", render:() =>
-    head("Phản ánh sự cố", true, src("DEFERRED")) + '<div class="screen-body">' +
+    head("Phản ánh sự cố", true, src("DEMO", "Mock")) + '<div class="screen-body">' +
     '<div class="photo well"><span class="sc-icon raised">' + icon("incident-report") + '</span><b>Thêm ảnh</b><small>Ảnh tổng hợp trong prototype. Mặt người và biển số sẽ được làm mờ trước khi gửi.</small></div>' +
     '<h3 class="group-title">Loại sự cố</h3><div class="types" role="radiogroup" aria-label="Loại sự cố">' + [["collision", "Va chạm", "minor_crash"], ["flood", "Ngập", "flooding"], ["traffic-congested", "Ùn tắc", "congestion"], ["road-closed", "Chắn đường", "obstruction"], ["signal", "Đèn hỏng", "signal_fault"], ["construction", "Khác", "other"]].map(([i, t, cat], k) =>
       '<button type="button" role="radio" data-cat="' + cat + '" aria-checked="' + (k === 1) + '" class="type' + (k === 1 ? " on" : "") + '">' + icon(i) + "<span>" + t + "</span></button>").join("") + "</div>" +
