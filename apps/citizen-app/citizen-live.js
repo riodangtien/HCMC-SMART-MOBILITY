@@ -66,6 +66,14 @@
     const ok = cat.scenarios.filter(s => s.available).length;
     el.innerHTML = '<p class="small">Backend <b>' + esc(r.status) + "</b> · SUMO " + (r.checks.sumo ? "có" : "thiếu") + " · mô hình dự báo " + (r.checks.forecast_registry ? "có" : "thiếu") +
       "</p><p class='small'>" + ok + "/" + cat.scenarios.length + " kịch bản sẵn sàng · cập nhật " + new Date().toLocaleTimeString("vi-VN") + "</p>";
+    const body = document.querySelector("#c2 .screen-body");
+    if (body && window.HCMCCameras && !document.getElementById("c2-cams")) {
+      const sec = document.createElement("section");
+      sec.className = "card pressed";
+      sec.innerHTML = '<div class="card-head"><b>Camera quanh Văn Thánh</b>' + tag("OBSERVED", "Camera công khai") + '</div><div id="c2-cams"><p class="small muted">Đang tải…</p></div>';
+      body.querySelector(".live-card")?.after(sec);
+      window.HCMCCameras.mount(document.getElementById("c2-cams"), {max: 2});
+    }
   }
 
   async function c3() {

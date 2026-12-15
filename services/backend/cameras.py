@@ -1,0 +1,237 @@
+"""Display-only view of public HCMC traffic cameras near Van Thanh.
+
+Source: the public traffic portal of Sở Xây dựng TP.HCM (giaothong.hochiminhcity.gov.vn).
+The portal has no public API or terms, so this adapter only does what a viewer's
+browser does, for a few cameras, more slowly than the portal itself (5 s):
+
+- the camera list is read at most once per day, with the session cookie the home page
+  gives every visitor; only id, name, district, status and position are kept;
+- a snapshot is fetched at most once per camera per ``interval_s``, held in memory for
+  display, never written to disk, never used for KPI or training;
+- only cameras inside ``radius_m`` of Van Thanh (at most ``max_cameras``) are served,
+  and only the portal's own hosts are contacted.
+
+Images can show people and number plates: the UI labels them OBSERVED, public camera.
+"""
+
+import http.cookiejar
+import json
+import math
+import re
+import threading
+import time
+import urllib.parse
+import urllib.request
+
+from services.backend.store import ServiceError
+
+PORTAL = "https://giaothong.hochiminhcity.gov.vn/"
+LIST_URL = PORTAL + "ajaxpro/VDMS.Web.Library.AJAX.FolderAjax,VDMS.Web.Library.ashx"
+SNAPSHOT = "http://giaothong.hochiminhcity.gov.vn:8007/Render/CameraHandler.ashx"
+HOSTS = {"giaothong.hochiminhcity.gov.vn"}
+SOURCE = "Sở Xây dựng TP.HCM · giaothong.hochiminhcity.gov.vn"
+# Van Thanh study area (Điện Biên Phủ, Xô Viết Nghệ Tĩnh, Nguyễn Hữu Cảnh), WGS84
+CENTER = (10.8008, 106.7165)
+FIELDS = ["DisplayName", "CamId", "Code", "Location", "SnapshotUrl", "Disctrict", "CamStatus"]
+MAX_IMAGE = 512 * 1024
+LIST_TTL_S = 24 * 3600
+UA = "HCMC-Smart-Mobility-research-prototype (display only)"
+
+
+class Http:
+    """Stdlib client with one cookie jar, like a single browser tab."""
+
+    def __init__(self, timeout=10):
+        self.timeout = timeout
+        self.opener = urllib.request.build_opener(
+            urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
+        )
+
+    def request(self, method, url, body=None, headers=None):
+        if urllib.parse.urlsplit(url).hostname not in HOSTS:
+            raise ServiceError("CAMERA_HOST_NOT_ALLOWED", 502)
+        req = urllib.request.Request(url, data=body, method=method)
+        for key, value in {"User-Agent": UA, **(headers or {})}.items():
+            req.add_header(key, value)
+        with self.opener.open(req, timeout=self.timeout) as res:
+            return res.status, res.headers.get("Content-Type", ""), res.read(MAX_IMAGE + 1)
+
+
+def parse_ajaxpro(text):
+    """AjaxPro answers are JSON with JavaScript dates and a trailing comment."""
+    text = re.sub(r"new Date\([^()]*(\([^()]*\))?[^()]*\)", "null", text.strip())
+    text = re.sub(r";/\*.*$", "", text, flags=re.S)
+    return json.loads(text)
+
+
+def records(node):
+    """Every object carrying a Properties [{Name, Value}] list, wherever it sits."""
+    if isinstance(node, dict):
+        props = node.get("Properties")
+        if isinstance(props, list):
+            yield {p.get("Name"): p.get("Value") for p in props if isinstance(p, dict)}
+            return
+        for value in node.values():
+            yield from records(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from records(value)
+
+
+def lat_lng(location):
+    """Accept GeoJSON, WKT or any pair of numbers; HCMC lat is ~10-11, lng ~106-107."""
+    if isinstance(location, str):
+        try:
+            location = json.loads(location)
+        except ValueError:
+            pass
+    if isinstance(location, dict):
+        location = location.get("coordinates") or [location.get("lng"), location.get("lat")]
+    numbers = (
+        location if isinstance(location, list) else re.findall(r"-?\d+(?:\.\d+)?", str(location))
+    )
+    try:
+        values = [float(x) for x in numbers][:2]
+    except (TypeError, ValueError):
+        return None
+    if len(values) != 2:
+        return None
+    lat = next((v for v in values if 8 <= v <= 12), None)
+    lng = next((v for v in values if 104 <= v <= 108), None)
+    return (lat, lng) if lat is not None and lng is not None else None
+
+
+def distance_m(a, b):
+    k = math.pi / 180
+    dlat, dlng = (b[0] - a[0]) * k, (b[1] - a[1]) * k
+    h = math.sin(dlat / 2) ** 2 + math.cos(a[0] * k) * math.cos(b[0] * k) * math.sin(dlng / 2) ** 2
+    return 2 * 6371000 * math.asin(math.sqrt(h))
+
+
+class PublicCameras:
+    def __init__(self, enabled=True, interval_s=15, radius_m=1800, max_cameras=8, http=None):
+        self.enabled, self.interval_s = enabled, interval_s
+        self.radius_m, self.max_cameras = radius_m, max_cameras
+        self.http = http or Http()
+        self.lock = threading.Lock()
+        self.cameras, self.listed_at, self.list_error, self.total = [], 0.0, None, 0
+        self.images = {}  # cam id -> (fetched_at, content_type, bytes), memory only
+
+    def _list(self):
+        self.http.request("GET", PORTAL)  # the visitor session cookie
+        found, page = {}, 1
+        while page <= 10:
+            body = {
+                "path": "/root/vdms/tangthu/data/layerdata/camera",
+                "isInTree": False,
+                "searchKey": "",
+                "layer": ["CAMERA"],
+                "detail": False,
+                "page": page,
+                "limit": 100,
+                "filterQuery": ["Publish:true AND CamStatus:UP"],
+                "sortby": {"SortInfo": [{"Field": "ModifiedDate", "Direction": 1}]},
+                "returnFields": FIELDS,
+            }
+            _, _, raw = self.http.request(
+                "POST",
+                LIST_URL,
+                json.dumps(body).encode(),
+                {
+                    "X-AjaxPro-Method": "SearchQuery",
+                    "Content-Type": "text/plain; charset=utf-8",
+                    "Referer": PORTAL,
+                },
+            )
+            data = parse_ajaxpro(raw.decode("utf-8", "replace"))
+            if isinstance(data, dict) and data.get("error"):
+                raise ServiceError("CAMERA_LIST_REFUSED", 502)
+            rows = list(records(data))
+            for r in rows:
+                if r.get("CamId"):
+                    found[str(r["CamId"])] = r
+            if len(rows) < 100:
+                break
+            page += 1
+            time.sleep(1)
+        near = []
+        for r in found.values():
+            pos = lat_lng(r.get("Location"))
+            if pos is None:
+                continue
+            d = distance_m(CENTER, pos)
+            if d <= self.radius_m:
+                near.append(
+                    {
+                        "camera_id": str(r["CamId"]),
+                        "name": r.get("DisplayName") or r.get("Code") or str(r["CamId"]),
+                        "district": r.get("Disctrict"),
+                        "status": r.get("CamStatus"),
+                        "lat": pos[0],
+                        "lng": pos[1],
+                        "distance_m": round(d),
+                        "snapshot_url": r.get("SnapshotUrl"),
+                    }
+                )
+        near.sort(key=lambda c: c["distance_m"])
+        return near[: self.max_cameras], len(found)
+
+    def listing(self):
+        if not self.enabled:
+            return {"status": "UNAVAILABLE", "reason": "PUBLIC_CAMERAS_DISABLED", "cameras": []}
+        with self.lock:
+            if time.time() - self.listed_at > LIST_TTL_S or (
+                self.list_error and time.time() - self.listed_at > 300
+            ):
+                self.listed_at = time.time()
+                try:
+                    self.cameras, self.total = self._list()
+                    self.list_error = None
+                except ServiceError as exc:
+                    self.list_error = exc.code
+                except (OSError, ValueError):
+                    self.list_error = "CAMERA_PORTAL_UNREACHABLE"
+        public = [{k: v for k, v in c.items() if k != "snapshot_url"} for c in self.cameras]
+        return {
+            "status": "AVAILABLE" if public else "UNAVAILABLE",
+            "reason": self.list_error or (None if public else "NO_PUBLIC_CAMERA_NEAR_VAN_THANH"),
+            "data_class": "OBSERVED",
+            "source": SOURCE,
+            "use": "DISPLAY_ONLY_NOT_STORED_NOT_USED_FOR_KPI",
+            "refresh_s": self.interval_s,
+            "center": {"lat": CENTER[0], "lng": CENTER[1]},
+            "radius_m": self.radius_m,
+            "listed_at_utc_s": int(self.listed_at) or None,
+            "cameras": public,
+        }
+
+    def snapshot(self, camera_id):
+        if not self.enabled:
+            raise ServiceError("PUBLIC_CAMERAS_DISABLED", 404)
+        cam = next((c for c in self.cameras if c["camera_id"] == camera_id), None)
+        if cam is None:
+            raise ServiceError("CAMERA_NOT_IN_STUDY_AREA", 404)
+        with self.lock:
+            cached = self.images.get(camera_id)
+            if cached and time.time() - cached[0] < self.interval_s:
+                return cached
+            url = cam.get("snapshot_url") or ""
+            if urllib.parse.urlsplit(url).hostname not in HOSTS:
+                url = (
+                    SNAPSHOT
+                    + "?"
+                    + urllib.parse.urlencode({"id": camera_id, "bg": "black", "w": 300, "h": 200})
+                )
+            sep = "&" if "?" in url else "?"
+            try:
+                status, ctype, data = self.http.request(
+                    "GET",
+                    url + sep + "t=" + str(int(time.time() * 1000)),
+                    headers={"Referer": PORTAL},
+                )
+            except (OSError, ValueError):
+                raise ServiceError("CAMERA_SNAPSHOT_UNREACHABLE", 502) from None
+            if status != 200 or not ctype.startswith("image/") or len(data) > MAX_IMAGE:
+                raise ServiceError("CAMERA_SNAPSHOT_INVALID", 502)
+            self.images[camera_id] = (time.time(), ctype, data)
+            return self.images[camera_id]

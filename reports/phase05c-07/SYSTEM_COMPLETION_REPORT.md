@@ -23,11 +23,12 @@ Ngày 2026-12-15. Chủ dự án yêu cầu hoàn thiện hệ thống (không p
 | Xu hướng D5 (05C) | `GET /v1/research/run-history`: KPI từng lượt đã hoàn tất, đọc từ bản ghi đã kiểm; D5 gom theo kịch bản, mạng, tải và vẽ xu hướng | RECORDED REPLAY |
 | Digital Twin web 3D (06) | three.js 0.187.0 (MIT, đóng gói cục bộ tại `apps/vendor/three/`, không CDN). Mirror và Forecast; nội suy vị trí chỉ giữa hai khung cùng xe cách nhau ≤ 90 s; đọc replay có giãn cách để không vượt 240 request/phút; báo khi thiếu WebGL | LIVE SIMULATION / RECORDED REPLAY |
 | So sánh what-if chuẩn hóa (07) | `/v1/twin/what-if` trả thêm `comparable`: thời gian đi, trễ người, trễ xe, tốc độ, tỷ lệ hoàn tất, teleport được ghép giữa các họ KPI. Hai bên khác khóa thì đánh dấu `DEFINITION_CHECK_REQUIRED` và UI không tính % thay đổi | RECORDED REPLAY |
+| Camera công khai (07) | `GET /v1/cameras` và `/v1/cameras/{id}/snapshot`: camera của Sở Xây dựng TP.HCM quanh Văn Thánh, hiện ở D2 và trang chủ Citizen App. Chỉ hiển thị, không lưu, không đếm xe | OBSERVED |
 | Tích hợp (07) | Trang `/ui/` với tình trạng backend và chế độ trình bày một nút: chạy cặp SUMO cùng mạng, seed, tải, rồi hiện what-if, trạng thái bằng chứng, liên kết Twin và ZIP | LIVE SIMULATION |
 
 ## Vẫn chặn (không hoàn thiện được bằng code)
 
-H30/H60, khoảng tin cậy ETA và thẻ "ổn định nhất", DPLA và S3 trên Văn Thánh, D4, VNeID thật, camera, đa phương thức C5, triển khai nhiều người dùng ngoài localhost. Mỗi mục giữ mã lý do từ backend.
+H30/H60, khoảng tin cậy ETA và thẻ "ổn định nhất", DPLA và S3 trên Văn Thánh, D4, VNeID thật, đếm xe từ camera (cần văn bản cho phép), đa phương thức C5, triển khai nhiều người dùng ngoài localhost. Mỗi mục giữ mã lý do từ backend.
 
 ## Kiểm tra
 

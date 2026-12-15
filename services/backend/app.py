@@ -22,6 +22,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.staticfiles import StaticFiles
 
 from services.backend import __version__
+from services.backend.cameras import PublicCameras
 from services.backend.compare import comparable, flat
 from services.backend.config import ARCHIVE_IDS, Settings
 from services.backend.domain import Domain
@@ -80,6 +81,7 @@ def create_app(settings=None):
     store, domain = Store(s.db), Domain(s)
     jobs, identity = Jobs(s, store), Identity(store)
     incidents = Incidents(store)
+    cameras = PublicCameras(s.public_cameras, s.camera_interval_s)
     evidence = Evidence(s, store, domain)
     ws_slots = asyncio.Semaphore(s.max_subscribers)
 
@@ -527,6 +529,24 @@ def create_app(settings=None):
         }
 
     history_cache = {}
+
+    @api.get("/v1/cameras")
+    async def camera_list() -> dict:
+        """Public cameras near Van Thanh, display only (see services/backend/cameras.py)."""
+        return await run_in_threadpool(cameras.listing)
+
+    @api.get("/v1/cameras/{camera_id}/snapshot")
+    async def camera_snapshot(camera_id: str) -> Response:
+        fetched, ctype, data = await run_in_threadpool(cameras.snapshot, camera_id)
+        return Response(
+            data,
+            media_type=ctype,
+            headers={
+                "Cache-Control": "no-store",
+                "X-Data-Class": "OBSERVED",
+                "X-Fetched-Utc-S": str(int(fetched)),
+            },
+        )
 
     @api.get("/v1/research/run-history")
     def run_history(limit: Limit = 50) -> dict:

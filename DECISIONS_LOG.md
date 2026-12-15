@@ -202,3 +202,4 @@ P04-01–P04-23 được ghi theo từng liên kết nguồn. Quyết định ch
 | P05C-D02 | Migration SQLite theo bậc (v1 → v2), nâng cấp tại chỗ không mất run | test_phase04_database_upgrades_in_place |
 | P05C-D03 | `kpi_summary` thêm `vehicle_delay_basis`; S0/S1 V2 dùng SUMO timeLoss và ghi rõ định nghĩa | test_kpi_summary_names_vehicle_delay_basis |
 | P07-D01 | `/ui/` là cửa vào hệ thống; chế độ trình bày chạy cặp SUMO thật và chỉ coi một cặp seed là minh họa | Chromium |
+| P07-D02 | Camera công khai của Sở Xây dựng TP.HCM (giaothong.hochiminhcity.gov.vn) chỉ để hiển thị: tối đa 8 camera trong 1,8 km quanh Văn Thánh, mỗi ảnh lấy tối đa 1 lần/15 s, giữ trong bộ nhớ, không lưu, không dùng cho KPI hay huấn luyện; nhãn OBSERVED. Đếm xe hay hiệu chỉnh từ camera cần văn bản cho phép của Sở. Tắt bằng `HCMC_PUBLIC_CAMERAS=0` | Người dùng chọn trên thẻ quyết định 2026-12-15 |

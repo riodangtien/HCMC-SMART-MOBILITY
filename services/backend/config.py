@@ -41,6 +41,8 @@ class Settings:
     max_events: int = 100
     request_limit: int = 240
     research_mode: bool = True
+    public_cameras: bool = False  # off unless loaded from the environment (tests never call out)
+    camera_interval_s: int = 15
 
     @classmethod
     def load(cls):
@@ -65,6 +67,8 @@ class Settings:
             max_export_bytes=env_int("EXPORT_BYTES", 64 * 1024**2, 1024**2, 256 * 1024**2),
             request_limit=env_int("REQUESTS_PER_MINUTE", 240, 20, 3000),
             research_mode=research == "1",
+            public_cameras=os.environ.get("HCMC_PUBLIC_CAMERAS", "1") == "1",
+            camera_interval_s=env_int("CAMERA_INTERVAL_S", 15, 10, 300),
         )
 
     @property

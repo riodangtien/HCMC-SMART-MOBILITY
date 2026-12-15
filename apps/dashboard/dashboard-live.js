@@ -111,7 +111,7 @@ function edgeQueues() {
   return rows.length
     ? '<div class="table-well well"><table><thead><tr><th>Đoạn</th><th>Xe đứng yên</th><th>Xe trên đoạn</th><th>Tốc độ TB (km/h)</th></tr></thead><tbody>' +
       rows.map(r => "<tr><td class='mono'>" + esc(r.edge) + "</td><td class='mono'><b>" + r.halted + "</b></td><td class='mono'>" + r.n + "</td><td class='mono'>" + fmt(r.speed / r.n * 3.6, 1) + "</td></tr>").join("") +
-      "</tbody></table></div><p class='sub'>Từ vehicle_snapshot (mẫu xe SUMO) trong 60 s mô phỏng gần nhất, t = " + fmt(s.simTime, 0) + " s. Camera vẫn UNAVAILABLE.</p>"
+      "</tbody></table></div><p class='sub'>Từ vehicle_snapshot (mẫu xe SUMO) trong 60 s mô phỏng gần nhất, t = " + fmt(s.simTime, 0) + " s. Hàng chờ không đếm từ camera: ảnh camera công khai chỉ để xem.</p>"
     : empty("Chưa có vehicle_snapshot gần đây", "Kịch bản này không phát vị trí xe, hoặc chưa tới bước có xe");
 }
 
@@ -149,7 +149,7 @@ const LV = {
     return '<div class="grid d4">' +
       panel("Trạng thái đèn", sig.length ? '<div class="table-well well"><table><thead><tr><th>Đèn</th><th>Trạng thái pha</th><th>t (s)</th></tr></thead><tbody>' + sig.slice(0, 12).map(x => "<tr><td class='mono'>" + esc(x.signal_id) + "</td><td class='mono sig'>" + esc(x.actual_state).replace(/G/g, "<b class=g>G</b>").replace(/r/g, "<b class=r>r</b>").replace(/y/g, "<b class=y>y</b>") + "</td><td class='mono'>" + fmt(x.t, 0) + "</td></tr>").join("") + "</tbody></table></div><p class='sub'>Chuỗi pha SUMO: G/g xanh, y vàng, r đỏ, mỗi ký tự là một luồng rẽ.</p>" : empty("Chưa có signal_state", "Kịch bản không phát trạng thái đèn"), {src: modeTag()}) +
       panel("Quyết định bộ điều khiển", LIVE.s.decisions.length ? '<div class="table-well well"><table><thead><tr><th>t (s)</th><th>Bộ điều khiển</th><th>Hành động</th><th>Lý do</th></tr></thead><tbody>' + LIVE.s.decisions.slice(0, 12).map(d => "<tr><td class='mono'>" + fmt(d.t, 0) + "</td><td>" + esc(d.controller) + "</td><td>" + esc(d.action) + "</td><td>" + esc(d.reason) + "</td></tr>").join("") + "</tbody></table></div>" : empty("Bản ghi này không có controller_decision", "S1-FIXTURE ghi quyết định bộ điều khiển; S1-SINGLE trên Văn Thánh V2 chỉ ghi signal_state"), {src: modeTag()}) +
-      panel("Hàng chờ theo đoạn", edgeQueues(), {src: modeTag() + srcTag("UNAVAILABLE", "Camera UNAVAILABLE"), cls:"span-2"}) + "</div>";
+      panel("Hàng chờ theo đoạn", edgeQueues(), {src: modeTag() + srcTag("UNAVAILABLE", "Đếm xe từ camera UNAVAILABLE"), cls:"span-2"}) + "</div>";
   },
 
   d3: () => {
@@ -287,6 +287,7 @@ async function initLive() {
   document.getElementById("live-bar").hidden = false;
   if ((location.hash.slice(1) || "d1") === "d3") incidentsPanel();
   if ((location.hash.slice(1) || "d1") === "d5") historyPanel();
+  if ((location.hash.slice(1) || "d1") === "d2") cameraPanel();
   try {
     const r = await API.ready();
     setConn("Backend " + r.status + " · SUMO " + (r.checks.sumo ? "có" : "thiếu") + " · mạng V2 " + (r.checks.v2_network ? "có" : "thiếu"), r.status === "READY" ? "LIVE SIMULATION" : "UNAVAILABLE");
@@ -360,6 +361,14 @@ function spark(values) {
 }
 const mean = a => { const v = a.filter(x => x != null); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
 
+function cameraPanel() {
+  if ((location.hash.slice(1) || "d1") !== "d2" || document.getElementById("cams") || !window.HCMCCameras) return;
+  const grid = document.getElementById("view").querySelector(".grid") || document.getElementById("view");
+  grid.insertAdjacentHTML("beforeend", panel("Camera công khai quanh Văn Thánh", '<div id="cams">' + empty("Đang đọc /v1/cameras", "") + "</div>",
+    {src: srcTag("OBSERVED", "OBSERVED · camera công khai"), cls: "span-2", sub: "Chỉ hiển thị ảnh của Sở Xây dựng TP.HCM; không lưu, không đưa vào mô phỏng"}));
+  window.HCMCCameras.mount(document.getElementById("cams"));
+}
+
 async function historyPanel() {
   if ((location.hash.slice(1) || "d1") !== "d5" || document.getElementById("history")) return;
   const grid = document.getElementById("view").querySelector(".grid") || document.getElementById("view");
@@ -385,5 +394,5 @@ async function historyPanel() {
 }
 
 window.liveView = id => LIVE.active && LV[id] ? LV[id]() : null;
-window.liveAfter = id => { if (LIVE.active) afterRender(id); if (LIVE.online && id === "d3") incidentsPanel(); if (LIVE.online && id === "d5") historyPanel(); };
+window.liveAfter = id => { if (LIVE.active) afterRender(id); if (LIVE.online && id === "d3") incidentsPanel(); if (LIVE.online && id === "d5") historyPanel(); if (LIVE.online && id === "d2") cameraPanel(); };
 initLive();
