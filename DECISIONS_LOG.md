@@ -181,3 +181,4 @@ P04-01–P04-23 được ghi theo từng liên kết nguồn. Quyết định ch
 | ID | Quyết định | Kiểm chứng |
 |---|---|---|
 | M-01 | Thư mục artifact lịch sử cấu hình qua `HCMC_HISTORICAL_OUTPUTS`. Mặc định `outputs/historical` trong repo, nếu chưa có thì dùng thư mục anh em cũ `../2026-12-13/...` để không phá máy Windows hiện tại. Fixture và reference suy ra từ gốc này trừ khi đặt biến riêng. Cách lưu trữ artifact (LFS, release, ổ chung) chưa quyết định | `tests/test_backend_config.py` |
+| M-02 | Lưu artifact lịch sử tối thiểu (6 thư mục backend cần, 135 tệp, dữ liệu mô phỏng) làm GitHub Release asset công khai `historical-phase03-v1`, theo lựa chọn của người dùng 15/12/2026. `scripts/fetch_historical.py` tải về `outputs/historical`, kiểm SHA-256 archive và từng tệp | `datasets/metadata/historical-phase03-v1.sha256` |
