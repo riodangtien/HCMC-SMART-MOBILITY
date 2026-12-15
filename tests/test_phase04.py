@@ -265,6 +265,7 @@ def test_product_ui_is_served_same_origin(api_client):
     assert api_client.get("/ui/citizen-app/").status_code == 200
     assert api_client.get("/ui/shared/hcmc-live.js").status_code == 200
     assert "twin.js" in api_client.get("/ui/twin/").text
+    assert "home.js" in api_client.get("/ui/").text
     three = api_client.get("/ui/vendor/three/three-twin.js")
     assert three.status_code == 200
     assert three.headers["content-type"].startswith("text/javascript")

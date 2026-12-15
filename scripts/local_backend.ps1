@@ -32,7 +32,7 @@ do {
         if ($health.status -eq 'READY' -and $health.pid -eq $owner.pid -and
             $owner.port -eq ([uri]$address).Port) {
             Write-Output "Backend READY at $address"
-            if (-not $NoBrowser) { Start-Process $address }
+            if (-not $NoBrowser) { Start-Process "$address/ui/" }
             exit 0
         }
     } catch {
