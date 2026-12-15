@@ -48,7 +48,7 @@ def payload(**kwargs):
 def test_schema_migration_and_reopen(store):
     store.migrate()
     with store.connect() as db:
-        assert db.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert db.execute("PRAGMA user_version").fetchone()[0] == 3
         assert db.execute("PRAGMA journal_mode").fetchone()[0].lower() == "wal"
     assert store.list() == []
 
@@ -63,7 +63,7 @@ def test_phase04_database_upgrades_in_place(tmp_path):
         con.execute("INSERT INTO mock_sessions VALUES('h','synthetic-old',9e12)")
     db.migrate()
     with db.connect() as con:
-        assert con.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert con.execute("PRAGMA user_version").fetchone()[0] == 3
         assert con.execute("SELECT alias FROM mock_sessions").fetchone()[0] == "synthetic-old"
         assert con.execute("SELECT count(*) FROM mock_incidents").fetchone()[0] == 0
 
@@ -84,7 +84,9 @@ def test_corrupt_database_fails_readiness(tmp_path):
 
 def test_transaction_rolls_back(store):
     with pytest.raises(RuntimeError), store.transaction() as db:
-        db.execute("INSERT INTO mock_sessions VALUES ('hash','alias',100)")
+        db.execute(
+            "INSERT INTO mock_sessions(token_hash,alias,expires) VALUES ('hash','alias',100)"
+        )
         raise RuntimeError("controlled")
     with store.connect() as db:
         assert db.execute("SELECT count(*) FROM mock_sessions").fetchone()[0] == 0

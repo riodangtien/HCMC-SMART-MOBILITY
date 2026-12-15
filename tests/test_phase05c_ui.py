@@ -73,7 +73,12 @@ def test_citizen_incident_reaches_dashboard(server):
         app.wait_for_selector("#live-state:not([hidden])")
         assert visible(app) == ["c1"]
 
-        app.click("#c1 .screen-body > button.primary")
+        # a resident creates a real account (the mock session button is gone when live)
+        assert not app.is_visible("#c1 .screen-body > button.demo")
+        app.wait_for_selector("#acc-user")
+        app.fill("#acc-user", "nguoi.dan")
+        app.fill("#acc-pass", "mat-khau-an-toan")
+        app.click("#acc-new")
         app.wait_for_function("!document.getElementById('c2').hidden")
         app.click('#c2 a.shortcut[href="#c10"]')
         app.wait_for_function("!document.getElementById('c10').hidden")

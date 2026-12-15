@@ -1,12 +1,20 @@
 """Operator-controlled paths and bounded local defaults."""
 
+import ipaddress
 import os
 import re
+import socket
 from dataclasses import dataclass, field
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from services.unified.common import FORECAST_MODELS, ROOT, V2_NETWORK
 
+# private ranges a campus network uses (RFC 1918, IPv6 unique-local and link-local)
+CAMPUS_NETWORKS = tuple(
+    ipaddress.ip_network(n)
+    for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7", "fe80::/10")
+)
 HISTORICAL = ROOT.parent / "2026-12-13/phase-00-audit-m-i-tr/outputs"
 
 
@@ -41,6 +49,8 @@ class Settings:
     max_events: int = 100
     request_limit: int = 240
     research_mode: bool = True
+    lan: bool = False  # bind to the campus network instead of 127.0.0.1 only
+    registration: bool = True  # residents may create their own citizen accounts
     public_cameras: bool = False  # off unless loaded from the environment (tests never call out)
     camera_interval_s: int = 15
 
@@ -67,6 +77,8 @@ class Settings:
             max_export_bytes=env_int("EXPORT_BYTES", 64 * 1024**2, 1024**2, 256 * 1024**2),
             request_limit=env_int("REQUESTS_PER_MINUTE", 240, 20, 3000),
             research_mode=research == "1",
+            lan=os.environ.get("HCMC_LAN", "0") == "1",
+            registration=os.environ.get("HCMC_REGISTRATION", "1") == "1",
             public_cameras=os.environ.get("HCMC_PUBLIC_CAMERAS", "1") == "1",
             camera_interval_s=env_int("CAMERA_INTERVAL_S", 15, 10, 300),
         )
@@ -86,6 +98,54 @@ class Settings:
     @property
     def origins(self):
         return {f"http://{host}:{self.port}" for host in ("127.0.0.1", "localhost", "[::1]")}
+
+    @property
+    def bind_host(self):
+        return "0.0.0.0" if self.lan else "127.0.0.1"
+
+    def host_allowed(self, host):
+        """Loopback always; on the campus network also private addresses and this
+        machine's own name. Public names are refused (DNS rebinding)."""
+        host = (host or "").strip("[]").lower()
+        if host in ("127.0.0.1", "localhost", "::1"):
+            return True
+        if not self.lan:
+            return False
+        name = socket.gethostname().lower()
+        if host in (name, name + ".local"):
+            return True
+        try:
+            ip = ipaddress.ip_address(host)
+        except ValueError:
+            return False
+        return any(ip in net for net in CAMPUS_NETWORKS)
+
+    def origin_allowed(self, origin):
+        if origin in self.origins:
+            return True
+        try:
+            parts = urlsplit(origin)
+            return (
+                self.lan
+                and parts.scheme == "http"
+                and parts.port == self.port
+                and self.host_allowed(parts.hostname)
+            )
+        except ValueError:
+            return False
+
+    def lan_urls(self):
+        if not self.lan:
+            return []
+        found = set()
+        try:
+            for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+                ip = info[4][0]
+                if any(ipaddress.ip_address(ip) in net for net in CAMPUS_NETWORKS[:3]):
+                    found.add(f"http://{ip}:{self.port}/ui/")
+        except OSError:
+            pass
+        return sorted(found)
 
     def prepare(self):
         if any(name in os.environ for name in ("HCMC_MODEL_OVERRIDE", "HCMC_NETWORK_OVERRIDE")):

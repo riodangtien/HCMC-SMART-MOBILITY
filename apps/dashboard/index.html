@@ -32,16 +32,23 @@
         <div class="chips" id="chips"></div>
         <div class="live-bar" id="live-bar" hidden>
           <span class="src-tag" id="conn" data-src="DEMO">Đang kiểm backend…</span>
-          <label class="state-pick">Nguồn <select id="run-pick"><option value="">DEMO (không nối dữ liệu)</option></select></label>
+          <label class="state-pick">Nguồn <select id="run-pick"><option value="">Đang tải…</option></select></label>
           <button type="button" id="run-new" class="primary">Chạy SUMO mới</button>
+          <span id="op-state" class="small"></span>
         </div>
+        <form class="run-form raised" id="op-form" hidden>
+          <label>Tên người điều hành <input id="op-user" autocomplete="username" required minlength="3" maxlength="32"></label>
+          <label>Mật khẩu <input id="op-pass" type="password" autocomplete="current-password" required minlength="8" maxlength="128"></label>
+          <button class="primary" type="submit">Đăng nhập</button>
+          <span class="small" id="op-msg" role="status"></span>
+        </form>
         <form class="run-form raised" id="run-form" hidden>
           <label>Kịch bản <select id="nr-scenario"></select></label>
           <label>Tải <select id="nr-load"></select></label>
           <label>Seed <input id="nr-seed" type="number" min="0" value="95321"></label>
           <button class="primary" type="submit">Bắt đầu</button>
         </form>
-        <label class="state-pick">Trạng thái dữ liệu
+        <label class="state-pick demo-only">Trạng thái dữ liệu
           <select id="data-state">
             <option value="ready">Có dữ liệu (DEMO)</option><option value="loading">Loading</option><option value="empty">Empty</option>
             <option value="error">Error</option><option value="offline">Offline</option><option value="unavailable">Unavailable</option><option value="blocked">Blocked</option>
@@ -50,7 +57,7 @@
       </div>
     </header>
     <main id="view" class="view" aria-live="polite"></main>
-    <footer class="foot"><span>Nguyên mẫu Phase 05B · dữ liệu tạo riêng cho prototype, không phải kết quả thực nghiệm</span><a href="../citizen-app/index.html">Citizen App →</a></footer>
+    <footer class="foot"><span class="demo-only">Bản xem trước ngoại tuyến · dữ liệu tạo riêng, không phải kết quả thực nghiệm</span><span class="live-only">Số liệu từ mô phỏng SUMO, camera công khai và phản ánh người dân · ghi nguồn ở từng khung</span><a href="../citizen-app/index.html">Citizen App →</a></footer>
   </div>
 </div>
 </body>

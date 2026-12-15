@@ -93,7 +93,7 @@
         '<div class="links"><a href="twin/?run=' + encodeURIComponent(a.run_id) + '">Twin 3D: ' + esc(p.a) + '</a><a href="twin/?run=' + encodeURIComponent(b.run_id) + '">Twin 3D: ' + esc(p.b) + "</a>" +
         '<a href="/v1/runs/' + encodeURIComponent(a.run_id) + '/export">ZIP bằng chứng ' + esc(p.a) + '</a><a href="/v1/runs/' + encodeURIComponent(b.run_id) + '/export">ZIP bằng chứng ' + esc(p.b) + '</a><a href="dashboard/index.html#d4">Dashboard D4</a></div>';
     } catch (e) {
-      step("Dừng: " + (e.code || e.message));
+      step(e.code === "OPERATOR_ACCOUNT_REQUIRED" ? "Dừng: cần đăng nhập người điều hành ở Dashboard (máy trong mạng trường)" : "Dừng: " + (e.code || e.message));
     }
     $("go").disabled = false;
     recent();

@@ -40,7 +40,7 @@ class Store:
             yield con
 
     def migrate(self):
-        steps = ("database/phase04-v1.sql", "database/phase05c-v2.sql")
+        steps = ("database/phase04-v1.sql", "database/phase05c-v2.sql", "database/phase07-v3.sql")
         with closing(self.connect()) as con:
             version = con.execute("PRAGMA user_version").fetchone()[0]
             if version not in range(len(steps) + 1):

@@ -8,11 +8,18 @@ from starlette.datastructures import Headers
 from starlette.responses import JSONResponse
 
 
+def host_of(value):
+    """Host part of a Host header: [::1]:8000, 10.0.0.5:8000 or name:8000."""
+    if value.startswith("["):
+        return value[1 : value.find("]")]
+    return value.split(":")[0] if value.count(":") == 1 else value
+
+
 class LocalGuard:
     def __init__(self, app, settings):
         self.app = app
         self.settings = settings
-        self.requests = deque()
+        self.clients = {}  # per client address on the campus network, one bucket locally
         self.lock = Lock()
 
     async def __call__(self, scope, receive, send):
@@ -21,7 +28,10 @@ class LocalGuard:
             return
         headers = Headers(scope=scope)
         code = None
-        if headers.get("origin") is not None and headers["origin"] not in self.settings.origins:
+        if self.settings.lan and not self.settings.host_allowed(host_of(headers.get("host", ""))):
+            code = "HOST_DENIED"  # TrustedHostMiddleware does this when bound to loopback
+        origin = headers.get("origin")
+        if origin is not None and not self.settings.origin_allowed(origin):
             code = "ORIGIN_DENIED"
         if headers.get("sec-fetch-site") == "cross-site":
             code = "CROSS_SITE_DENIED"
@@ -32,13 +42,18 @@ class LocalGuard:
                 await JSONResponse({"error": {"code": code}}, status_code=403)(scope, receive, send)
             return
         if scope["type"] == "http" and scope["path"].startswith("/v1/"):
+            client = (scope.get("client") or ("local", 0))[0] if self.settings.lan else "local"
             with self.lock:
                 now = time.monotonic()
-                while self.requests and self.requests[0] <= now - 60:
-                    self.requests.popleft()
-                exceeded = len(self.requests) >= self.settings.request_limit
+                window = self.clients.setdefault(client, deque())
+                while window and window[0] <= now - 60:
+                    window.popleft()
+                exceeded = len(window) >= self.settings.request_limit
                 if not exceeded:
-                    self.requests.append(now)
+                    window.append(now)
+                if len(self.clients) > 1024:  # forget idle clients
+                    for key in [k for k, w in self.clients.items() if not w]:
+                        del self.clients[key]
             if exceeded:
                 await JSONResponse(
                     {"error": {"code": "LOCAL_RATE_LIMIT"}},

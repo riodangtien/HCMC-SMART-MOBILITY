@@ -32,6 +32,11 @@ do {
         if ($health.status -eq 'READY' -and $health.pid -eq $owner.pid -and
             $owner.port -eq ([uri]$address).Port) {
             Write-Output "Backend READY at $address"
+            if ($state.lan) {
+                Write-Output "Mang noi bo (LAN): may khac trong cung mang mo mot trong cac dia chi sau:"
+                foreach ($url in $state.lan_urls) { Write-Output "  $url" }
+                Write-Output "Neu Windows hoi tuong lua, chon cho phep mang Private (Rieng tu)."
+            }
             if (-not $NoBrowser) { Start-Process "$address/ui/" }
             exit 0
         }

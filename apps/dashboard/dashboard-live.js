@@ -262,6 +262,33 @@ function setRunLabel(id, state) {
   if (opt) opt.textContent = run.label;
 }
 
+// operator sign-in: needed on the campus network to start runs and decide on reports
+async function operatorBar() {
+  const box = document.getElementById("op-state"), form = document.getElementById("op-form");
+  let me;
+  try { me = await API.me(); } catch { return; }
+  LIVE.me = me;
+  if (me.role === "operator") {
+    box.innerHTML = "Điều hành: <b>" + esc(me.username) + '</b> <button type="button" id="op-out">Đăng xuất</button>';
+    document.getElementById("op-out").onclick = async () => { await API.logout().catch(() => {}); operatorBar(); };
+    form.hidden = true;
+    return;
+  }
+  box.innerHTML = me.lan ? '<button type="button" id="op-in">Đăng nhập điều hành</button>' : "";
+  document.getElementById("op-in")?.addEventListener("click", () => { form.hidden = !form.hidden; });
+  form.onsubmit = async e => {
+    e.preventDefault();
+    const msg = document.getElementById("op-msg");
+    try {
+      const r = await API.signIn(document.getElementById("op-user").value, document.getElementById("op-pass").value);
+      document.getElementById("op-pass").value = "";
+      msg.textContent = r.role === "operator" ? "" : "Tài khoản này là người dân, không có quyền điều hành.";
+      operatorBar();
+    } catch (err) { msg.textContent = err.code === "LOGIN_FAILED" ? "Sai tên hoặc mật khẩu." : err.code; }
+  };
+}
+const NEED_OPERATOR = "Cần đăng nhập người điều hành (nút Đăng nhập điều hành)";
+
 function setConn(text, src) {
   const el = document.getElementById("conn");
   el.textContent = text; el.dataset.src = src;
@@ -272,19 +299,26 @@ async function refreshRuns(select) {
   runList = [...runs.map(r => ({id:r.run_id, label:r.scenario_id + " · " + r.state + " · " + r.run_id.slice(0, 10)})),
     ...caps.historical_replay_ids.map(x => ({id:x, label:"Lưu trữ · " + x}))];
   const pick = document.getElementById("run-pick");
-  pick.innerHTML = '<option value="">DEMO (không nối dữ liệu)</option>' + runOptions(select).replace('<option value="">—</option>', "");
-  if (select) pick.value = select;
+  // online, the dashboard never falls back to the DEMO data set: it opens the newest real run
+  const latest = runs.find(r => r.state === "COMPLETED") || runs[0];
+  const chosen = select || LIVE.runId || latest?.run_id || caps.historical_replay_ids[0] || "";
+  pick.innerHTML = (runList.length ? "" : '<option value="">Chưa có bản ghi nào</option>') + runOptions(chosen).replace('<option value="">—</option>', "");
+  if (chosen) pick.value = chosen;
+  return chosen;
 }
 
 async function initLive() {
   if (!(await API.online())) return;
   LIVE.online = true;
+  document.body.classList.add("online");
+  show(location.hash.slice(1) || "d1");  // replace the DEMO view at once
   const pollIncidents = async () => {
     try { LIVE.incidents = (await API.incidents()).incidents; } catch { /* keep last list */ }
     setTimeout(pollIncidents, 15000);
   };
   pollIncidents();
   document.getElementById("live-bar").hidden = false;
+  operatorBar();
   if ((location.hash.slice(1) || "d1") === "d3") incidentsPanel();
   if ((location.hash.slice(1) || "d1") === "d5") historyPanel();
   if ((location.hash.slice(1) || "d1") === "d2") cameraPanel();
@@ -296,7 +330,8 @@ async function initLive() {
     sc.innerHTML = cat.map(x => '<option value="' + x.scenario_id + '"' + (x.available ? "" : " disabled") + ">" + x.scenario_id + " · " + x.network_id + (x.available ? "" : " · " + x.reason) + "</option>").join("");
     const loads = () => { const x = cat.find(c => c.scenario_id === sc.value); ld.innerHTML = (x?.loads || []).map(l => "<option>" + l + "</option>").join(""); };
     sc.addEventListener("change", loads); loads();
-    await refreshRuns();
+    const first = await refreshRuns();
+    if (first && !LIVE.active) selectRun(first);
   } catch (err) { setConn("Backend lỗi · " + (err.code || err.message), "UNAVAILABLE"); }
   document.getElementById("run-pick").addEventListener("change", e => selectRun(e.target.value));
   document.getElementById("run-new").addEventListener("click", () => { const f = document.getElementById("run-form"); f.hidden = !f.hidden; });
@@ -309,7 +344,7 @@ async function initLive() {
       document.getElementById("run-form").hidden = true;
       await refreshRuns(r.run_id);
       selectRun(r.run_id);
-    } catch (err) { setConn("Không chạy được · " + (err.code || err.message), "UNAVAILABLE"); }
+    } catch (err) { setConn(err.code === "OPERATOR_ACCOUNT_REQUIRED" ? NEED_OPERATOR : "Không chạy được · " + (err.code || err.message), "UNAVAILABLE"); }
   });
 }
 
@@ -328,7 +363,7 @@ async function incidentsPanel(force) {
       const b = e.target.closest("button[data-id]");
       if (!b) return;
       b.disabled = true;
-      try { await API.setIncident(b.dataset.id, b.dataset.status); } catch (err) { b.textContent = err.code; }
+      try { await API.setIncident(b.dataset.id, b.dataset.status); } catch (err) { b.textContent = err.code === "OPERATOR_ACCOUNT_REQUIRED" ? "Cần đăng nhập điều hành" : err.code; }
       incidentsPanel(true);
     });
   }
@@ -393,6 +428,8 @@ async function historyPanel() {
   } catch (err) { box.innerHTML = empty("Không đọc được lịch sử", err.code); }
 }
 
-window.liveView = id => LIVE.active && LV[id] ? LV[id]() : null;
+window.liveView = id => LIVE.active && LV[id] ? LV[id]()
+  : LIVE.online ? '<div class="grid">' + panel("Đang nối dữ liệu thật", empty("Đang mở bản ghi mới nhất", "Chưa có bản ghi thì bấm \"Chạy SUMO mới\""), {src: srcTag("LIVE SIMULATION", "Backend")}) + "</div>"
+  : null;
 window.liveAfter = id => { if (LIVE.active) afterRender(id); if (LIVE.online && id === "d3") incidentsPanel(); if (LIVE.online && id === "d5") historyPanel(); if (LIVE.online && id === "d2") cameraPanel(); };
 initLive();

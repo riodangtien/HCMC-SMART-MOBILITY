@@ -1,5 +1,5 @@
 "use strict";
-/* Thin client for the Phase 04 research backend (loopback only).
+/* Thin client for the HCMC Smart Mobility backend (this machine, or the campus network).
    The UI is served by the backend at /ui/, so every call is same-origin.
    Opened as a local file, or with the backend stopped, online() is false and screens keep DEMO data. */
 window.HCMCLive = (() => {
@@ -119,6 +119,11 @@ window.HCMCLive = (() => {
     departures: body => post("/v1/departures", body),
     incidents: (status, limit = 30) => get("/v1/mock/incidents?limit=" + limit + (status ? "&status=" + status : "")),
     report: body => post("/v1/mock/incidents", body),
-    setIncident: (id, status) => post("/v1/mock/incidents/" + encodeURIComponent(id) + "/status", {status})
+    setIncident: (id, status) => post("/v1/mock/incidents/" + encodeURIComponent(id) + "/status", {status}),
+    me: () => get("/v1/accounts/me"),
+    register: (username, password) => post("/v1/accounts", {username, password}),
+    signIn: (username, password) => post("/v1/accounts/login", {username, password}),
+    trip: () => get("/v1/accounts/me/trip"),
+    saveTrip: t => request("/v1/accounts/me/trip", {method: "PUT", headers: {"Content-Type": "application/json"}, body: JSON.stringify(t)})
   };
 })();

@@ -102,3 +102,15 @@ class IncidentInput(Input):
 
 class IncidentStatusInput(Input):
     status: Literal["ACKNOWLEDGED", "DISMISSED"]
+
+
+class AccountInput(Input):
+    username: Annotated[str, Field(min_length=3, max_length=32)]
+    password: Annotated[str, Field(min_length=8, max_length=128)]
+
+
+class TripInput(Input):
+    o: Edge
+    d: Edge
+    v: Literal["motorcycle", "car", "bus"]
+    depart: Clock

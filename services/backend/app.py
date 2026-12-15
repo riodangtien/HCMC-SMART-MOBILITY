@@ -22,11 +22,13 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.staticfiles import StaticFiles
 
 from services.backend import __version__
+from services.backend.accounts import Accounts
 from services.backend.cameras import PublicCameras
 from services.backend.compare import comparable, flat
 from services.backend.config import ARCHIVE_IDS, Settings
 from services.backend.domain import Domain
 from services.backend.dto import (
+    AccountInput,
     ConsentInput,
     DepartureInput,
     ForecastInput,
@@ -36,6 +38,7 @@ from services.backend.dto import (
     RunInput,
     RunStatus,
     SessionInput,
+    TripInput,
 )
 from services.backend.evidence import Evidence, public_manifest
 from services.backend.fs import child
@@ -81,6 +84,27 @@ def create_app(settings=None):
     store, domain = Store(s.db), Domain(s)
     jobs, identity = Jobs(s, store), Identity(store)
     incidents = Incidents(store)
+    accounts = Accounts(store)
+    ACCOUNT_TTL = 8 * 3600
+
+    def session_of(request):
+        return identity.access(request.cookies.get(SESSION_COOKIE))
+
+    def require_operator(request):
+        """Local-only mode trusts the machine owner. On the campus network, actions that
+        start simulations or decide on reports need an operator account (or this machine)."""
+        if not s.lan or (request.client and request.client.host in ("127.0.0.1", "::1")):
+            return
+        if session_of(request).get("role") != "operator":
+            raise ServiceError("OPERATOR_ACCOUNT_REQUIRED", 403)
+
+    def login_response(response, user):
+        token, data = identity.create(ACCOUNT_TTL, user["username"], user["role"])
+        response.set_cookie(
+            SESSION_COOKIE, token, httponly=True, samesite="strict", max_age=ACCOUNT_TTL, path="/v1"
+        )
+        return data
+
     cameras = PublicCameras(s.public_cameras, s.camera_interval_s)
     evidence = Evidence(s, store, domain)
     ws_slots = asyncio.Semaphore(s.max_subscribers)
@@ -103,7 +127,8 @@ def create_app(settings=None):
         lifespan=lifespan,
     )
     api.add_middleware(LocalGuard, settings=s)
-    api.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "[::1]"])
+    if not s.lan:  # on the campus network LocalGuard checks hosts against private ranges
+        api.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "[::1]"])
     api.state.store, api.state.settings, api.state.jobs = store, s, jobs
 
     @api.exception_handler(ServiceError)
@@ -245,12 +270,14 @@ def create_app(settings=None):
     def create_run(
         q: RunInput,
         response: Response,
+        request: Request,
         idempotency_key: Annotated[str | None, Header(max_length=96)] = None,
     ) -> RunStatus:
         if idempotency_key is not None and not re.fullmatch(
             r"[A-Za-z0-9_.:-]{8,96}", idempotency_key
         ):
             raise ServiceError("INVALID_IDEMPOTENCY_KEY", 422)
+        require_operator(request)
         body = q.model_dump()
         row = store.previous(idempotency_key, body)
         created = False
@@ -270,7 +297,8 @@ def create_app(settings=None):
         return run_status(store.run(run_id))
 
     @api.post("/v1/runs/{run_id}/cancel", status_code=202)
-    def run_cancel(run_id: str) -> RunStatus:
+    def run_cancel(run_id: str, request: Request) -> RunStatus:
+        require_operator(request)
         return run_status(store.cancel(run_id))
 
     @api.get("/v1/runs/{run_id}/events")
@@ -432,6 +460,8 @@ def create_app(settings=None):
 
     @api.post("/v1/mock/sessions", status_code=201)
     def mock_create(q: SessionInput, response: Response) -> dict:
+        if s.lan:  # on the campus network people use real accounts
+            raise ServiceError("MOCK_SESSIONS_LOCAL_ONLY", 403)
         token, data = identity.create(q.ttl_s)
         response.set_cookie(
             SESSION_COOKIE, token, httponly=True, samesite="strict", max_age=q.ttl_s, path="/v1"
@@ -459,7 +489,7 @@ def create_app(settings=None):
     @api.post("/v1/mock/incidents", status_code=201)
     def incident_create(q: IncidentInput, request: Request) -> dict:
         session = identity.access(request.cookies.get(SESSION_COOKIE))
-        if session["mode"] != "MOCK":
+        if session["mode"] not in ("MOCK", "ACCOUNT"):
             raise ServiceError("MOCK_SESSION_REQUIRED", 401)
         if q.edge_id is not None:
             if q.network_id is None:
@@ -480,8 +510,37 @@ def create_app(settings=None):
         }
 
     @api.post("/v1/mock/incidents/{incident_id}/status")
-    def incident_status(incident_id: str, q: IncidentStatusInput) -> dict:
+    def incident_status(incident_id: str, q: IncidentStatusInput, request: Request) -> dict:
+        require_operator(request)
         return incidents.set_status(incident_id, q.status)
+
+    @api.post("/v1/accounts", status_code=201)
+    def account_register(q: AccountInput, response: Response) -> dict:
+        if not s.registration:
+            raise ServiceError("REGISTRATION_CLOSED", 403)
+        return login_response(response, accounts.create(q.username, q.password, "citizen"))
+
+    @api.post("/v1/accounts/login")
+    def account_login(q: AccountInput, response: Response) -> dict:
+        return login_response(response, accounts.verify(q.username, q.password))
+
+    @api.get("/v1/accounts/me")
+    def account_me(request: Request) -> dict:
+        return session_of(request) | {"registration_open": s.registration, "lan": s.lan}
+
+    @api.get("/v1/accounts/me/trip")
+    def account_trip(request: Request) -> dict:
+        me = session_of(request)
+        if me["mode"] != "ACCOUNT":
+            raise ServiceError("ACCOUNT_REQUIRED", 401)
+        return {"trip": accounts.trip(me["username"])}
+
+    @api.put("/v1/accounts/me/trip")
+    def account_trip_save(q: TripInput, request: Request) -> dict:
+        me = session_of(request)
+        if me["mode"] != "ACCOUNT":
+            raise ServiceError("ACCOUNT_REQUIRED", 401)
+        return {"trip": accounts.trip(me["username"], q.model_dump())}
 
     @api.get("/v1/research/cms/policies")
     def cms_policies() -> dict:

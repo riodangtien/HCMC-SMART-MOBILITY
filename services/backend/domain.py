@@ -461,7 +461,8 @@ class Domain:
                             {
                                 "type": "Feature",
                                 "id": item.getID(),
-                                "properties": {"edge_id": edge.getID()},
+                                # OSM street name when netconvert kept it ("" otherwise)
+                                "properties": {"edge_id": edge.getID(), "name": edge.getName()},
                                 "geometry": {"type": "LineString", "coordinates": shape},
                             }
                         )
