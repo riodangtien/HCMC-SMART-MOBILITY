@@ -358,6 +358,8 @@ class PublicCameras:
                     url + sep + "t=" + str(int(time.time() * 1000)),
                     headers=SNAPSHOT_HEADERS,
                 )
+                if status == 204 or (status == 200 and not data):
+                    raise ServiceError("CAMERA_OFFLINE_AT_SOURCE", 502)
                 if status != 200 or not ctype.startswith("image/") or len(data) > MAX_IMAGE:
                     raise ServiceError("CAMERA_SNAPSHOT_INVALID", 502)
             except (OSError, ValueError, ServiceError) as exc:

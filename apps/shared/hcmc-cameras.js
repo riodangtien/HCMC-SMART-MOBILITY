@@ -35,7 +35,7 @@
         // backend proxy refused: let this browser load the portal image itself, as the portal page does
         if (!direct && img.dataset.portal) { img.dataset.via = "portal"; load(img, true); return; }
         fig.classList.add("cam-off");
-        fig.querySelector(".cam-time").textContent = "ảnh tạm không tải được";
+        fig.querySelector(".cam-time").textContent = "camera tạm ngừng phát hoặc không tải được";
       };
       next.referrerPolicy = "no-referrer";
       next.src = direct ? img.dataset.portal + (img.dataset.portal.includes("?") ? "&" : "?") + "t=" + Date.now()
