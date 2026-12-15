@@ -1,6 +1,9 @@
 """Thin adapters around the pinned traffic services."""
 
+import math
+import re
 import threading
+import xml.etree.ElementTree as ET
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 
@@ -21,6 +24,7 @@ from services.unified.common import (
     FORECAST_DATA,
     FORECAST_MODELS,
     PLAN,
+    ROOT,
     V2_NETWORK,
     lines,
     read,
@@ -29,6 +33,39 @@ from services.unified.common import (
 )
 from services.unified.contracts import forecast_error
 from services.unified.orchestrator import REFERENCE_SHA256, Blocked, Request, validate
+
+# The registered V2 net was built without --output.street-names; names come from the
+# OSM extract it was built from, matched by way id (edge "-191666381#0" -> way 191666381).
+OSM_SOURCE = ROOT / "datasets/raw/van-thanh.osm.xml"
+
+
+@lru_cache(maxsize=2)
+def osm_names(path):
+    names = {}
+    try:
+        for _, el in ET.iterparse(path, events=("end",)):
+            if el.tag == "way":
+                for tag in el.iter("tag"):
+                    if tag.get("k") == "name" and tag.get("v"):
+                        names[el.get("id")] = tag.get("v")
+                el.clear()
+            elif el.tag == "node":
+                el.clear()
+    except (OSError, ET.ParseError):
+        return {}
+    return names
+
+
+def way_id(edge_id):
+    m = re.match(r"^-?(\d+)", edge_id)
+    return m.group(1) if m else None
+
+
+def free_flow_s(route):
+    eta = route.get("eta_s")
+    if set(route.get("sources", ())) != {"freeflow"} or not isinstance(eta, (int, float)):
+        return None
+    return eta if math.isfinite(eta) and eta >= 0 else None
 
 
 class Domain:
@@ -327,6 +364,8 @@ class Domain:
                     "estimate_source": "FREE_FLOW_PROXY"
                     if set(route["sources"]) == {"freeflow"}
                     else "SIMULATED_COST",
+                    # travel time on empty roads: a lower bound, shown when no calibrated ETA
+                    "free_flow_s": free_flow_s(route),
                 }
             )
         maybe_selected = next(
@@ -420,6 +459,14 @@ class Domain:
             "quality_status": "RESEARCH_ESTIMATE",
         }
 
+    def has_edge(self, network, edge_id):
+        folder, sha = self.bundle(network)
+        cache = self.__dict__.setdefault("_edge_ids", {})
+        if sha not in cache:
+            net = sumolib.net.readNet(str(folder / "network.net.xml"))
+            cache[sha] = frozenset(edge.getID() for edge in net.getEdges())
+        return edge_id in cache[sha]
+
     def geometry(self, network, sha, layer, coordinate_system):
         folder, _ = self.bundle(network)
         if network == FIXTURE and coordinate_system == "wgs84":
@@ -430,6 +477,7 @@ class Domain:
             x, y = point[:2]
             return list(net.convertXY2LonLat(x, y)) if coordinate_system == "wgs84" else [x, y]
 
+        names = osm_names(str(OSM_SOURCE)) if network == V2 else {}
         features = []
         if layer == "junctions":
             for node in net.getNodes():
@@ -453,7 +501,11 @@ class Domain:
                             {
                                 "type": "Feature",
                                 "id": item.getID(),
-                                "properties": {"edge_id": edge.getID()},
+                                # OSM street name when netconvert kept it ("" otherwise)
+                                "properties": {
+                                    "edge_id": edge.getID(),
+                                    "name": edge.getName() or names.get(way_id(edge.getID()), ""),
+                                },
                                 "geometry": {"type": "LineString", "coordinates": shape},
                             }
                         )

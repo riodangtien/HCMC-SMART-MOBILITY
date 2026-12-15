@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#E3E8F0">
+<title>HCMC Smart Mobility</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230A6CFF%27/%3E%3Cpath d=%27M8 22 16 8l8 14z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../design-system/tokens.css">
+<link rel="stylesheet" href="../design-system/soft-ui.css">
+<link rel="stylesheet" href="citizen.css">
+<script defer src="citizen.js"></script>
+<script defer src="../shared/hcmc-live.js"></script>
+<script defer src="../shared/hcmc-cameras.js"></script>
+<script defer src="citizen-live.js"></script>
+</head>
+<body data-mode="app">
+<header class="app-bar">
+  <p class="src-tag" id="live-state" data-src="LIVE SIMULATION" hidden></p>
+  <details class="app-tools">
+    <summary>Tùy chọn thử nghiệm</summary>
+    <label class="toggle"><input id="moving" type="checkbox" role="switch"> Xe đang di chuyển</label>
+    <label class="toggle"><input id="large" type="checkbox" role="switch"> Chữ 150%</label>
+    <button id="theme" type="button" aria-pressed="false">Nền tối</button>
+    <a class="link" href="index.html">Xem cả 10 màn hình</a>
+    <a class="link" href="../dashboard/index.html">Dashboard</a>
+    <p class="small muted">Định danh luôn là mock. Không dùng VNeID, GPS hay dữ liệu cá nhân thật.</p>
+  </details>
+</header>
+<nav id="jump" hidden></nav>
+<main id="screens" class="screens app"></main>
+</body>
+</html>

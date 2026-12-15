@@ -89,3 +89,28 @@ class SessionInput(Input):
 class ConsentInput(Input):
     scopes: Annotated[list[Scope], Field(min_length=1, max_length=3)]
     ttl_s: Annotated[int, Field(ge=1, le=3600)] = 300
+
+
+class IncidentInput(Input):
+    category: Literal[
+        "congestion", "minor_crash", "flooding", "signal_fault", "obstruction", "other"
+    ]
+    network_id: Network | None = None
+    edge_id: Edge | None = None
+    note: Annotated[str, Field(max_length=280)] = ""
+
+
+class IncidentStatusInput(Input):
+    status: Literal["ACKNOWLEDGED", "DISMISSED"]
+
+
+class AccountInput(Input):
+    username: Annotated[str, Field(min_length=3, max_length=32)]
+    password: Annotated[str, Field(min_length=8, max_length=128)]
+
+
+class TripInput(Input):
+    o: Edge
+    d: Edge
+    v: Literal["motorcycle", "car", "bus"]
+    depart: Clock

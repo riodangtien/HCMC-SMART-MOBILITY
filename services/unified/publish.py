@@ -19,6 +19,28 @@ def first(mapping, *keys):
     return next((mapping[key] for key in keys if mapping.get(key) is not None), None)
 
 
+def kpi_summary_payload(k, steps):
+    """Shared kpi_summary payload. Vehicle delay falls back to SUMO timeLoss of completed trips
+    (S0/S1 on V2) and names its basis, so different definitions are never mixed silently."""
+    vehicle = first(k, "vehicle_delay_all_lower_bound_s", "vehicle_delay_s")
+    basis = "ALL_TRIPS_LOWER_BOUND" if vehicle is not None else None
+    if vehicle is None and k.get("total_time_loss_s") is not None:
+        vehicle, basis = k["total_time_loss_s"], "SUMO_TIME_LOSS_COMPLETED"
+    return {
+        "scheduled": first(k, "scheduled_vehicles", "scheduled", "n_scheduled", "trips"),
+        "completed": first(k, "completed_vehicles", "completed", "n_completed"),
+        "steps": steps,
+        "vehicle_delay_s": vehicle,
+        "vehicle_delay_basis": basis,
+        "person_delay_person_s": first(
+            k,
+            "person_delay_all_lower_bound_person_s",
+            "person_delay_lower_bound_s",
+            "person_delay_s",
+        ),
+    }
+
+
 def kpi_data(folder, manifest):
     for name in ("routing-kpi.json", "kpi.json"):
         if (folder / name).is_file():
@@ -236,19 +258,5 @@ def publish(folder, store, manifest, bundle, plan):
     recommendations(folder, store)
     k = kpi_data(folder, manifest)
     store.emit(
-        "kpi_summary",
-        {
-            "scheduled": first(k, "scheduled_vehicles", "scheduled", "n_scheduled", "trips"),
-            "completed": first(k, "completed_vehicles", "completed", "n_completed"),
-            "steps": manifest.get("steps"),
-            "vehicle_delay_s": first(k, "vehicle_delay_all_lower_bound_s", "vehicle_delay_s"),
-            "person_delay_person_s": first(
-                k,
-                "person_delay_all_lower_bound_person_s",
-                "person_delay_lower_bound_s",
-                "person_delay_s",
-            ),
-        },
-        manifest.get("steps"),
-        "SUMO",
+        "kpi_summary", kpi_summary_payload(k, manifest.get("steps")), manifest.get("steps"), "SUMO"
     )

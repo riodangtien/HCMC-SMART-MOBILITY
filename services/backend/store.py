@@ -40,15 +40,17 @@ class Store:
             yield con
 
     def migrate(self):
+        steps = ("database/phase04-v1.sql", "database/phase05c-v2.sql", "database/phase07-v3.sql")
         with closing(self.connect()) as con:
             version = con.execute("PRAGMA user_version").fetchone()[0]
-            if version not in (0, 1):
+            if version not in range(len(steps) + 1):
                 raise ServiceError("DATABASE_SCHEMA_INCOMPATIBLE", 503)
             if version == 0:
-                migration = (ROOT / "database/phase04-v1.sql").read_text(encoding="utf-8")
                 con.execute("PRAGMA journal_mode=WAL")
+            for number, rel in enumerate(steps[version:], start=version + 1):
+                migration = (ROOT / rel).read_text(encoding="utf-8")
                 con.executescript(
-                    "BEGIN IMMEDIATE;\n" + migration + "\nPRAGMA user_version=1;\nCOMMIT;"
+                    f"BEGIN IMMEDIATE;\n{migration}\nPRAGMA user_version={number};\nCOMMIT;"
                 )
             self.check()
 

@@ -1,0 +1,11 @@
+{
+  "description": "Public cameras of So Xay dung TP.HCM shown (display only) for the Van Thanh study area. The portal list has no coordinates, so cameras are chosen by name and district and reviewed by hand.",
+  "source": "https://giaothong.hochiminhcity.gov.vn/",
+  "reviewed": "2026-12-15",
+  "use": "DISPLAY_ONLY_NOT_STORED_NOT_USED_FOR_KPI",
+  "cameras": [
+    {"camera_id": "587470c2b807da0011e33ce4", "name": "Nguyễn Hữu Cảnh - Ngô Tất Tố (Cầu Thủ Thiêm 1)", "district": "Quận Bình Thạnh"},
+    {"camera_id": "587c79e9b807da0011e33d3d", "name": "Điện Biên Phủ - Nguyễn Văn Thương 2", "district": "Quận Bình Thạnh"},
+    {"camera_id": "586e2995f9fab7001111b0b5", "name": "Ung Văn Khiêm - Nguyễn Gia Trí (D2)", "district": "Quận Bình Thạnh"}
+  ]
+}

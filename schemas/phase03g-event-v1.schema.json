@@ -864,6 +864,12 @@
                   "number",
                   "null"
                 ]
+              },
+              "vehicle_delay_basis": {
+                "type": [
+                  "string",
+                  "null"
+                ]
               }
             }
           }

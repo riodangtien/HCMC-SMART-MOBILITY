@@ -61,7 +61,7 @@ def main():
     data = json.loads(
         (APP / "preview-data.js").read_text(encoding="utf8").split("=", 1)[1].strip()[:-1]
     )
-    assert len(data["contrast"]) == 24 and len(data["cvd"]) == 16
+    assert len(data["contrast"]) == 30 and len(data["cvd"]) == 16
     assert all(entry["ratio"] >= entry["minimum"] for entry in data["contrast"])
     tokens = json_file(TOKENS)
     assert list(tokens["priority"]) == ["p0", "p1", "p2", "p3", "p4"]

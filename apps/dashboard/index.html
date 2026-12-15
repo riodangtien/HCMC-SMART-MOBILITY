@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard điều hành · HCMC Smart Mobility</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230A6CFF%27/%3E%3Cpath d=%27M8 22 16 8l8 14z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../design-system/tokens.css">
+<link rel="stylesheet" href="../design-system/soft-ui.css">
+<link rel="stylesheet" href="dashboard.css">
+<script defer src="dashboard-data.js"></script>
+<script defer src="dashboard.js"></script>
+<script defer src="../shared/hcmc-live.js"></script>
+<script defer src="../shared/hcmc-cameras.js"></script>
+<script defer src="dashboard-live.js"></script>
+</head>
+<body>
+<a class="skip" href="#view">Đến nội dung chính</a>
+<div class="app">
+  <nav class="dock raised" aria-label="Chọn dashboard">
+    <span class="brand" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/><path d="M12 4v2m0 12v2m-8-8h2m12 0h2"/></svg></span>
+    <div class="dock-list" id="dock"></div>
+    <button id="theme" class="dock-btn" type="button" aria-pressed="false" aria-label="Nền sáng" title="Đổi nền sáng/tối"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg></button>
+  </nav>
+  <div class="frame raised">
+    <header class="topbar">
+      <div class="title-block">
+        <p class="eyebrow" id="eyebrow"></p>
+        <h1 id="title" tabindex="-1"></h1>
+        <p class="question" id="question"></p>
+      </div>
+      <div class="meta-block">
+        <div class="chips" id="chips"></div>
+        <div class="live-bar" id="live-bar" hidden>
+          <span class="src-tag" id="conn" data-src="DEMO">Đang kiểm backend…</span>
+          <label class="state-pick">Nguồn <select id="run-pick"><option value="">Đang tải…</option></select></label>
+          <button type="button" id="run-new" class="primary">Chạy SUMO mới</button>
+          <span id="op-state" class="small"></span>
+        </div>
+        <form class="run-form raised" id="op-form" hidden>
+          <label>Tên người điều hành <input id="op-user" autocomplete="username" required minlength="3" maxlength="32"></label>
+          <label>Mật khẩu <input id="op-pass" type="password" autocomplete="current-password" required minlength="8" maxlength="128"></label>
+          <button class="primary" type="submit">Đăng nhập</button>
+          <span class="small" id="op-msg" role="status"></span>
+        </form>
+        <form class="run-form raised" id="run-form" hidden>
+          <label>Kịch bản <select id="nr-scenario"></select></label>
+          <label>Tải <select id="nr-load"></select></label>
+          <label>Seed <input id="nr-seed" type="number" min="0" value="95321"></label>
+          <button class="primary" type="submit">Bắt đầu</button>
+        </form>
+        <label class="state-pick demo-only">Trạng thái dữ liệu
+          <select id="data-state">
+            <option value="ready">Có dữ liệu (DEMO)</option><option value="loading">Loading</option><option value="empty">Empty</option>
+            <option value="error">Error</option><option value="offline">Offline</option><option value="unavailable">Unavailable</option><option value="blocked">Blocked</option>
+          </select>
+        </label>
+      </div>
+    </header>
+    <main id="view" class="view" aria-live="polite"></main>
+    <footer class="foot"><span class="demo-only">Bản xem trước ngoại tuyến · dữ liệu tạo riêng, không phải kết quả thực nghiệm</span><span class="live-only">Số liệu từ mô phỏng SUMO, camera công khai và phản ánh người dân · ghi nguồn ở từng khung</span><a href="../citizen-app/index.html">Citizen App →</a></footer>
+  </div>
+</div>
+</body>
+</html>

@@ -1,7 +1,7 @@
 window.designData = {
   "tokens": {
-    "$schemaVersion": "1.0.0",
-    "$description": "HCMC Smart Mobility · Bảng 5.1–5.3 và các token triển khai Phase 05A",
+    "$schemaVersion": "1.1.0",
+    "$description": "HCMC Smart Mobility · Bảng 5.1–5.3 và các token triển khai Phase 05A; lớp bề mặt Soft UI từ v1.1.0",
     "color": {
       "brand": {
         "primary": "#0A6CFF",
@@ -49,40 +49,60 @@ window.designData = {
       },
       "theme": {
         "light": {
-          "canvas": "#F1F5FC",
-          "surface": "#FFFFFF",
-          "mutedSurface": "#E8F0FC",
+          "canvas": "#E3E8F0",
+          "surface": "#EDF1F6",
+          "mutedSurface": "#DCE3ED",
+          "well": "#DAE1EB",
           "ink": "#0B1B3F",
-          "muted": "#455B7B",
-          "line": "#C6D5E9",
-          "controlBorder": "#657EA0",
+          "muted": "#43597A",
+          "line": "#C3CEDD",
+          "controlBorder": "#61799C",
           "focus": "#1B56C1",
           "primaryBg": "#174FB7",
+          "primaryShade": "#103E94",
           "onPrimary": "#FFFFFF",
-          "aiSurface": "#F1EAFF",
+          "aiSurface": "#ECE4FB",
           "aiInk": "#5017A6",
-          "warningSurface": "#FFF0DA",
+          "warningSurface": "#F6E9D6",
           "warningInk": "#7E370A",
-          "errorSurface": "#FFE8EB",
-          "errorInk": "#8B1A2C"
+          "errorSurface": "#F6E2E6",
+          "errorInk": "#8B1A2C",
+          "faceLight": "#F5F8FC",
+          "faceShade": "#E2E8F0",
+          "recessLight": "#EBF0F6",
+          "recessShade": "#D3DBE7",
+          "edgeLight": "#FFFFFF",
+          "edgeShade": "#B6C3D5",
+          "highlight": "#FFFFFFE0",
+          "shade": "#2B416B4D"
         },
         "dark": {
-          "canvas": "#0B1B3F",
-          "surface": "#12264B",
-          "mutedSurface": "#19345E",
+          "canvas": "#0A1530",
+          "surface": "#14223F",
+          "mutedSurface": "#1B2C4D",
+          "well": "#0C1832",
           "ink": "#F1F6FF",
           "muted": "#B2C6E5",
-          "line": "#345277",
+          "line": "#2C4570",
           "controlBorder": "#829BC4",
           "focus": "#A9CAFF",
           "primaryBg": "#A9CAFF",
+          "primaryShade": "#7EA8EE",
           "onPrimary": "#0B1B3F",
-          "aiSurface": "#332556",
+          "aiSurface": "#2E2350",
           "aiInk": "#E6D4FF",
-          "warningSurface": "#442D1E",
+          "warningSurface": "#3D2A1E",
           "warningInk": "#FFCC94",
-          "errorSurface": "#51263B",
-          "errorInk": "#FFC2CC"
+          "errorSurface": "#4A2437",
+          "errorInk": "#FFC2CC",
+          "faceLight": "#1A2B4D",
+          "faceShade": "#111E39",
+          "recessLight": "#13213F",
+          "recessShade": "#07112A",
+          "edgeLight": "#3D5A86",
+          "edgeShade": "#050C1D",
+          "highlight": "#8FB4FF24",
+          "shade": "#01040CD9"
         }
       }
     },
@@ -173,7 +193,14 @@ window.designData = {
       "focus": 3
     },
     "shadow": {
-      "panel": "0 16px 48px -26px rgb(11 27 63 / 36%)"
+      "panel": "0 16px 48px -26px rgb(11 27 63 / 36%)",
+      "frame": "11px 13px 24px -7px var(--shade), -9px -9px 20px -6px var(--highlight)",
+      "raised": "6px 8px 13px -5px var(--shade), -4px -4px 11px -5px var(--highlight)",
+      "control": "3px 4px 6px -2px var(--shade), -2px -2px 5px -1px var(--highlight)",
+      "controlHover": "4px 6px 9px -2px var(--shade), -2px -2px 6px -1px var(--highlight)",
+      "pressed": "inset 3px 4px 6px -2px var(--shade), inset -2px -2px 5px -1px var(--highlight)",
+      "well": "inset 6px 7px 12px -3px var(--shade), inset -5px -5px 11px -2px var(--highlight)",
+      "overlay": "12px 20px 40px -12px var(--shade)"
     },
     "icon": {
       "size": 24,
@@ -564,35 +591,35 @@ window.designData = {
       "theme": "light",
       "fg": "ink",
       "bg": "canvas",
-      "ratio": 15.45,
+      "ratio": 13.73,
       "minimum": 4.5
     },
     {
       "theme": "light",
       "fg": "ink",
       "bg": "surface",
-      "ratio": 16.9,
+      "ratio": 14.9,
       "minimum": 4.5
     },
     {
       "theme": "light",
       "fg": "muted",
       "bg": "surface",
-      "ratio": 6.92,
+      "ratio": 6.28,
       "minimum": 4.5
     },
     {
       "theme": "light",
       "fg": "muted",
       "bg": "canvas",
-      "ratio": 6.33,
+      "ratio": 5.79,
       "minimum": 4.5
     },
     {
       "theme": "light",
       "fg": "muted",
       "bg": "mutedSurface",
-      "ratio": 6.03,
+      "ratio": 5.51,
       "minimum": 4.5
     },
     {
@@ -606,77 +633,98 @@ window.designData = {
       "theme": "light",
       "fg": "aiInk",
       "bg": "aiSurface",
-      "ratio": 8.91,
+      "ratio": 8.47,
       "minimum": 4.5
     },
     {
       "theme": "light",
       "fg": "warningInk",
       "bg": "warningSurface",
-      "ratio": 7.68,
+      "ratio": 7.2,
       "minimum": 4.5
     },
     {
       "theme": "light",
       "fg": "errorInk",
       "bg": "errorSurface",
-      "ratio": 7.89,
+      "ratio": 7.42,
       "minimum": 4.5
     },
     {
       "theme": "light",
       "fg": "focus",
       "bg": "surface",
-      "ratio": 6.67,
+      "ratio": 5.88,
       "minimum": 3
     },
     {
       "theme": "light",
       "fg": "focus",
       "bg": "canvas",
-      "ratio": 6.1,
+      "ratio": 5.42,
       "minimum": 3
     },
     {
       "theme": "light",
       "fg": "controlBorder",
       "bg": "surface",
-      "ratio": 4.16,
+      "ratio": 3.92,
+      "minimum": 3
+    },
+    {
+      "theme": "light",
+      "fg": "ink",
+      "bg": "well",
+      "ratio": 12.83,
+      "minimum": 4.5
+    },
+    {
+      "theme": "light",
+      "fg": "muted",
+      "bg": "well",
+      "ratio": 5.41,
+      "minimum": 4.5
+    },
+    {
+      "theme": "light",
+      "fg": "controlBorder",
+      "bg": "canvas",
+      "ratio": 3.61,
       "minimum": 3
     },
     {
       "theme": "dark",
       "fg": "ink",
       "bg": "canvas",
-      "ratio": 15.58,
+      "ratio": 16.65,
       "minimum": 4.5
     },
     {
       "theme": "dark",
       "fg": "ink",
       "bg": "surface",
-      "ratio": 13.79,
+      "ratio": 14.56,
       "minimum": 4.5
     },
     {
       "theme": "dark",
       "fg": "muted",
       "bg": "surface",
-      "ratio": 8.62,
+      "ratio": 9.1,
       "minimum": 4.5
     },
     {
       "theme": "dark",
       "fg": "muted",
       "bg": "canvas",
-      "ratio": 9.74,
+      "ratio": 10.41,
       "minimum": 4.5
     },
     {
       "theme": "dark",
       "fg": "muted",
       "bg": "mutedSurface",
-      "ratio": 7.14,
+      "ratio": 7.99,
       "minimum": 4.5
     },
     {
@@ -690,42 +738,63 @@ window.designData = {
       "theme": "dark",
       "fg": "aiInk",
       "bg": "aiSurface",
-      "ratio": 9.89,
+      "ratio": 10.34,
       "minimum": 4.5
     },
     {
       "theme": "dark",
       "fg": "warningInk",
       "bg": "warningSurface",
-      "ratio": 8.73,
+      "ratio": 9.25,
       "minimum": 4.5
     },
     {
       "theme": "dark",
       "fg": "errorInk",
       "bg": "errorSurface",
-      "ratio": 8.19,
+      "ratio": 8.66,
       "minimum": 4.5
     },
     {
       "theme": "dark",
       "fg": "focus",
       "bg": "surface",
-      "ratio": 8.96,
+      "ratio": 9.46,
       "minimum": 3
     },
     {
       "theme": "dark",
       "fg": "focus",
       "bg": "canvas",
-      "ratio": 10.12,
+      "ratio": 10.82,
       "minimum": 3
     },
     {
       "theme": "dark",
       "fg": "controlBorder",
       "bg": "surface",
-      "ratio": 5.29,
+      "ratio": 5.59,
+      "minimum": 3
+    },
+    {
+      "theme": "dark",
+      "fg": "ink",
+      "bg": "well",
+      "ratio": 16.24,
+      "minimum": 4.5
+    },
+    {
+      "theme": "dark",
+      "fg": "muted",
+      "bg": "well",
+      "ratio": 10.15,
+      "minimum": 4.5
+    },
+    {
+      "theme": "dark",
+      "fg": "controlBorder",
+      "bg": "canvas",
+      "ratio": 6.39,
       "minimum": 3
     }
   ],

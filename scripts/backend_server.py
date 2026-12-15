@@ -61,7 +61,7 @@ def check(s):
         try:
             if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
                 sock.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
-            sock.bind(("127.0.0.1", s.port))
+            sock.bind((s.bind_host, s.port))
             available = True
         except OSError:
             available = False
@@ -74,6 +74,8 @@ def check(s):
                 "owned_port": bound_port,
                 "data_path": str(s.data),
                 "bind": f"127.0.0.1:{s.port}",
+                "lan": s.lan,
+                "lan_urls": s.lan_urls(),
                 "database": "READY",
             }
         )
@@ -101,7 +103,7 @@ def serve(s):
     server = uvicorn.Server(
         uvicorn.Config(
             create_app(s),
-            host="127.0.0.1",
+            host=s.bind_host,
             port=s.port,
             proxy_headers=False,
             workers=1,

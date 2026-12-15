@@ -1,4 +1,5 @@
-"""Synthetic capability sessions. Only hashes and allowlisted scope expiry persist."""
+"""Capability sessions: synthetic (mock) or bound to a local account (accounts.py).
+Only token hashes and allowlisted scope expiry persist."""
 
 import re
 import secrets
@@ -15,19 +16,24 @@ class Identity:
         self.store = store
         self.clock = clock
 
-    def create(self, ttl):
+    def create(self, ttl, username=None, role=None):
         token = "mock-" + secrets.token_hex(32)
-        alias = "synthetic-" + secrets.token_hex(8)
+        alias = ("acct-" if username else "synthetic-") + secrets.token_hex(8)
         now = self.clock()
         end = now + ttl
         with self.store.transaction() as db:
             self.purge(db, now)
-            if db.execute("SELECT count(*) FROM mock_sessions").fetchone()[0] >= 128:
+            if db.execute("SELECT count(*) FROM mock_sessions").fetchone()[0] >= 2048:
                 raise ServiceError("MOCK_SESSION_LIMIT", 503)
-            db.execute("INSERT INTO mock_sessions VALUES(?,?,?)", (key_hash(token), alias, end))
+            db.execute(
+                "INSERT INTO mock_sessions(token_hash,alias,expires,username) VALUES(?,?,?,?)",
+                (key_hash(token), alias, end, username),
+            )
         return token, {
-            "mode": "MOCK",
-            "alias": alias,
+            "mode": "ACCOUNT" if username else "MOCK",
+            "alias": username or alias,
+            "username": username,
+            "role": role,
             "expires_utc_s": end,
             "consents": [],
             "claims": [],
@@ -55,6 +61,8 @@ class Identity:
             return {
                 "mode": "GUEST",
                 "alias": None,
+                "username": None,
+                "role": None,
                 "expires_utc_s": None,
                 "consents": [],
                 "claims": [],
@@ -65,7 +73,9 @@ class Identity:
         with self.store.transaction() as db:
             self.purge(db, now)
             row = db.execute(
-                "SELECT alias,expires FROM mock_sessions WHERE token_hash=?", (key,)
+                "SELECT s.alias,s.expires,s.username,a.role FROM mock_sessions s "
+                "LEFT JOIN accounts a ON a.username=s.username WHERE s.token_hash=?",
+                (key,),
             ).fetchone()
             if row and logout:
                 db.execute("DELETE FROM mock_sessions WHERE token_hash=?", (key,))
@@ -87,12 +97,18 @@ class Identity:
                     )
                 ]
                 result = {
-                    "mode": "MOCK",
-                    "alias": row["alias"],
+                    "mode": "ACCOUNT" if row["username"] else "MOCK",
+                    "alias": row["username"] or row["alias"],
+                    "username": row["username"],
+                    "role": row["role"],
                     "expires_utc_s": row["expires"],
                     "consents": claims,
                     "claims": [
-                        {"kind": "synthetic_scope", **claim, "verification": "MOCK_ONLY"}
+                        {
+                            "kind": "account_scope" if row["username"] else "synthetic_scope",
+                            **claim,
+                            "verification": "LOCAL_ACCOUNT" if row["username"] else "MOCK_ONLY",
+                        }
                         for claim in claims
                     ],
                     "normal_travel_available": True,

@@ -175,3 +175,32 @@ P04-01–P04-23 được ghi theo từng liên kết nguồn. Quyết định ch
 | P05A-D03 | Giữ thông số P0 1 Hz trong đặc tả và render tĩnh ở Preview | Motion Guidelines, reduced motion |
 | P05A-D04 | Bàn giao cục bộ khi thiếu Figma, mỗi màn hình giữ phân loại dữ liệu Phase 04 | Figma Guide, Screen Catalog |
 | P05A-D05 | Khóa hành động khi lái hoặc chưa biết xe đã dừng, giọng đọc chỉ chạy local | Chrome browser-verification |
+| P05A-D06 | Lớp bề mặt Soft UI (token v1.1.0) theo bản mẫu chủ dự án cung cấp; giữ màu, font, icon 05A; không chép mã bản mẫu vì giấy phép UNKNOWN | Phụ lục Soft UI, 30 cặp màu, Chromium sáng/tối/mobile |
+
+## Phase 05B
+
+| ID | Quyết định | Kiểm chứng |
+|---|---|---|
+| P05B-D01 | Prototype HTML cục bộ dùng chung `soft-ui.css`, không Figma; dữ liệu DEMO riêng cho prototype | check_phase05b, Chromium |
+| P05B-D02 | Mỗi panel/màn hình gắn nhãn nguồn DEMO, RECORDED REPLAY, UNAVAILABLE, BLOCKED hoặc DEFERRED; phần thiếu hiển thị trạng thái thay vì số đoán | Báo cáo prototype 05B |
+| P05B-D03 | Khóa "Áp dụng" ngoài mô phỏng (D2) và thao tác chi tiết khi đang di chuyển hoặc chưa xác nhận dừng (C4) | Playwright: khóa/mở đúng |
+| P05B-D04 | Backend phục vụ `apps/` tại `/ui` cùng origin; giao diện tự dùng API thật khi có backend, giữ DEMO khi mở `file://`; không mở CORS | test_product_ui_is_served_same_origin, Chromium |
+
+## Phase 06
+
+| ID | Quyết định | Kiểm chứng |
+|---|---|---|
+| P06-D01 | Batch xác nhận đi qua `POST /v1/runs` của backend Phase 04, 30 seed ghép cặp 96001–96030, hai thí nghiệm V2 và fixture, kế hoạch máy đọc được phải FROZEN mới chạy | tests/test_phase06_batch.py |
+| P06-D02 | Phân tích theo cặp seed: bootstrap CI, Wilcoxon, Holm; non-inferiority bị chặn khi chưa có biên GVHD | tests/test_phase06_batch.py |
+| P06-D03 | Digital Twin 3D chạy trên trình duyệt bằng three.js đóng gói cục bộ, thay Unity (chủ dự án chọn 2026-12-15) | /ui/twin/, test_twin_page_loads_without_errors |
+
+## Phase 05C và 07
+
+| ID | Quyết định | Kiểm chứng |
+|---|---|---|
+| P05C-D01 | Phản ánh sự cố chỉ là MOCK: cần phiên mock, chặn PII trong mô tả, kiểm đoạn đường, không chuyển ra ngoài | test_mock_incident_flow |
+| P05C-D02 | Migration SQLite theo bậc (v1 → v2), nâng cấp tại chỗ không mất run | test_phase04_database_upgrades_in_place |
+| P05C-D03 | `kpi_summary` thêm `vehicle_delay_basis`; S0/S1 V2 dùng SUMO timeLoss và ghi rõ định nghĩa | test_kpi_summary_names_vehicle_delay_basis |
+| P07-D01 | `/ui/` là cửa vào hệ thống; chế độ trình bày chạy cặp SUMO thật và chỉ coi một cặp seed là minh họa | Chromium |
+| P07-D02 | Camera công khai của Sở Xây dựng TP.HCM (giaothong.hochiminhcity.gov.vn) chỉ để hiển thị: tối đa 8 camera trong 1,8 km quanh Văn Thánh, mỗi ảnh lấy tối đa 1 lần/15 s (qua backend, hoặc trình duyệt người xem tải thẳng từ trang nguồn khi backend bị từ chối), giữ trong bộ nhớ, không lưu; camera chọn theo danh sách rà soát `simulation/configs/public-cameras.json` vì trang nguồn không có tọa độ, không dùng cho KPI hay huấn luyện; nhãn OBSERVED. Đếm xe hay hiệu chỉnh từ camera cần văn bản cho phép của Sở. Tắt bằng `HCMC_PUBLIC_CAMERAS=0` | Người dùng chọn trên thẻ quyết định 2026-12-15 |
+| P07-D03 | Bản dùng thật cho máy chủ và mạng nội bộ trường (không internet): khi backend chạy không hiện số DEMO; tài khoản thật (scrypt, khóa tạm, vai trò người dân/người điều hành) thay phiên mock trên mạng nội bộ; chế độ LAN chỉ nhận địa chỉ riêng, giới hạn theo từng máy; người điều hành mới được chạy SUMO và xử lý phản ánh. Hướng dẫn: `reports/phase07/CAMPUS_DEPLOYMENT_GUIDE.md` | Người dùng chọn trên thẻ quyết định 2026-12-15 |

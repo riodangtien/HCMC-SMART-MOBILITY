@@ -118,6 +118,10 @@ function drawComponents() {
   ).join("");
 }
 by("vision").addEventListener("change",drawColor);
+document.querySelectorAll(".segmented").forEach(group=>group.addEventListener("click",event=>{
+  const pick=event.target.closest("button"); if(!pick) return;
+  group.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===pick)));
+}));
 by("variant").addEventListener("change",drawIcons);
 by("state").addEventListener("change",drawComponents);
 by("scale").addEventListener("click",()=>{
