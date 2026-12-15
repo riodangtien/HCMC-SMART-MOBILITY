@@ -1,56 +1,4 @@
-@font-face{font-family:"Be Vietnam Pro";src:url("fonts/BeVietnamPro-Regular.ttf") format("truetype");font-weight:400;font-display:swap}
-@font-face{font-family:"Be Vietnam Pro";src:url("fonts/BeVietnamPro-SemiBold.ttf") format("truetype");font-weight:600;font-display:swap}
-@font-face{font-family:"Be Vietnam Pro";src:url("fonts/BeVietnamPro-Bold.ttf") format("truetype");font-weight:700;font-display:swap}
-@font-face{font-family:"Roboto Mono";src:url("fonts/RobotoMono.ttf") format("truetype");font-weight:100 900;font-display:swap}
-
-/* Soft UI layer (token v1.1.0): one upper-left light source.
-   Raised = control/card face; recessed = wells and inputs; pressed = active or selected. */
-:root{
-  --raised-face:linear-gradient(148deg,var(--faceLight),var(--faceShade));
-  --recessed-face:linear-gradient(148deg,var(--recessShade),var(--recessLight));
-  --raised-border:linear-gradient(to bottom right,var(--edgeLight) 12%,var(--line) 54%,var(--edgeShade) 94%);
-  --recessed-border:linear-gradient(to bottom right,var(--edgeShade) 6%,var(--line) 46%,var(--edgeLight) 88%);
-  --raised:var(--raised-face) padding-box,var(--raised-border) border-box;
-  --recessed:var(--recessed-face) padding-box,var(--recessed-border) border-box;
-  --primary-face:linear-gradient(148deg,var(--primaryBg),var(--primaryShade));
-  --rail-width:236px;
-}
-[data-theme="dark"]{--canvas-glow:radial-gradient(70rem 40rem at 85% -10%,#1C3A6E66,transparent 70%)}
-
-*{box-sizing:border-box}
-html{background:var(--canvas-glow,none) fixed,var(--canvas);color:var(--ink);font-family:var(--typography-family-ui);font-size:100%;scroll-padding-top:6rem}
-html.large{font-size:150%}
-body{margin:0;line-height:1.55;font-weight:400}
-:focus-visible,.sample-panel[data-variant="focus"] .specimen{outline:var(--border-focus) solid var(--focus);outline-offset:var(--accessibility-focusOffset)}
-[hidden]{display:none!important}
-a{color:var(--ink);text-underline-offset:.22em}
-button,input,select,textarea{font:inherit;color:inherit;min-width:0}
-
-/* Controls */
-button,select,input:not([type="radio"]):not([type="checkbox"]):not([type="range"]){
-  border:1px solid transparent;border-radius:var(--radius-control);padding:.48em .8em;max-width:100%;min-height:48px}
-button{cursor:pointer;font-weight:600;background:var(--raised);box-shadow:var(--shadow-control);transition:box-shadow var(--motion-microMin),transform var(--motion-microMin)}
-button:hover:not(:disabled),.sample-panel[data-variant="hover"] .specimen button{box-shadow:var(--shadow-controlHover);transform:translateY(-1px)}
-button:active:not(:disabled),button[aria-pressed="true"],button[aria-selected="true"],.sample-panel[data-variant="active"] .specimen button{background:var(--recessed);box-shadow:var(--shadow-pressed);transform:none}
-button[aria-pressed="true"],button[aria-selected="true"]{color:var(--focus)}
-button:disabled,input:disabled,select:disabled,.sample-panel[data-variant="disabled"] .specimen button{background:var(--mutedSurface);border-color:var(--line);box-shadow:none;color:var(--muted);cursor:not-allowed;transform:none}
-button.primary,.action{background:var(--primary-face);color:var(--onPrimary);border-color:var(--primaryShade);font-weight:600;box-shadow:var(--shadow-control)}
-button.primary:hover:not(:disabled),.action:hover{box-shadow:var(--shadow-controlHover)}
-button.primary:active:not(:disabled){background:var(--primaryShade);box-shadow:inset 3px 4px 6px -2px #00000059}
-button.primary:disabled{background:var(--mutedSurface);color:var(--muted);border-color:var(--line)}
-select,input:not([type="radio"]):not([type="checkbox"]):not([type="range"]){background:var(--recessed);box-shadow:var(--shadow-pressed)}
-select{appearance:none;padding-right:2.4em;background:linear-gradient(45deg,transparent 50%,var(--muted) 50%) right 1.15em center/6px 6px no-repeat,linear-gradient(-45deg,transparent 50%,var(--muted) 50%) right .8em center/6px 6px no-repeat,var(--recessed)}
-input::placeholder{color:var(--muted)}
-input[type="checkbox"],input[type="radio"],input[type="range"]{accent-color:var(--primaryBg)}
-input[type="checkbox"]{width:22px;height:22px}
-input[role="switch"]{appearance:none;width:52px;height:30px;border-radius:var(--radius-pill);background:var(--recessed);border:1px solid transparent;box-shadow:var(--shadow-pressed);position:relative;cursor:pointer;flex:none;margin:0}
-input[role="switch"]::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--raised-face);box-shadow:var(--shadow-control);transition:transform var(--motion-standard)}
-input[role="switch"]:checked{background:var(--primary-face);border-color:var(--primaryShade)}
-input[role="switch"]:checked::after{transform:translateX(22px);background:var(--onPrimary)}
-input[role="switch"]:disabled{opacity:.55;cursor:not-allowed}
-.skip{position:fixed;top:-6rem;left:1rem;padding:.75rem;background:var(--surface);z-index:9}
-.skip:focus{top:1rem}
-
+:root{--rail-width:236px}
 /* Shell: floating raised rail + sticky toolbar */
 .rail{position:fixed;inset:1rem auto 1rem 1rem;width:var(--rail-width);padding:1.6rem 1rem 1rem;background:var(--raised);border:1px solid transparent;border-radius:28px;box-shadow:var(--shadow-frame);display:flex;flex-direction:column;z-index:2;overflow:auto}
 .project{display:flex;gap:.7rem;align-items:center;font-size:1.02rem;line-height:1.25;font-weight:700;letter-spacing:-.02em;padding:0 .35rem 1.8rem}
@@ -136,10 +84,6 @@ th{font-weight:600}
 .stat .mono{font-size:1.35rem;text-align:right}
 .chart-well{margin-top:.9rem;border-radius:14px;background:var(--recessed);box-shadow:var(--shadow-well);padding:.8rem;border:1px solid transparent}
 .chart-well svg{display:block;width:100%;height:auto}
-.demo-tag{display:inline-block;font-family:var(--typography-family-data);font-size:.7rem;font-weight:500;letter-spacing:.06em;padding:.15em .6em;border-radius:var(--radius-pill);background:var(--warningSurface);color:var(--warningInk)}
-.segmented{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--recessed);box-shadow:var(--shadow-well)}
-.segmented button{min-height:40px;padding:.3em .9em;font-size:.84rem;background:transparent;box-shadow:none;border-color:transparent}
-.segmented button[aria-pressed="true"]{background:var(--raised);box-shadow:var(--shadow-control);color:var(--focus)}
 
 /* Icons */
 .icon-row{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:.7rem;margin:.75rem 0 1.3rem}

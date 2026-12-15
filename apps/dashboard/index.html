@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi" data-theme="dark">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard điều hành · HCMC Smart Mobility</title>
+<link rel="stylesheet" href="../design-system/tokens.css">
+<link rel="stylesheet" href="../design-system/soft-ui.css">
+<link rel="stylesheet" href="dashboard.css">
+<script defer src="dashboard-data.js"></script>
+<script defer src="dashboard.js"></script>
+</head>
+<body>
+<a class="skip" href="#view">Đến nội dung chính</a>
+<div class="app">
+  <nav class="dock raised" aria-label="Chọn dashboard">
+    <span class="brand" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6Z"/><path d="M12 4v2m0 12v2m-8-8h2m12 0h2"/></svg></span>
+    <div class="dock-list" id="dock"></div>
+    <button id="theme" class="dock-btn" type="button" aria-pressed="false" aria-label="Nền sáng" title="Đổi nền sáng/tối"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></svg></button>
+  </nav>
+  <div class="frame raised">
+    <header class="topbar">
+      <div class="title-block">
+        <p class="eyebrow" id="eyebrow"></p>
+        <h1 id="title" tabindex="-1"></h1>
+        <p class="question" id="question"></p>
+      </div>
+      <div class="meta-block">
+        <div class="chips" id="chips"></div>
+        <label class="state-pick">Trạng thái dữ liệu
+          <select id="data-state">
+            <option value="ready">Có dữ liệu (DEMO)</option><option value="loading">Loading</option><option value="empty">Empty</option>
+            <option value="error">Error</option><option value="offline">Offline</option><option value="unavailable">Unavailable</option><option value="blocked">Blocked</option>
+          </select>
+        </label>
+      </div>
+    </header>
+    <main id="view" class="view" aria-live="polite"></main>
+    <footer class="foot"><span>Nguyên mẫu Phase 05B · dữ liệu tạo riêng cho prototype, không phải kết quả thực nghiệm</span><a href="../citizen-app/index.html">Citizen App →</a></footer>
+  </div>
+</div>
+</body>
+</html>

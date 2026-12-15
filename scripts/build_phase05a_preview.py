@@ -135,7 +135,11 @@ def main():
     css = [":root {", *flatten(tokens), "}"]
     for theme, roles in tokens["color"]["theme"].items():
         selector = ':root, [data-theme="light"]' if theme == "light" else '[data-theme="dark"]'
-        css.extend([selector + " {", *[f"  --{k}: {v};" for k, v in roles.items()], "}"])
+        # Shadows that read theme roles are repeated per theme so a nested
+        # [data-theme] (e.g. a dark phone frame on a light page) resolves its own.
+        themed = [f"  --shadow-{k}: {v};" for k, v in tokens["shadow"].items() if "var(" in v]
+        roles_css = [f"  --{k}: {v};" for k, v in roles.items()]
+        css.extend([selector + " {", *roles_css, *themed, "}"])
     (APP / "tokens.css").write_text("\n".join(css) + "\n", encoding="utf8", newline="\n")
     roles_pairs = [
         ("ink", "canvas"),

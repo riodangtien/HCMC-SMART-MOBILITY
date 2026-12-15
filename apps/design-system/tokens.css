@@ -119,6 +119,13 @@
   --edgeShade: #B6C3D5;
   --highlight: #FFFFFFE0;
   --shade: #2B416B4D;
+  --shadow-frame: 11px 13px 24px -7px var(--shade), -9px -9px 20px -6px var(--highlight);
+  --shadow-raised: 6px 8px 13px -5px var(--shade), -4px -4px 11px -5px var(--highlight);
+  --shadow-control: 3px 4px 6px -2px var(--shade), -2px -2px 5px -1px var(--highlight);
+  --shadow-controlHover: 4px 6px 9px -2px var(--shade), -2px -2px 6px -1px var(--highlight);
+  --shadow-pressed: inset 3px 4px 6px -2px var(--shade), inset -2px -2px 5px -1px var(--highlight);
+  --shadow-well: inset 6px 7px 12px -3px var(--shade), inset -5px -5px 11px -2px var(--highlight);
+  --shadow-overlay: 12px 20px 40px -12px var(--shade);
 }
 [data-theme="dark"] {
   --canvas: #0A1530;
@@ -147,4 +154,11 @@
   --edgeShade: #050C1D;
   --highlight: #8FB4FF24;
   --shade: #01040CD9;
+  --shadow-frame: 11px 13px 24px -7px var(--shade), -9px -9px 20px -6px var(--highlight);
+  --shadow-raised: 6px 8px 13px -5px var(--shade), -4px -4px 11px -5px var(--highlight);
+  --shadow-control: 3px 4px 6px -2px var(--shade), -2px -2px 5px -1px var(--highlight);
+  --shadow-controlHover: 4px 6px 9px -2px var(--shade), -2px -2px 6px -1px var(--highlight);
+  --shadow-pressed: inset 3px 4px 6px -2px var(--shade), inset -2px -2px 5px -1px var(--highlight);
+  --shadow-well: inset 6px 7px 12px -3px var(--shade), inset -5px -5px 11px -2px var(--highlight);
+  --shadow-overlay: 12px 20px 40px -12px var(--shade);
 }

@@ -176,3 +176,11 @@ P04-01–P04-23 được ghi theo từng liên kết nguồn. Quyết định ch
 | P05A-D04 | Bàn giao cục bộ khi thiếu Figma, mỗi màn hình giữ phân loại dữ liệu Phase 04 | Figma Guide, Screen Catalog |
 | P05A-D05 | Khóa hành động khi lái hoặc chưa biết xe đã dừng, giọng đọc chỉ chạy local | Chrome browser-verification |
 | P05A-D06 | Lớp bề mặt Soft UI (token v1.1.0) theo bản mẫu chủ dự án cung cấp; giữ màu, font, icon 05A; không chép mã bản mẫu vì giấy phép UNKNOWN | Phụ lục Soft UI, 30 cặp màu, Chromium sáng/tối/mobile |
+
+## Phase 05B
+
+| ID | Quyết định | Kiểm chứng |
+|---|---|---|
+| P05B-D01 | Prototype HTML cục bộ dùng chung `soft-ui.css`, không Figma; dữ liệu DEMO riêng cho prototype | check_phase05b, Chromium |
+| P05B-D02 | Mỗi panel/màn hình gắn nhãn nguồn DEMO, RECORDED REPLAY, UNAVAILABLE, BLOCKED hoặc DEFERRED; phần thiếu hiển thị trạng thái thay vì số đoán | Báo cáo prototype 05B |
+| P05B-D03 | Khóa "Áp dụng" ngoài mô phỏng (D2) và thao tác chi tiết khi đang di chuyển hoặc chưa xác nhận dừng (C4) | Playwright: khóa/mở đúng |
