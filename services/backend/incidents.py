@@ -43,6 +43,14 @@ class Incidents:
         now = self.clock()
         incident_id = "inc-" + secrets.token_hex(6)
         with self.store.transaction() as db:
+            # the same report sent again within 2 minutes (double tap, retry) is not a new one
+            same = db.execute(
+                "SELECT * FROM mock_incidents WHERE alias=? AND category=? AND note=? "
+                "AND coalesce(edge_id,'')=coalesce(?,'') AND created>? ORDER BY created DESC",
+                (alias, q.category, note, q.edge_id, now - 120),
+            ).fetchone()
+            if same:
+                return public(same)
             db.execute(
                 "INSERT INTO mock_incidents VALUES(?,?,?,?,?,?,?,?,?)",
                 (

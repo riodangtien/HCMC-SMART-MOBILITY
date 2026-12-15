@@ -119,3 +119,30 @@ def test_lan_accepts_private_hosts_and_refuses_public_ones(tmp_path):
         assert c.get("/health/live").status_code == 200
     with TestClient(app, base_url="http://evil.example:8000") as c:
         assert c.get("/health/live").json()["error"]["code"] == "HOST_DENIED"
+
+
+def test_duplicate_report_within_two_minutes_is_not_stored_twice(tmp_path):
+    with client(tmp_path) as c:
+        c.post("/v1/accounts", json={"username": "dan2", "password": "nguoi-dan-02"})
+        body = {"category": "flooding", "note": "Ngập  sâu"}
+        a = c.post("/v1/mock/incidents", json=body).json()
+        b = c.post("/v1/mock/incidents", json=body).json()
+        assert a["incident_id"] == b["incident_id"]
+        assert len(c.get("/v1/mock/incidents").json()["incidents"]) == 1
+
+
+def test_street_names_from_osm_and_free_flow_time(tmp_path):
+    from services.backend.domain import free_flow_s, osm_names, way_id
+
+    osm = tmp_path / "x.osm.xml"
+    osm.write_text(
+        '<osm><node id="1"/><way id="191666381"><tag k="highway" v="primary"/>'
+        '<tag k="name" v="Điện Biên Phủ"/></way><way id="5"/></osm>',
+        encoding="utf-8",
+    )
+    names = osm_names(str(osm))
+    assert names == {"191666381": "Điện Biên Phủ"}
+    assert names.get(way_id("-191666381#0")) == "Điện Biên Phủ"
+    assert way_id(":junction_0") is None
+    assert free_flow_s({"sources": ["freeflow"], "eta_s": 90.0}) == 90.0
+    assert free_flow_s({"sources": ["freeflow", "observed"], "eta_s": 90.0}) is None

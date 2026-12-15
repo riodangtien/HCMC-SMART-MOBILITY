@@ -57,6 +57,11 @@
     return ctx.places;
   }
   const placeName = id => ctx.places?.list.find(p => p.id === id)?.name || id;
+  // calibrated ETA when there is one; otherwise the empty-road time, said as a lower bound
+  const travel = route => route.eta_s != null ? min(route.eta_s)
+    : route.free_flow_s != null ? "≥ " + min(route.free_flow_s) + " (đường thoáng)" : "—";
+  const NO_ROUTE = "Không có đường đi giữa hai điểm này trong mạng Văn Thánh. Hãy chọn điểm khác.";
+  const ADVICE_KEY = "hcmc.trip.advice";
 
   async function routeAndDeparture(t) {
     const q = {network_id:"van-thanh-v2", network_sha256:ctx.sha, origin_edge:t.o, destination_edge:t.d, vehicle_type:t.v, departure_s:t.depart, preference:"fastest"};
@@ -93,7 +98,7 @@
 
   async function afterSignIn(el) {
     const scopes = [["c1-trip", "schedule"], ["c1-attr", "priority"], ["c1-loc", "accessibility"]].filter(([id]) => document.getElementById(id)?.checked).map(x => x[1]);
-    if (scopes.length) await API.consent(scopes, 8 * 3600).catch(() => {});
+    if (scopes.length) await API.consent(scopes, 3600).catch(() => {});
     await sessionView(el); await trip.pull(); refreshPrivacy(); refreshReports(); homeTrip().catch(() => {});
     if (APP_MODE) location.hash = "#c2";
   }
@@ -150,16 +155,17 @@
     }
     box.innerHTML = '<div class="card-head"><b>Nhà → Cơ quan</b>' + tag("LIVE SIMULATION", "SUMO · Văn Thánh") + '</div><p class="small muted">Đang tính tuyến…</p>';
     await places();
+    if (localStorage.getItem(ADVICE_KEY) === "1" && SIGNED.has(ctx.me?.mode)) await API.consent(["schedule"], 3600).catch(() => {});
     try {
       const {route, d} = await routeAndDeparture(t);
       const go = d?.recommended_departure_s ?? t.depart;
       box.innerHTML = '<div class="card-head"><b>Nhà → Cơ quan</b>' + tag("LIVE SIMULATION", "SUMO · Văn Thánh") + "</div>" +
         '<p class="small">' + esc(placeName(t.o)) + " → " + esc(placeName(t.d)) + "</p>" +
-        '<div class="trip-row"><div><small class="muted">Nên đi lúc</small><p class="mono huge">' + hhmm(go) + '</p></div><div class="right"><small class="muted">Dự kiến</small><p class="mono mid">' + min(route.eta_s) + "</p></div></div>" +
-        '<p class="reason small">' + (d ? (d.shift_s ? "Dời " + Math.round(d.shift_s / 60) + " phút so với giờ quen " + hhmm(t.depart) + "." : "Giữ giờ quen " + hhmm(t.depart) + ".") : "Chưa có đề xuất giờ đi cho tuyến này.") +
+        '<div class="trip-row"><div><small class="muted">Nên đi lúc</small><p class="mono huge">' + hhmm(go) + '</p></div><div class="right"><small class="muted">Dự kiến</small><p class="mono mid">' + travel(route) + "</p></div></div>" +
+        '<p class="reason small">' + (d && d.opted_in !== false && d.reason !== "not_opted_in" ? (d.shift_s ? "Dời " + Math.round(d.shift_s / 60) + " phút so với giờ quen " + hhmm(t.depart) + "." : "Giữ giờ quen " + hhmm(t.depart) + ".") : "Chưa có đề xuất giờ đi cho tuyến này.") +
         " " + (route.distance_m / 1000).toLocaleString("vi-VN", {maximumFractionDigits: 1}) + " km · tính lúc " + new Date().toLocaleTimeString("vi-VN") + "</p>" +
         '<p class="small muted">Thời gian từ mô phỏng SUMO trên mạng OSM Văn Thánh, chưa hiệu chỉnh bằng số đếm thật.</p>';
-    } catch (e) { box.innerHTML = '<div class="card-head"><b>Nhà → Cơ quan</b></div><p class="small">' + err(e) + "</p>"; }
+    } catch (e) { box.innerHTML = '<div class="card-head"><b>Nhà → Cơ quan</b></div><p class="small">' + (e.code === "NO_ROUTE" ? NO_ROUTE + ' <a href="#c3">Sửa chuyến</a>' : err(e)) + "</p>"; }
   }
 
   async function c2() {
@@ -182,13 +188,17 @@
   async function c3() {
     const el = card("c3", "Định tuyến thật (/v1/routing, /v1/departures)", tag("RECORDED REPLAY", "Mạng Văn Thánh V2"));
     const pl = await places(), saved = trip.get();
-    const list = pl.list, pick = k => list[Math.floor(k * (list.length - 1))].id;
-    const sel = (id, v) => '<select id="' + id + '">' + list.map(e => '<option value="' + esc(e.id) + '"' + (e.id === v ? " selected" : "") + ">" + esc(e.label) + "</option>").join("") + "</select>";
-    el.innerHTML = '<div class="live-form"><label>Điểm đi ' + sel("r-o", saved?.o || pick(.1)) + "</label><label>Điểm đến " + sel("r-d", saved?.d || pick(.9)) +
+    const list = pl.list;
+    const sel = (id, v) => '<select id="' + id + '" required><option value="">— Chọn ' + (id === "r-o" ? "điểm đi" : "điểm đến") + " —</option>" + list.map(e => '<option value="' + esc(e.id) + '"' + (e.id === v ? " selected" : "") + ">" + esc(e.label) + "</option>").join("") + "</select>";
+    el.innerHTML = '<div class="live-form"><label>Điểm đi ' + sel("r-o", saved?.o) + "</label><label>Điểm đến " + sel("r-d", saved?.d) +
       '</label><label>Phương tiện <select id="r-v">' + [["motorcycle", "Xe máy"], ["car", "Ô tô"], ["bus", "Xe buýt"]].map(([v, t]) => '<option value="' + v + '"' + (saved?.v === v ? " selected" : "") + ">" + t + "</option>").join("") + "</select></label></div>" +
-      '<button class="primary wide" id="r-go" type="button">Tìm tuyến thật</button><button class="wide" id="r-save" type="button">Lưu làm chuyến quen (Nhà → Cơ quan)</button><p class="small muted" id="r-saved" role="status"></p><div id="r-out"></div>' +
+      '<button class="primary wide" id="r-go" type="button">Tìm tuyến</button><label class="toggle small"><input id="r-advice" type="checkbox" checked> Dùng chuyến quen để gợi ý giờ đi (có thể thu hồi ở Quyền riêng tư)</label><button class="wide" id="r-save" type="button">Lưu làm chuyến quen (Nhà → Cơ quan)</button><p class="small muted" id="r-saved" role="status"></p><div id="r-out"></div>' +
       (pl.named ? "" : "<p class='small muted'>Mạng chưa có tên đường nên hiện mã đoạn đường SUMO.</p>");
-    document.getElementById("r-save").onclick = () => {
+    document.getElementById("r-save").onclick = async () => {
+      if (!document.getElementById("r-o").value || !document.getElementById("r-d").value) { document.getElementById("r-saved").textContent = "Chọn điểm đi và điểm đến trước."; return; }
+      const advice = document.getElementById("r-advice").checked;
+      localStorage.setItem(ADVICE_KEY, advice ? "1" : "0");
+      if (advice && SIGNED.has(ctx.me?.mode)) await API.consent(["schedule"], 3600).catch(() => {});
       const t = {o: document.getElementById("r-o").value, d: document.getElementById("r-d").value, v: document.getElementById("r-v").value, depart: 27600 + Number(document.getElementById("c3-shift").value) * 60};
       trip.set(t);
       document.getElementById("r-saved").textContent = "Đã lưu: " + placeName(t.o) + " → " + placeName(t.d) + ", đi lúc " + hhmm(t.depart) + ". Trang chủ sẽ hiện chuyến này.";
@@ -196,6 +206,7 @@
     };
     document.getElementById("r-go").onclick = async () => {
       const out = document.getElementById("r-out");
+      if (!document.getElementById("r-o").value || !document.getElementById("r-d").value) { out.innerHTML = "<p class='small'>Chọn điểm đi và điểm đến.</p>"; return; }
       out.innerHTML = "<p class='small muted'>Đang tính…</p>";
       const depart = 27600 + Number(document.getElementById("c3-shift").value) * 60;
       try {
@@ -207,7 +218,7 @@
           const r = res[i];
           if (r.error) return '<p class="small"><b>' + names[p] + "</b> " + err(r.error) + "</p>";
           const o = (r.options || {})[p] || {}, route = r.routes.find(x => x.route_id === (o.route_id || r.selected_route_id));
-          return '<p class="small"><b>' + names[p] + "</b> " + (route ? min(route.eta_s) + " · " + (route.distance_m / 1000).toLocaleString("vi-VN", {maximumFractionDigits:1}) + " km · " + route.edges.length + " đoạn · " + esc(route.estimate_source) : tag(o.status === "BLOCKED" ? "BLOCKED" : "UNAVAILABLE", esc(o.reason || o.status || "NO_ROUTE"))) + "</p>";
+          return '<p class="small"><b>' + names[p] + "</b> " + (route ? travel(route) + " · " + (route.distance_m / 1000).toLocaleString("vi-VN", {maximumFractionDigits:1}) + " km · " + route.edges.length + " đoạn · " + esc(route.estimate_source) : (r.status === "NO_ROUTE" || !r.routes?.length ? NO_ROUTE : tag(o.status === "BLOCKED" ? "BLOCKED" : "UNAVAILABLE", esc(o.reason || o.status || "NO_ROUTE")))) + "</p>";
         }).join("") + "<p class='small muted'>Khoảng dao động ETA: " + (fast.eta_interval_s == null ? "UNAVAILABLE" : fast.eta_interval_s) + "</p>";
         const route = fast.routes?.find(x => x.route_id === fast.selected_route_id) || fast.routes?.[0];
         if (route) {
@@ -309,6 +320,8 @@
         const r = await API.report({category: cat, network_id: network, edge_id: edge, note: document.getElementById("c10-note").value});
         why.textContent = "Đã gửi " + r.incident_id + " lúc " + new Date(r.created_utc_s * 1000).toLocaleTimeString("vi-VN") + ". Trạng thái: " + (STATUS[r.status] || r.status) + ".";
         document.getElementById("c10-note").value = "";
+        send.disabled = true; setTimeout(() => { send.disabled = false; }, 5000);  // no accidental double reports
+        refreshReports(); return;
       } catch (e) {
         why.textContent = e.code === "MOCK_SESSION_REQUIRED" ? "Cần đăng nhập: mở mục Tài khoản (Tôi → Đăng nhập)." : e.code === "PII_NOT_ALLOWED" ? "Mô tả có vẻ chứa số điện thoại, email hoặc số giấy tờ. Hãy xóa rồi gửi lại." : "Không gửi được: " + (e.code || e.message);
       }

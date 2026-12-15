@@ -104,7 +104,7 @@ def test_citizen_incident_reaches_dashboard(server):
         assert "Ngập sâu trước hầm" in dash.text_content("#incidents")
         dash.click('#incidents button[data-status="ACKNOWLEDGED"]')
         dash.wait_for_function(
-            "document.getElementById('incidents').textContent.includes('ACKNOWLEDGED')"
+            "document.getElementById('incidents').textContent.includes('Đã tiếp nhận')"
         )
 
         app.click("#c10 .back")

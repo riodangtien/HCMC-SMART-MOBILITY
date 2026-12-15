@@ -135,8 +135,18 @@ class Settings:
             return False
 
     def lan_urls(self):
+        """The address other computers use: the interface of the default route first
+        (virtual adapters such as VMware or VirtualBox are left out when it is known)."""
         if not self.lan:
             return []
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+                probe.connect(("10.255.255.255", 1))  # no packet is sent for UDP connect
+                primary = probe.getsockname()[0]
+            if any(ipaddress.ip_address(primary) in net for net in CAMPUS_NETWORKS[:3]):
+                return [f"http://{primary}:{self.port}/ui/"]
+        except OSError:
+            pass
         found = set()
         try:
             for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):

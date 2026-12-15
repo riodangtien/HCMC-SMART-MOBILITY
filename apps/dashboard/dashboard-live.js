@@ -348,7 +348,7 @@ async function initLive() {
   });
 }
 
-let incidentTimer = null, incidentHtml = null, incidentAt = 0;
+let incidentTimer = null, incidentHtml = null, incidentAt = 0, incidentNote = "";
 async function incidentsPanel(force) {
   clearTimeout(incidentTimer);
   if ((location.hash.slice(1) || "d1") !== "d3") return;
@@ -357,13 +357,14 @@ async function incidentsPanel(force) {
   if (!box) {
     const grid = view.querySelector(".grid") || view;
     grid.insertAdjacentHTML("beforeend", panel("Phản ánh từ người dân", '<div id="incidents">' + empty("Đang tải /v1/mock/incidents", "") + "</div>",
-      {src: srcTag("LIVE SIMULATION", "API thật · MOCK"), cls:"span-2", sub:"Gửi từ Citizen App C10 bằng phiên mock. Không chuyển cho cơ quan nào."}));
+      {src: srcTag("OBSERVED", "Người dân gửi"), cls:"span-2", sub:"Gửi từ Citizen App bằng tài khoản người dân. Lưu trên hệ thống, chưa chuyển cho cơ quan nào."}));
     box = document.getElementById("incidents");
     box.addEventListener("click", async e => {
       const b = e.target.closest("button[data-id]");
       if (!b) return;
       b.disabled = true;
-      try { await API.setIncident(b.dataset.id, b.dataset.status); } catch (err) { b.textContent = err.code === "OPERATOR_ACCOUNT_REQUIRED" ? "Cần đăng nhập điều hành" : err.code; }
+      try { await API.setIncident(b.dataset.id, b.dataset.status); incidentNote = ""; }
+      catch (err) { incidentNote = err.code === "OPERATOR_ACCOUNT_REQUIRED" ? "Cần đăng nhập người điều hành: bấm \"Đăng nhập điều hành\" ở thanh trên." : "Không cập nhật được: " + err.code; }
       incidentsPanel(true);
     });
   }
@@ -379,9 +380,10 @@ async function incidentsPanel(force) {
     box.innerHTML = r.incidents.length
       ? '<div class="table-well well"><table><thead><tr><th>Lúc</th><th>Loại</th><th>Vị trí</th><th>Ghi chú</th><th>Người gửi</th><th>Trạng thái</th><th></th></tr></thead><tbody>' +
         r.incidents.map(x => "<tr><td class='mono'>" + new Date(x.created_utc_s * 1000).toLocaleTimeString("vi-VN") + "</td><td><b>" + esc(CATEGORY[x.category] || x.category) + "</b></td><td class='mono'>" + esc(x.edge_id || "—") +
-          "</td><td>" + esc(x.note || "—") + "</td><td class='mono'>" + esc(x.alias) + "</td><td>" + esc(x.status) + "</td><td>" +
+          "</td><td>" + esc(x.note || "—") + "</td><td class='mono'>" + esc(x.alias) + "</td><td>" + esc({RECEIVED:"Mới", ACKNOWLEDGED:"Đã tiếp nhận", DISMISSED:"Đã bỏ qua"}[x.status] || x.status) + "</td><td>" +
           (x.status === "RECEIVED" ? '<button type="button" data-id="' + esc(x.incident_id) + '" data-status="ACKNOWLEDGED">Tiếp nhận</button> <button type="button" data-id="' + esc(x.incident_id) + '" data-status="DISMISSED">Bỏ qua</button>' : "") + "</td></tr>").join("") + "</tbody></table></div>"
-      : empty("Chưa có phản ánh", "Gửi thử từ Citizen App, màn hình C10");
+      : empty("Chưa có phản ánh", "Người dân gửi từ Citizen App, mục Phản ánh");
+    if (incidentNote) box.insertAdjacentHTML("afterbegin", '<p class="sub" role="alert"><b>' + esc(incidentNote) + "</b></p>");
   } catch (err) { box.innerHTML = empty("Không đọc được phản ánh", err.code); }
   incidentHtml = box.innerHTML;
   incidentTimer = setTimeout(() => incidentsPanel(true), 10000);
