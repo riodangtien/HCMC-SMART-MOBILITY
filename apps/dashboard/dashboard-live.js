@@ -5,6 +5,7 @@
 const API = window.HCMCLive;
 const LIVE = window.LIVE = {active:false, runId:null, mode:null, network:null, geo:{}, stop:null, info:null, s:null};
 const LABEL_KEY = {CLEAR:"free", SLOW:"slow", CONGESTED:"congested"};
+const CATEGORY = {congestion:"Ùn tắc", minor_crash:"Va chạm nhẹ", flooding:"Ngập", signal_fault:"Đèn hỏng", obstruction:"Chắn đường", other:"Khác"};
 const DASH = {free:"", slow:"15 10", congested:"5 5", stopped:"1 9"};
 
 function freshState() {
@@ -66,22 +67,67 @@ function kpiTiles() {
   const k = LIVE.s.kpi || LIVE.info?.details?.kpi;
   if (!k) return empty("Chưa có kpi_summary", LIVE.mode === "LIVE SIMULATION" ? "Đang chạy, KPI phát khi kết thúc" : "KPI_ABSENT");
   const rows = [["Chuyến đã lập lịch", k.scheduled, "", "clock"], ["Chuyến hoàn tất", k.completed, "", "junction"],
-    ["Trễ người", k.person_delay_person_s, "người·s", "crowd"], ["Trễ xe", k.vehicle_delay_s, "s", "car"]];
+    ["Trễ người", k.person_delay_person_s, "người·s", "crowd"],
+    [k.vehicle_delay_basis === "SUMO_TIME_LOSS_COMPLETED" ? "Trễ xe (time loss SUMO)" : "Trễ xe", k.vehicle_delay_s, "s", "car"]];
   return '<div class="kpis">' + rows.map(([l, v, u, i]) => '<div class="kpi raised"><span class="kpi-icon pressed">' + icon(i) + "</span><div><p>" + l + '</p><p class="kpi-value mono">' + fmt(v, 0) + " <small>" + u + "</small></p></div><span></span></div>").join("") + "</div>";
+}
+
+/* Alert queue built only from real events: safety gate, DPLA warnings, congested edges, citizen reports. */
+function alertQueue() {
+  const s = LIVE.s, items = [];
+  s.safety.slice(0, 8).forEach(a => items.push({p: a.failed_closed ? "p0" : "p2", icon: a.failed_closed ? "lock" : "incident-report", title: a.code,
+    meta: "t = " + fmt(a.t, 0) + " s · safety_event" + (a.failed_closed ? " · đã khóa an toàn" : "")}));
+  [...s.lanes.values()].filter(l => l.warning_remaining_s != null).forEach(l => items.push({p: "p1", icon: "priority-lane",
+    title: "Làn " + l.lane_id + " · " + l.state, meta: "còn " + fmt(l.warning_remaining_s, 0) + " s cảnh báo · lane_snapshot"}));
+  const jam = [...s.cls.values()].filter(c => c.label === "CONGESTED");
+  if (jam.length) items.push({p: "p2", icon: "traffic-congested", title: jam.length + " đoạn ùn tắc",
+    meta: jam.slice(0, 3).map(c => c.edge_id).join(", ") + " · traffic_classification"});
+  (LIVE.incidents || []).filter(x => x.status === "RECEIVED").slice(0, 4).forEach(x => items.push({p: "p3", icon: "incident-report",
+    title: "Phản ánh: " + (CATEGORY[x.category] || x.category), meta: (x.edge_id || "không rõ vị trí") + " · người dân (mock)"}));
+  const order = {p0: 0, p1: 1, p2: 2, p3: 3};
+  items.sort((a, b) => order[a.p] - order[b.p]);
+  return items.length
+    ? '<ol class="alerts">' + items.slice(0, 7).map(a => '<li class="alert raised" data-p="' + a.p + '"><span class="kpi-icon pressed">' + icon(a.icon) + "</span><div><b>" + esc(a.title) + "</b><small>" + esc(a.meta) + "</small></div>" + badge(a.p) + "</li>").join("") + "</ol>"
+    : empty("Không có cảnh báo", "Chưa có safety_event, cảnh báo làn, đoạn CONGESTED hay phản ánh mới");
+}
+
+/* Queues per edge from SUMO vehicle snapshots: vehicles at or below 0.1 m/s in the last 60 s of sim time. */
+function edgeQueues() {
+  const s = LIVE.s, since = (s.simTime ?? 0) - 60, by = new Map();
+  for (const v of s.veh.values()) {
+    if (v.t == null || v.t < since || !v.edge_id || v.edge_id.startsWith(":")) continue;
+    const e = by.get(v.edge_id) || {edge: v.edge_id, n: 0, halted: 0, speed: 0};
+    e.n++; e.speed += v.speed_mps || 0; if ((v.speed_mps ?? 1) <= 0.1) e.halted++;
+    by.set(v.edge_id, e);
+  }
+  const rows = [...by.values()].sort((a, b) => b.halted - a.halted || b.n - a.n).slice(0, 10);
+  return rows.length
+    ? '<div class="table-well well"><table><thead><tr><th>Đoạn</th><th>Xe đứng yên</th><th>Xe trên đoạn</th><th>Tốc độ TB (km/h)</th></tr></thead><tbody>' +
+      rows.map(r => "<tr><td class='mono'>" + esc(r.edge) + "</td><td class='mono'><b>" + r.halted + "</b></td><td class='mono'>" + r.n + "</td><td class='mono'>" + fmt(r.speed / r.n * 3.6, 1) + "</td></tr>").join("") +
+      "</tbody></table></div><p class='sub'>Từ vehicle_snapshot (mẫu xe SUMO) trong 60 s mô phỏng gần nhất, t = " + fmt(s.simTime, 0) + " s. Camera vẫn UNAVAILABLE.</p>"
+    : empty("Chưa có vehicle_snapshot gần đây", "Kịch bản này không phát vị trí xe, hoặc chưa tới bước có xe");
+}
+
+function laneCountdown() {
+  const lanes = [...LIVE.s.lanes.values()];
+  const warn = lanes.find(l => l.warning_remaining_s != null) || lanes[0];
+  if (!warn) return empty("Chưa có lane_snapshot", LIVE.network === "dpla-lab-v1" ? "Chọn bản ghi S3-FIXTURE" : "DPLA chỉ có trên dpla-lab-v1");
+  return '<div class="count-ring raised"><span class="mono huge">' + (warn.warning_remaining_s != null ? fmt(warn.warning_remaining_s, 0) : "—") + "</span><small>" +
+    (warn.warning_remaining_s != null ? "giây cảnh báo còn lại" : "không có cảnh báo đang chạy") + "</small></div><p class='sub'>Làn <b class='mono'>" + esc(warn.lane_id) + "</b> · " + esc(warn.state) + " · t = " + fmt(warn.t, 0) + " s</p>";
 }
 
 const LV = {
   d1: () => '<div class="grid d1">' +
     panel("Bản đồ mạng " + esc(LIVE.network), '<div class="map-well well">' + liveMap() + "</div>" + liveLegend(), {src: modeTag(), sub:"t = " + fmt(LIVE.s.simTime, 0) + " s mô phỏng · " + esc(LIVE.runId)}) +
     '<div class="stack">' + panel("Chỉ số chính", kpiTiles(), {src: modeTag()}) +
-    panel("Sự kiện an toàn", LIVE.s.safety.length ? '<ol class="alerts">' + LIVE.s.safety.slice(0, 6).map(a => '<li class="alert raised" data-p="' + (a.failed_closed ? "p0" : "p2") + '"><span class="kpi-icon pressed">' + icon(a.failed_closed ? "lock" : "incident-report") + "</span><div><b>" + esc(a.code) + "</b><small>t = " + fmt(a.t, 0) + " s" + (a.failed_closed ? " · đã khóa an toàn" : "") + "</small></div>" + badge(a.failed_closed ? "p0" : "p2") + "</li>").join("") + "</ol>" : empty("Chưa có safety_event", "Bản ghi không phát sự kiện an toàn"), {src: modeTag()}) + "</div></div>",
+    panel("Hàng cảnh báo", alertQueue(), {src: modeTag(), sub: "Gộp từ sự kiện SUMO và phản ánh người dân"}) + "</div></div>",
 
   d2: () => {
     const sig = [...LIVE.s.signals.values()];
     return '<div class="grid d4">' +
       panel("Trạng thái đèn", sig.length ? '<div class="table-well well"><table><thead><tr><th>Đèn</th><th>Trạng thái pha</th><th>t (s)</th></tr></thead><tbody>' + sig.slice(0, 12).map(x => "<tr><td class='mono'>" + esc(x.signal_id) + "</td><td class='mono sig'>" + esc(x.actual_state).replace(/G/g, "<b class=g>G</b>").replace(/r/g, "<b class=r>r</b>").replace(/y/g, "<b class=y>y</b>") + "</td><td class='mono'>" + fmt(x.t, 0) + "</td></tr>").join("") + "</tbody></table></div><p class='sub'>Chuỗi pha SUMO: G/g xanh, y vàng, r đỏ, mỗi ký tự là một luồng rẽ.</p>" : empty("Chưa có signal_state", "Kịch bản không phát trạng thái đèn"), {src: modeTag()}) +
       panel("Quyết định bộ điều khiển", LIVE.s.decisions.length ? '<div class="table-well well"><table><thead><tr><th>t (s)</th><th>Bộ điều khiển</th><th>Hành động</th><th>Lý do</th></tr></thead><tbody>' + LIVE.s.decisions.slice(0, 12).map(d => "<tr><td class='mono'>" + fmt(d.t, 0) + "</td><td>" + esc(d.controller) + "</td><td>" + esc(d.action) + "</td><td>" + esc(d.reason) + "</td></tr>").join("") + "</tbody></table></div>" : empty("Chưa có controller_decision", "Chọn kịch bản S1-SINGLE hoặc S1-FIXTURE để có điều khiển tín hiệu"), {src: modeTag()}) +
-      panel("Camera và hàng chờ theo pha", empty("Camera, queue live UNAVAILABLE", "details.queues = null trong /v1/dashboard/2"), {src: srcTag("UNAVAILABLE"), cls:"span-2"}) + "</div>";
+      panel("Hàng chờ theo đoạn", edgeQueues(), {src: modeTag() + srcTag("UNAVAILABLE", "Camera UNAVAILABLE"), cls:"span-2"}) + "</div>";
   },
 
   d3: () => {
@@ -91,7 +137,8 @@ const LV = {
         lanes.map(l => "<tr><td class='mono'>" + esc(l.lane_id) + "</td><td><b>" + esc(l.state) + "</b></td><td>" + (l.verified ? "Có" : "Không") + "</td><td>" + esc(l.estimator_source) + "</td><td class='mono'>" + fmt(l.t, 0) + "</td></tr>").join("") +
         snaps.map(l => "<tr><td class='mono'>" + esc(l.lane_id) + "</td><td><b>" + esc(l.state) + "</b>" + (l.warning_remaining_s != null ? " · cảnh báo " + l.warning_remaining_s + " s" : "") + "</td><td>" + (l.observed ? "Quan sát" : "Chưa") + "</td><td>" + fmt(l.occupants, 0) + " xe</td><td class='mono'>" + fmt(l.t, 0) + "</td></tr>").join("") + "</tbody></table></div>"
       : empty("Chưa có dpla_state / lane_snapshot", LIVE.network === "dpla-lab-v1" ? "DPLA_FIXTURE_STATE_UNAVAILABLE" : "DPLA chỉ có trên mạng dpla-lab-v1; Văn Thánh BLOCKED");
-    return '<div class="grid d4">' + panel("Trạng thái làn ưu tiên", body, {src: modeTag() + srcTag("BLOCKED", "Văn Thánh BLOCKED"), cls:"span-2", sub:"Mạng " + esc(LIVE.network)}) + "</div>";
+    return '<div class="grid d4">' + panel("Trạng thái làn ưu tiên", body, {src: modeTag() + srcTag("BLOCKED", "Văn Thánh BLOCKED"), sub:"Mạng " + esc(LIVE.network)}) +
+      panel("Đếm ngược", laneCountdown(), {src: modeTag()}) + "</div>";
   },
 
   d4: () => '<div class="grid d4">' +
@@ -205,6 +252,11 @@ async function refreshRuns(select) {
 async function initLive() {
   if (!(await API.online())) return;
   LIVE.online = true;
+  const pollIncidents = async () => {
+    try { LIVE.incidents = (await API.incidents()).incidents; } catch { /* keep last list */ }
+    setTimeout(pollIncidents, 15000);
+  };
+  pollIncidents();
   document.getElementById("live-bar").hidden = false;
   if ((location.hash.slice(1) || "d1") === "d3") incidentsPanel();
   try {
@@ -232,7 +284,6 @@ async function initLive() {
   });
 }
 
-const CATEGORY = {congestion:"Ùn tắc", minor_crash:"Va chạm nhẹ", flooding:"Ngập", signal_fault:"Đèn hỏng", obstruction:"Chắn đường", other:"Khác"};
 let incidentTimer = null, incidentHtml = null, incidentAt = 0;
 async function incidentsPanel(force) {
   clearTimeout(incidentTimer);
@@ -260,6 +311,7 @@ async function incidentsPanel(force) {
   incidentAt = Date.now();
   try {
     const r = await API.incidents();
+    LIVE.incidents = r.incidents;
     box.innerHTML = r.incidents.length
       ? '<div class="table-well well"><table><thead><tr><th>Lúc</th><th>Loại</th><th>Vị trí</th><th>Ghi chú</th><th>Người gửi</th><th>Trạng thái</th><th></th></tr></thead><tbody>' +
         r.incidents.map(x => "<tr><td class='mono'>" + new Date(x.created_utc_s * 1000).toLocaleTimeString("vi-VN") + "</td><td><b>" + esc(CATEGORY[x.category] || x.category) + "</b></td><td class='mono'>" + esc(x.edge_id || "—") +

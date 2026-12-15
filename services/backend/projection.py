@@ -11,7 +11,7 @@ from services.backend.quality import quality_eta
 from services.unified.classification import current_state
 from services.unified.common import read
 from services.unified.contracts import EventStore, forecast_error
-from services.unified.publish import first
+from services.unified.publish import kpi_summary_payload
 
 LOG = logging.getLogger(__name__)
 
@@ -278,20 +278,7 @@ class Projection:
             kpi = status["kpi"]
             self.store.emit(
                 "kpi_summary",
-                {
-                    "steps": status["sim_time_s"],
-                    "scheduled": first(kpi, "scheduled", "scheduled_vehicles", "trips"),
-                    "completed": first(kpi, "completed", "completed_vehicles"),
-                    "person_delay_person_s": first(
-                        kpi,
-                        "person_delay_all_lower_bound_person_s",
-                        "person_delay_s",
-                        "person_delay_lower_bound_s",
-                    ),
-                    "vehicle_delay_s": first(
-                        kpi, "vehicle_delay_all_lower_bound_s", "vehicle_delay_s"
-                    ),
-                },
+                kpi_summary_payload(kpi, status["sim_time_s"]),
                 status["sim_time_s"],
                 "SUMO",
             )

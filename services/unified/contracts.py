@@ -83,6 +83,7 @@ KINDS = {
         "steps": "integer",
         "person_delay_person_s": "number",
         "vehicle_delay_s": "number",
+        "vehicle_delay_basis": "string",
     },
     "replay_event": {"parent_run_id": "string", "recorded_schema": "integer", "mode": "string"},
 }
