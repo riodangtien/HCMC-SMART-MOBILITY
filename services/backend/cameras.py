@@ -24,6 +24,7 @@ import urllib.parse
 import urllib.request
 
 from services.backend.store import ServiceError
+from services.unified.common import ROOT
 
 PORTAL = "https://giaothong.hochiminhcity.gov.vn/"
 LIST_URL = PORTAL + "ajaxpro/VDMS.Web.Library.AJAX.FolderAjax,VDMS.Web.Library.ashx"
@@ -36,6 +37,19 @@ FIELDS = ["DisplayName", "CamId", "Code", "Location", "SnapshotUrl", "Disctrict"
 MAX_IMAGE = 512 * 1024
 LIST_TTL_S = 24 * 3600
 UA = "HCMC-Smart-Mobility-research-prototype (display only)"
+ALLOW_LIST = ROOT / "simulation/configs/public-cameras.json"
+SNAPSHOT_HEADERS = {
+    "Accept": "image/avif,image/webp,image/apng,image/*,*/*;q=0.8",
+    "Accept-Language": "vi-VN,vi;q=0.9,en;q=0.8",
+    "Referer": PORTAL,
+}
+
+
+def allow_list(path=ALLOW_LIST):
+    try:
+        return {str(c["camera_id"]): c for c in json.loads(path.read_text("utf-8"))["cameras"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
 
 
 class Http:
@@ -180,13 +194,17 @@ def distance_m(a, b):
 
 
 class PublicCameras:
-    def __init__(self, enabled=True, interval_s=15, radius_m=1800, max_cameras=8, http=None):
+    def __init__(
+        self, enabled=True, interval_s=15, radius_m=1800, max_cameras=8, http=None, allow=None
+    ):
         self.enabled, self.interval_s = enabled, interval_s
         self.radius_m, self.max_cameras = radius_m, max_cameras
         self.http = http or Http()
         self.lock = threading.Lock()
         self.cameras, self.listed_at, self.list_error, self.total = [], 0.0, None, 0
         self.images = {}  # cam id -> (fetched_at, content_type, bytes), memory only
+        self.failures = {}  # cam id -> (retry_after, code, count): never hammer a failing camera
+        self.allow = allow_list() if allow is None else allow
 
     def _page(self, page):
         body = {
@@ -244,7 +262,11 @@ class PublicCameras:
                 if d > self.radius_m:
                     continue
                 match = "DISTANCE"
-            elif street_match(r):
+            elif self.allow:
+                if str(r["CamId"]) not in self.allow:
+                    continue
+                d, match = None, "REVIEWED_LIST"
+            elif street_match(r) and "bình thạnh" in str(r.get("Disctrict") or "").lower():
                 d, match = None, "STREET_NAME"
             else:
                 continue
@@ -310,6 +332,9 @@ class PublicCameras:
             cached = self.images.get(camera_id)
             if cached and time.time() - cached[0] < self.interval_s:
                 return cached
+            failed = self.failures.get(camera_id)
+            if failed and time.time() < failed[0]:
+                raise ServiceError(failed[1], 502)
             url = cam.get("snapshot_url") or ""
             if urllib.parse.urlsplit(url).hostname not in HOSTS:
                 url = (
@@ -322,11 +347,21 @@ class PublicCameras:
                 status, ctype, data = self.http.request(
                     "GET",
                     url + sep + "t=" + str(int(time.time() * 1000)),
-                    headers={"Referer": PORTAL},
+                    headers=SNAPSHOT_HEADERS,
                 )
-            except (OSError, ValueError):
-                raise ServiceError("CAMERA_SNAPSHOT_UNREACHABLE", 502) from None
-            if status != 200 or not ctype.startswith("image/") or len(data) > MAX_IMAGE:
-                raise ServiceError("CAMERA_SNAPSHOT_INVALID", 502)
+                if status != 200 or not ctype.startswith("image/") or len(data) > MAX_IMAGE:
+                    raise ServiceError("CAMERA_SNAPSHOT_INVALID", 502)
+            except (OSError, ValueError, ServiceError) as exc:
+                code = exc.code if isinstance(exc, ServiceError) else None
+                code = code or "CAMERA_SNAPSHOT_UNREACHABLE:" + type(exc).__name__
+                count = (failed[2] if failed else 0) + 1
+                # back off 60 s, 120 s, ... up to 15 min
+                self.failures[camera_id] = (
+                    time.time() + min(900, 60 * 2 ** (count - 1)),
+                    code,
+                    count,
+                )
+                raise ServiceError(code, 502) from None
+            self.failures.pop(camera_id, None)
             self.images[camera_id] = (time.time(), ctype, data)
             return self.images[camera_id]

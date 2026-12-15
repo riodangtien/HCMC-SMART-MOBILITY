@@ -76,3 +76,5 @@ input[role="switch"]:disabled{opacity:.55;cursor:not-allowed}
 .cam img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:10px;background:var(--recessed)}
 .cam figcaption{display:grid;gap:.1rem;font-size:.82rem;min-width:0}
 .cam figcaption b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cam-off img{opacity:.25}
+.cam-off .cam-time{color:var(--errorInk)}

@@ -70,7 +70,7 @@
     if (body && window.HCMCCameras && !document.getElementById("c2-cams")) {
       const sec = document.createElement("section");
       sec.className = "card pressed";
-      sec.innerHTML = '<div class="card-head"><b>Camera quanh Văn Thánh</b>' + tag("OBSERVED", "Camera công khai") + '</div><div id="c2-cams"><p class="small muted">Đang tải…</p></div>';
+      sec.innerHTML = '<div class="card-head"><b>Camera quanh Văn Thánh</b>' + tag("OBSERVED", "OBSERVED · camera công khai") + '</div><div id="c2-cams"><p class="small muted">Đang tải…</p></div>';
       body.querySelector(".live-card")?.after(sec);
       window.HCMCCameras.mount(document.getElementById("c2-cams"), {max: 2});
     }

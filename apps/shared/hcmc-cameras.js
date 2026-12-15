@@ -27,13 +27,17 @@
       '<figure class="cam pressed"><img alt="Ảnh camera ' + esc(c.name) + '" data-cam="' + esc(c.camera_id) + '" width="300" height="200" loading="lazy">' +
       "<figcaption><b>" + esc(c.name) + "</b><small>" + (c.distance_m != null ? c.distance_m.toLocaleString("vi-VN") + " m từ Văn Thánh" : "theo tên đường khu Văn Thánh") + (c.district ? " · " + esc(c.district) : "") +
       ' · <span class="cam-time">đang tải</span></small></figcaption></figure>').join("") + "</div>" +
-      '<p class="small muted">Ảnh công khai của ' + esc(r.source) + ", làm mới mỗi " + r.refresh_s + " s." + (cams.some(c => c.distance_m == null) ? " Trang nguồn không công bố tọa độ nên camera được chọn theo tên đường." : "") + " Chỉ hiển thị: không lưu, không dùng để tính KPI hay huấn luyện. Ảnh có thể có người và biển số.</p>";
+      '<p class="small muted">Ảnh công khai của ' + esc(r.source) + ", làm mới mỗi " + r.refresh_s + " s." + (cams.some(c => c.distance_m == null) ? " Trang nguồn không công bố tọa độ nên camera được chọn theo tên và quận, có rà soát tay." : "") + " Chỉ hiển thị: không lưu, không dùng để tính KPI hay huấn luyện. Ảnh có thể có người và biển số.</p>";
     const refresh = () => {
       if (!el.isConnected) { clearInterval(timer); return; }
       el.querySelectorAll("img[data-cam]").forEach(img => {
         const next = new Image();
-        next.onload = () => { img.src = next.src; img.closest("figure").querySelector(".cam-time").textContent = new Date().toLocaleTimeString("vi-VN"); };
-        next.onerror = () => { img.closest("figure").querySelector(".cam-time").textContent = "không lấy được ảnh"; };
+        next.onload = () => { img.src = next.src; img.closest("figure").classList.remove("cam-off"); img.closest("figure").querySelector(".cam-time").textContent = new Date().toLocaleTimeString("vi-VN"); };
+        next.onerror = () => {
+          const fig = img.closest("figure");
+          fig.classList.add("cam-off");
+          fig.querySelector(".cam-time").textContent = "ảnh tạm không tải được";
+        };
         next.src = "/v1/cameras/" + encodeURIComponent(img.dataset.cam) + "/snapshot?t=" + Date.now();
       });
     };

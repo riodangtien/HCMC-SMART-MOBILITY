@@ -6,8 +6,9 @@ from services.backend.cameras import PublicCameras, lat_lng, parse_ajaxpro, reco
 from services.backend.store import ServiceError
 
 
-def camera(cam_id, location, name="Cam"):
+def camera(cam_id, location, name="Cam", district=None):
     props = {"CamId": cam_id, "DisplayName": name, "Location": location, "CamStatus": "UP"}
+    props["Disctrict"] = district
     return {"Properties": [{"Name": k, "Value": v} for k, v in props.items()]}
 
 
@@ -50,12 +51,13 @@ def test_parse_ajaxpro_reads_datatables_and_constructors():
 def test_cameras_without_coordinates_match_by_street_name():
     portal = FakePortal(
         [
-            camera("dbp", None, "Điện Biên Phủ - Nguyễn Bỉnh Khiêm"),
+            camera("dbp", None, "Điện Biên Phủ - Nguyễn Văn Thương 2", "Quận Bình Thạnh"),
+            camera("q3", None, "Nam Kỳ Khởi Nghĩa - Điện Biên Phủ 1", "Quận 3"),
             camera("bd", None, "Mỹ Phước Tân Vạn - Điện Biên Phủ"),
             camera("q1", None, "Cầu vượt An Sương 3"),
         ]
     )
-    out = PublicCameras(http=portal).listing()
+    out = PublicCameras(allow={}, http=portal).listing()
     assert [(c["camera_id"], c["match"]) for c in out["cameras"]] == [("dbp", "STREET_NAME")]
     assert out["cameras"][0]["distance_m"] is None
 
@@ -67,7 +69,7 @@ def test_unparseable_list_has_its_own_reason():
                 return 200, "text/plain", b'{"value":new X(}'
             return super().request(method, url, body, headers)
 
-    assert PublicCameras(http=Broken([])).listing()["reason"] == "CAMERA_LIST_UNPARSEABLE"
+    assert PublicCameras(allow={}, http=Broken([])).listing()["reason"] == "CAMERA_LIST_UNPARSEABLE"
 
 
 def test_only_nearby_cameras_are_listed_and_snapshots_are_throttled():
@@ -77,7 +79,7 @@ def test_only_nearby_cameras_are_listed_and_snapshots_are_throttled():
             camera("far", "POINT (106.6600 10.7600)", "Quận 1"),
         ]
     )
-    cams = PublicCameras(http=portal, interval_s=15)
+    cams = PublicCameras(allow={}, http=portal, interval_s=15)
     out = cams.listing()
     assert out["status"] == "AVAILABLE" and out["data_class"] == "OBSERVED"
     assert [c["camera_id"] for c in out["cameras"]] == ["near"]
@@ -97,7 +99,7 @@ def test_refused_list_and_disabled_source_are_unavailable():
                 return 200, "text/plain", b'{"error":{"Message":"User is not authenticated."}}'
             return super().request(method, url, body, headers)
 
-    out = PublicCameras(http=Refusing([])).listing()
+    out = PublicCameras(allow={}, http=Refusing([])).listing()
     assert out["status"] == "UNAVAILABLE" and out["reason"] == "CAMERA_LIST_REFUSED"
     off = PublicCameras(enabled=False, http=FakePortal([])).listing()
     assert off["reason"] == "PUBLIC_CAMERAS_DISABLED"
@@ -113,7 +115,7 @@ def test_snapshot_rejects_non_image():
         return portal.request_orig(method, url, body, headers)
 
     portal.request = html
-    cams = PublicCameras(http=portal)
+    cams = PublicCameras(allow={}, http=portal)
     cams.listing()
     with pytest.raises(ServiceError) as err:
         cams.snapshot("near")
@@ -131,3 +133,28 @@ def test_camera_endpoint_is_off_in_default_settings(tmp_path):
         body = client.get("/v1/cameras").json()
         assert body["status"] == "UNAVAILABLE" and body["reason"] == "PUBLIC_CAMERAS_DISABLED"
         assert client.get("/v1/cameras/x/snapshot").status_code == 404
+
+
+def test_reviewed_list_wins_and_failing_snapshots_back_off():
+    class Down(FakePortal):
+        def request(self, method, url, body=None, headers=None):
+            if "CameraHandler" in url:
+                self.calls.append((method, url))
+                raise ConnectionResetError("closed")
+            return super().request(method, url, body, headers)
+
+    portal = Down([camera("keep", None, "Somewhere"), camera("drop", None, "Điện Biên Phủ")])
+    cams = PublicCameras(http=portal, allow={"keep": {}})
+    out = cams.listing()
+    assert [(c["camera_id"], c["match"]) for c in out["cameras"]] == [("keep", "REVIEWED_LIST")]
+    for _ in range(3):
+        with pytest.raises(ServiceError) as err:
+            cams.snapshot("keep")
+        assert err.value.code == "CAMERA_SNAPSHOT_UNREACHABLE:ConnectionResetError"
+    assert sum("CameraHandler" in u for _, u in portal.calls) == 1  # later calls hit the backoff
+
+
+def test_repository_allow_list_is_valid():
+    from services.backend.cameras import allow_list
+
+    assert len(allow_list()) == 3
