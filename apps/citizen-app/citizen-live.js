@@ -47,7 +47,7 @@
     for (const f of all) {
       const id = f.properties?.edge_id || f.id, name = f.properties?.name || "";
       const key = name || id;
-      if (!seen.has(key)) seen.set(key, {id, name, label: name ? name + " · " + id.slice(0, 14) : id});
+      if (!seen.has(key)) seen.set(key, {id, name, label: name || id});
     }
     let list = [...seen.values()];
     const named = list.filter(p => p.name);
@@ -221,14 +221,16 @@
           if (p === "reliable" && o.status !== "AVAILABLE") return '<p class="small"><b>' + names[p] + "</b> chưa có: cần số đếm xe thật để tính độ ổn định.</p>";
           // with no calibrated ETA the fastest option falls back to the shortest empty-road route
           const route = r.routes.find(x => x.route_id === (o.route_id || r.selected_route_id)) || (p === "fastest" ? r.routes[0] : null);
-          return '<p class="small"><b>' + names[p] + "</b> " + (route ? travel(route) + " · " + (route.distance_m / 1000).toLocaleString("vi-VN", {maximumFractionDigits:1}) + " km · " + route.edges.length + " đoạn · " + esc(route.estimate_source) : (r.status === "NO_ROUTE" || !r.routes?.length ? NO_ROUTE : tag(o.status === "BLOCKED" ? "BLOCKED" : "UNAVAILABLE", esc(o.reason || o.status || "NO_ROUTE")))) + "</p>";
+          return '<p class="small"><b>' + names[p] + "</b> " + (route ? travel(route) + " · " + (route.distance_m / 1000).toLocaleString("vi-VN", {maximumFractionDigits:1}) + " km · " + route.edges.length + " đoạn" + (route.estimate_source === "FREE_FLOW_PROXY" ? "" : " · " + esc(route.estimate_source)) : (r.status === "NO_ROUTE" || !r.routes?.length ? NO_ROUTE : tag(o.status === "BLOCKED" ? "BLOCKED" : "UNAVAILABLE", esc(o.reason || o.status || "NO_ROUTE")))) + "</p>";
         }).join("") + "<p class='small muted'>" + (fast.eta_interval_s == null ? "Thời gian là cận dưới khi đường thoáng; chưa có khoảng dao động vì chưa hiệu chỉnh bằng số đếm thật." : "Khoảng dao động: " + fast.eta_interval_s) + "</p>";
         const route = fast.routes?.find(x => x.route_id === fast.selected_route_id) || fast.routes?.[0];
         if (route) {
           try {
             const d = await API.departures({network_id:"van-thanh-v2", network_sha256:ctx.sha, original_route:route.edges.slice(0, 200), vehicle_type:q.vehicle_type,
               original_departure_s:depart, earliest_s:depart - 1800, latest_s:depart + 1800, as_of_s:depart - 1800, mode:"D3", opted_in:true});
-            out.insertAdjacentHTML("beforeend", '<p class="small"><b>Giờ đi đề xuất</b> ' + hhmm(d.recommended_departure_s) + " (gốc " + hhmm(d.original_departure_s) + ", lệch " + Math.round((d.shift_s || 0) / 60) + " phút) · " + esc(d.status) + (d.reason ? " · " + esc(d.reason) : "") + " · đồng thuận lịch trình: " + (d.consent_applied ? "có" : "không") + "</p>");
+            const shift = Math.round((d.shift_s || 0) / 60);
+            const why = d.reason === "not_opted_in" || d.consent_applied === false ? " Bật “Dùng chuyến quen để gợi ý giờ đi” và đăng nhập để nhận gợi ý theo chuyến của bạn." : "";
+            out.insertAdjacentHTML("beforeend", '<p class="small"><b>Giờ đi</b> ' + (shift ? "Nên đi lúc " + hhmm(d.recommended_departure_s) + " (" + (shift > 0 ? "muộn" : "sớm") + " hơn " + Math.abs(shift) + " phút so với " + hhmm(d.original_departure_s) + ")." : "Giữ giờ đi " + hhmm(d.original_departure_s) + ": chưa thấy giờ nào tốt hơn.") + why + "</p>");
           } catch (e) { out.insertAdjacentHTML("beforeend", '<p class="small"><b>Giờ đi</b> ' + err(e) + "</p>"); }
         }
       } catch (e) { out.innerHTML = err(e); }
