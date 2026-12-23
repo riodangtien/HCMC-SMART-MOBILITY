@@ -258,9 +258,10 @@ def test_citizen_city_trip_uses_live_jams(server, tmp_path):
             "document.querySelectorAll('#c11-o-list option').length > 0", timeout=5000
         )
         app.click("#c11-vt")
-        app.wait_for_function(
-            "document.getElementById('c11-vt').getAttribute('aria-pressed') === 'true'"
-        )
+        app.click("#c11-city")  # before the Van Thanh view has loaded: the city view must win
+        app.wait_for_timeout(1500)
+        assert "vùng kẹt" in app.text_content("#c11-body")
+        assert app.get_attribute("#c11-city", "aria-pressed") == "true"
         assert app.evaluate("document.documentElement.scrollWidth") <= 390
         assert errors == []
         browser.close()

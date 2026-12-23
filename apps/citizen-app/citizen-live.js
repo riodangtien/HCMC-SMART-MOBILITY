@@ -469,6 +469,7 @@
   async function vanThanh(el) {
     el.innerHTML = "<p class='small muted'>Đang đọc tình trạng kẹt xe khu Văn Thánh…</p>";
     const [snap, pl] = await Promise.all([API.tripSnapshot(), places()]);
+    if (!el.isConnected) return;  // the resident switched views meanwhile
     const observed = snap.source === "OBSERVED_PUBLIC_PORTAL";
     const portalNote = observed ? "" : snap.portal_status === "NO_JAM_ON_NETWORK"
       ? "Bản đồ kẹt xe của Sở hiện không có vùng kẹt nào trên khu Văn Thánh, nên đang dùng mô phỏng. "
@@ -527,6 +528,7 @@
   async function city(el) {
     el.innerHTML = "<p class='small muted'>Đang đọc bản đồ kẹt xe của Sở cho toàn TP.HCM…</p>";
     const snap = await API.citySnapshot();
+    if (!el.isConnected) return;
     const pick = snap.suggested_trip || {};
     const jammed = snap.portal_status === "JAM_IN_CITY";
     const status = jammed
@@ -550,8 +552,13 @@
       try {
         r = await API.cityTrip({o, d, v: "motorcycle"});
         if (r.status !== "OK") { out.textContent = "Không có đường lớn nối hai điểm này. Hãy chọn điểm khác."; return; }
-        const [w, s, e, n] = r.bbox, pad = Math.max(e - w, n - s) * 0.15 + 0.002;
-        geo = await API.cityMap(w - pad, s - pad, e + pad, n + pad);
+        // widen the box to the map's 4:3 so the roads fill it (1° lng ≈ 0.985° lat here)
+        let [w, s, e, n] = r.bbox, pad = Math.max(e - w, n - s) * 0.15 + 0.002;
+        w -= pad; s -= pad; e += pad; n += pad;
+        const kx = Math.cos((s + n) / 2 * Math.PI / 180), wide = (e - w) * kx, tall = n - s;
+        if (wide < tall * 4 / 3) { const grow = (tall * 4 / 3 / kx - (e - w)) / 2; w -= grow; e += grow; }
+        else { const grow = (wide * 3 / 4 - tall) / 2; s -= grow; n += grow; }
+        geo = await API.cityMap(w, s, e, n);
       } catch (e) { out.innerHTML = err(e); return; }
       const have = new Set(geo.features.map(f => f.properties.edge_id));
       for (const [id, coords] of Object.entries(r.geometry || {})) {
@@ -568,12 +575,17 @@
     if (!el) return;
     el.innerHTML = '<div class="segmented" role="group" aria-label="Phạm vi"><button type="button" id="c11-city" aria-pressed="false">Toàn TP.HCM</button><button type="button" id="c11-vt" aria-pressed="false">Văn Thánh (mô phỏng)</button></div><div id="c11-body"></div>';
     const body = document.getElementById("c11-body");
+    let shown = 0;
     const show = async mode => {
+      const mine = ++shown;  // a slower earlier view must not paint over this one
       clearInterval(ctx.c11timer);
       document.getElementById("c11-city").setAttribute("aria-pressed", String(mode === "city"));
       document.getElementById("c11-vt").setAttribute("aria-pressed", String(mode !== "city"));
-      try { await (mode === "city" ? city(body) : vanThanh(body)); } catch (e) {
-        body.innerHTML = e.code === "CITY_GRAPH_UNAVAILABLE"
+      const box = document.createElement("div");
+      body.replaceChildren(box);
+      try { await (mode === "city" ? city(box) : vanThanh(box)); } catch (e) {
+        if (mine !== shown) return;
+        box.innerHTML = e.code === "CITY_GRAPH_UNAVAILABLE"
           ? "<p class='small'>Máy chủ chưa có bản đồ đường lớn toàn TP.HCM. Người quản trị chạy <span class='mono'>python -m scripts.build_city_roads --fetch</span> một lần để tải từ OpenStreetMap.</p>"
           : err(e);
       }
