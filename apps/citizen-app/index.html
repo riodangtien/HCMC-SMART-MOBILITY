@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Citizen App · HCMC Smart Mobility</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230A6CFF%27/%3E%3Cpath d=%27M8 22 16 8l8 14z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="../design-system/tokens.css">
+<link rel="stylesheet" href="../design-system/soft-ui.css">
+<link rel="stylesheet" href="citizen.css">
+<script defer src="citizen.js"></script>
+<script defer src="../shared/hcmc-live.js"></script>
+<script defer src="../shared/hcmc-cameras.js"></script>
+<script defer src="citizen-live.js"></script>
+</head>
+<body>
+<a class="skip" href="#screens">Đến các màn hình</a>
+<header class="gallery-bar raised">
+  <div>
+    <p class="eyebrow">Phase 05B · Citizen App · 390 × 844</p>
+    <h1>Mười màn hình cho người dân</h1>
+    <p class="src-tag" id="live-state" data-src="LIVE SIMULATION" hidden></p>
+    <p class="muted">Nguyên mẫu Soft UI. Mở qua backend (/ui/citizen-app/) để có thẻ "API thật" trên từng màn hình; mở file trực tiếp thì số liệu là DEMO. Định danh luôn là mock, không dùng VNeID, GPS hay dữ liệu cá nhân thật.</p>
+  </div>
+  <div class="controls">
+    <label class="toggle"><input id="moving" type="checkbox" role="switch"> Xe đang di chuyển</label>
+    <label class="toggle"><input id="large" type="checkbox" role="switch"> Chữ 150%</label>
+    <button id="theme" type="button" aria-pressed="false">Nền tối</button>
+    <a class="link" href="app.html">Mở dạng ứng dụng →</a>
+    <a class="link" href="../dashboard/index.html">← Dashboard</a>
+  </div>
+</header>
+<nav class="jump" aria-label="Chọn màn hình" id="jump"></nav>
+<main id="screens" class="screens"></main>
+<footer class="gallery-foot muted">Dữ liệu tạo riêng cho prototype, không phải kết quả thực nghiệm · <a href="../design-system/index.html">Design system 05A</a></footer>
+</body>
+</html>

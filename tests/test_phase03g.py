@@ -133,3 +133,19 @@ def test_event_allowlist_units_schema_and_null(tmp_path):
 def test_ordinary_sumo_kpi_record_supports_single_row_array(tmp_path):
     (tmp_path / "kpi.json").write_text('[{"scheduled_vehicles":48}]', encoding="utf-8")
     assert kpi_data(tmp_path, {}) == {"scheduled_vehicles": 48}
+
+
+def test_kpi_summary_names_vehicle_delay_basis():
+    from services.unified.publish import kpi_summary_payload
+
+    v2 = kpi_summary_payload({"scheduled_vehicles": 9, "total_time_loss_s": 4833.2}, 3766)
+    assert v2["vehicle_delay_s"] == 4833.2
+    assert v2["vehicle_delay_basis"] == "SUMO_TIME_LOSS_COMPLETED"
+    assert v2["person_delay_person_s"] is None
+    fixture = kpi_summary_payload(
+        {"vehicle_delay_all_lower_bound_s": 1.0, "total_time_loss_s": 9.0}, 10
+    )
+    assert fixture["vehicle_delay_s"] == 1.0
+    assert fixture["vehicle_delay_basis"] == "ALL_TRIPS_LOWER_BOUND"
+    payload_ok("kpi_summary", v2)
+    assert kpi_summary_payload({}, 1)["vehicle_delay_basis"] is None

@@ -2,7 +2,9 @@
 
 import asyncio
 import contextlib
+import json
 import logging
+import mimetypes
 import os
 import re
 import sqlite3
@@ -20,26 +22,44 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 from starlette.staticfiles import StaticFiles
 
 from services.backend import __version__
+from services.backend.accounts import Accounts
+from services.backend.cameras import PublicCameras
+from services.backend.compare import comparable, flat
 from services.backend.config import ARCHIVE_IDS, Settings
 from services.backend.domain import Domain
 from services.backend.dto import (
+    AccountInput,
+    CityTripInput,
     ConsentInput,
     DepartureInput,
     ForecastInput,
+    IncidentInput,
+    IncidentStatusInput,
     RouteInput,
     RunInput,
     RunStatus,
     SessionInput,
+    TripInput,
+    TripSimInput,
 )
 from services.backend.evidence import Evidence, public_manifest
 from services.backend.fs import child
 from services.backend.identity import SESSION_COOKIE, Identity
+from services.backend.incidents import Incidents
+from services.backend.jams import JamFeed
 from services.backend.jobs import Jobs, last_event
 from services.backend.security import LocalGuard
 from services.backend.store import TERMINAL, ServiceError, Store
+from services.backend.tripsim import TripService
+from services.city.trips import CityTrips
 from services.cms.policy import Registry
 from services.unified.common import ROOT, read
 from services.unified.contracts import KINDS, schema
+from services.unified.publish import kpi_summary_payload
+
+# Windows registries can map .js to text/plain; module scripts need a JavaScript type.
+mimetypes.add_type("text/javascript", ".js")
+mimetypes.add_type("text/css", ".css")
 
 LOG = logging.getLogger(__name__)
 Limit = Annotated[int, Query(ge=1, le=100)]
@@ -68,7 +88,33 @@ def create_app(settings=None):
     s = settings or Settings.load()
     store, domain = Store(s.db), Domain(s)
     jobs, identity = Jobs(s, store), Identity(store)
+    incidents = Incidents(store)
+    accounts = Accounts(store)
+    ACCOUNT_TTL = 8 * 3600
+
+    def session_of(request):
+        return identity.access(request.cookies.get(SESSION_COOKIE))
+
+    def require_operator(request):
+        """Local-only mode trusts the machine owner. On the campus network, actions that
+        start simulations or decide on reports need an operator account (or this machine)."""
+        if not s.lan or (request.client and request.client.host in ("127.0.0.1", "::1")):
+            return
+        if session_of(request).get("role") != "operator":
+            raise ServiceError("OPERATOR_ACCOUNT_REQUIRED", 403)
+
+    def login_response(response, user):
+        token, data = identity.create(ACCOUNT_TTL, user["username"], user["role"])
+        response.set_cookie(
+            SESSION_COOKIE, token, httponly=True, samesite="strict", max_age=ACCOUNT_TTL, path="/v1"
+        )
+        return data
+
+    cameras = PublicCameras(s.public_cameras, s.camera_interval_s)
     evidence = Evidence(s, store, domain)
+    feed = JamFeed(s.jam_feed)
+    trips = TripService(domain, store, evidence, feed)
+    city = CityTrips(s.city_graph, feed, domain.plan["classification"])
     ws_slots = asyncio.Semaphore(s.max_subscribers)
 
     @asynccontextmanager
@@ -89,7 +135,8 @@ def create_app(settings=None):
         lifespan=lifespan,
     )
     api.add_middleware(LocalGuard, settings=s)
-    api.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "[::1]"])
+    if not s.lan:  # on the campus network LocalGuard checks hosts against private ranges
+        api.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "[::1]"])
     api.state.store, api.state.settings, api.state.jobs = store, s, jobs
 
     @api.exception_handler(ServiceError)
@@ -231,12 +278,14 @@ def create_app(settings=None):
     def create_run(
         q: RunInput,
         response: Response,
+        request: Request,
         idempotency_key: Annotated[str | None, Header(max_length=96)] = None,
     ) -> RunStatus:
         if idempotency_key is not None and not re.fullmatch(
             r"[A-Za-z0-9_.:-]{8,96}", idempotency_key
         ):
             raise ServiceError("INVALID_IDEMPOTENCY_KEY", 422)
+        require_operator(request)
         body = q.model_dump()
         row = store.previous(idempotency_key, body)
         created = False
@@ -256,7 +305,8 @@ def create_app(settings=None):
         return run_status(store.run(run_id))
 
     @api.post("/v1/runs/{run_id}/cancel", status_code=202)
-    def run_cancel(run_id: str) -> RunStatus:
+    def run_cancel(run_id: str, request: Request) -> RunStatus:
+        require_operator(request)
         return run_status(store.cancel(run_id))
 
     @api.get("/v1/runs/{run_id}/events")
@@ -418,6 +468,8 @@ def create_app(settings=None):
 
     @api.post("/v1/mock/sessions", status_code=201)
     def mock_create(q: SessionInput, response: Response) -> dict:
+        if s.lan:  # on the campus network people use real accounts
+            raise ServiceError("MOCK_SESSIONS_LOCAL_ONLY", 403)
         token, data = identity.create(q.ttl_s)
         response.set_cookie(
             SESSION_COOKIE, token, httponly=True, samesite="strict", max_age=q.ttl_s, path="/v1"
@@ -441,6 +493,62 @@ def create_app(settings=None):
         result = identity.access(request.cookies.get(SESSION_COOKIE), logout=True)
         response.delete_cookie(SESSION_COOKIE, path="/v1")
         return result
+
+    @api.post("/v1/mock/incidents", status_code=201)
+    def incident_create(q: IncidentInput, request: Request) -> dict:
+        session = identity.access(request.cookies.get(SESSION_COOKIE))
+        if session["mode"] not in ("MOCK", "ACCOUNT"):
+            raise ServiceError("MOCK_SESSION_REQUIRED", 401)
+        if q.edge_id is not None:
+            if q.network_id is None:
+                raise ServiceError("EDGE_REQUIRES_NETWORK", 422)
+            if not domain.has_edge(q.network_id, q.edge_id):
+                raise ServiceError("EDGE_NOT_IN_NETWORK", 422)
+        return incidents.create(session["alias"], q)
+
+    @api.get("/v1/mock/incidents")
+    def incident_list(
+        limit: Limit = 50,
+        status: Annotated[str | None, Query(pattern="^(RECEIVED|ACKNOWLEDGED|DISMISSED)$")] = None,
+    ) -> dict:
+        return {
+            "data_class": "MOCK",
+            "dispatch": "NONE: reports stay inside the local prototype",
+            "incidents": incidents.list(limit, status),
+        }
+
+    @api.post("/v1/mock/incidents/{incident_id}/status")
+    def incident_status(incident_id: str, q: IncidentStatusInput, request: Request) -> dict:
+        require_operator(request)
+        return incidents.set_status(incident_id, q.status)
+
+    @api.post("/v1/accounts", status_code=201)
+    def account_register(q: AccountInput, response: Response) -> dict:
+        if not s.registration:
+            raise ServiceError("REGISTRATION_CLOSED", 403)
+        return login_response(response, accounts.create(q.username, q.password, "citizen"))
+
+    @api.post("/v1/accounts/login")
+    def account_login(q: AccountInput, response: Response) -> dict:
+        return login_response(response, accounts.verify(q.username, q.password))
+
+    @api.get("/v1/accounts/me")
+    def account_me(request: Request) -> dict:
+        return session_of(request) | {"registration_open": s.registration, "lan": s.lan}
+
+    @api.get("/v1/accounts/me/trip")
+    def account_trip(request: Request) -> dict:
+        me = session_of(request)
+        if me["mode"] != "ACCOUNT":
+            raise ServiceError("ACCOUNT_REQUIRED", 401)
+        return {"trip": accounts.trip(me["username"])}
+
+    @api.put("/v1/accounts/me/trip")
+    def account_trip_save(q: TripInput, request: Request) -> dict:
+        me = session_of(request)
+        if me["mode"] != "ACCOUNT":
+            raise ServiceError("ACCOUNT_REQUIRED", 401)
+        return {"trip": accounts.trip(me["username"], q.model_dump())}
 
     @api.get("/v1/research/cms/policies")
     def cms_policies() -> dict:
@@ -486,6 +594,120 @@ def create_app(settings=None):
                 (x.get("expires_s", 0) or 0 for x in records.values()), default=None
             ),
         }
+
+    history_cache = {}
+
+    @api.get("/v1/cameras")
+    async def camera_list() -> dict:
+        """Public cameras near Van Thanh, display only (see services/backend/cameras.py)."""
+        return await run_in_threadpool(cameras.listing)
+
+    @api.get("/v1/cameras/{camera_id}/snapshot")
+    async def camera_snapshot(camera_id: str) -> Response:
+        fetched, ctype, data = await run_in_threadpool(cameras.snapshot, camera_id)
+        return Response(
+            data,
+            media_type=ctype,
+            headers={
+                "Cache-Control": "no-store",
+                "X-Data-Class": "OBSERVED",
+                "X-Fetched-Utc-S": str(int(fetched)),
+            },
+        )
+
+    @api.get("/v1/trip-sim/snapshot")
+    async def trip_snapshot(source: str = "auto") -> dict:
+        """Congestion now on Van Thanh: portal jams if any, else a recorded SUMO minute,
+        plus a trip whose usual route crosses the worst jam (see services/backend/tripsim.py)."""
+        if source not in ("auto", "portal", "sumo"):
+            raise ServiceError("INVALID_TRIP_SOURCE", 422)
+
+        def work():
+            trip = trips.snapshot(source)
+            return TripService.public(trip) | {"suggested_trip": trip.suggestion()}
+
+        return await run_in_threadpool(work)
+
+    @api.post("/v1/trip-sim")
+    async def trip_sim(q: TripSimInput) -> dict:
+        def work():
+            trip = trips.snapshot(q.source)
+            try:
+                plan = trip.plan(q.o, q.d, q.v)
+            except ValueError as exc:
+                raise ServiceError("INVALID_ROUTE_QUERY", 422) from exc
+            return plan | {"snapshot": TripService.public(trip)}
+
+        return await run_in_threadpool(work)
+
+    @api.get("/v1/city/snapshot")
+    async def city_snapshot() -> dict:
+        """Live jam areas on the city main-road graph and a trip through the worst one."""
+        return await run_in_threadpool(city.snapshot)
+
+    @api.post("/v1/city/trip")
+    async def city_trip(q: CityTripInput) -> dict:
+        return await run_in_threadpool(city.plan, q.o, q.d, q.v)
+
+    @api.get("/v1/city/map")
+    async def city_map(west: float, south: float, east: float, north: float) -> dict:
+        return await run_in_threadpool(city.map, west, south, east, north)
+
+    @api.get("/v1/city/places")
+    async def city_places(
+        q: Annotated[str | None, Query(max_length=60)] = None,
+        lng: float | None = None,
+        lat: float | None = None,
+    ) -> dict:
+        return await run_in_threadpool(city.places, q, lng, lat)
+
+    @api.get("/v1/research/run-history")
+    def run_history(limit: Limit = 50) -> dict:
+        """KPI of completed runs, newest first, each read from its verified recording."""
+        out = []
+        for row in store.list(limit):
+            if row["state"] != "COMPLETED":
+                continue
+            rid = row["run_id"]
+            if rid not in history_cache:
+                try:
+                    kpi, after = None, 0
+                    for _ in range(500):  # kind filters scan a bounded window per page
+                        page = evidence.replay(rid, after, 100, None, None, "kpi_summary")
+                        if page["events"]:
+                            kpi = page["events"][-1]["payload"]
+                        if page["next_after"] is None or page["next_after"] <= after:
+                            break
+                        after = page["next_after"]
+                    source = "KPI_SUMMARY_EVENT" if kpi else None
+                    if kpi is None:
+                        # some families (departure, routing pilots) record KPI only in the manifest
+                        _, manifest, _, _ = evidence.checked(rid)
+                        raw = flat(manifest.get("kpi"))
+                        if raw:
+                            kpi = kpi_summary_payload(raw, manifest.get("steps"))
+                            source = "RUN_MANIFEST_KPI"
+                    history_cache[rid] = {
+                        "kpi": kpi,
+                        "kpi_source": source,
+                        "integrity": "VERIFIED",
+                    }
+                except ServiceError as exc:
+                    history_cache[rid] = {"kpi": None, "kpi_source": None, "integrity": exc.code}
+            request = json.loads(row["request_json"])
+            out.append(
+                {
+                    "run_id": rid,
+                    "scenario_id": row["scenario_id"],
+                    "network_id": row["network_id"],
+                    "created_utc_s": row["created"],
+                    "seed": request.get("seed"),
+                    "load": request.get("load"),
+                    "forecast": request.get("forecast"),
+                    **history_cache[rid],
+                }
+            )
+        return {"mode": "RECORDED REPLAY", "data_class": "SIMULATED", "runs": out}
 
     @api.get("/v1/research/dpla")
     @api.get("/v1/research/dpla/states")
@@ -586,7 +808,7 @@ def create_app(settings=None):
             7: ("DEGRADED", "/v1/research/cms", "RESEARCH_AGGREGATE_ONLY"),
             8: ("AVAILABLE", "/v1/mock/consents/revoke", None),
             9: ("AVAILABLE", None, "UI_CLIENT_DESIGN_PENDING"),
-            10: ("UNAVAILABLE", None, "MOCK_INCIDENT_SUBMISSION_DEFERRED"),
+            10: ("DEGRADED", "/v1/mock/incidents", "MOCK_ONLY_NOT_DISPATCHED"),
         }
         if screen not in descriptions:
             raise ServiceError("SCREEN_NOT_FOUND", 404)
@@ -622,6 +844,7 @@ def create_app(settings=None):
                 "network_sha256": a["network_sha256"],
                 "base": {"run_id": run_id, "kpi": a.get("kpi")},
                 "variant": {"run_id": other_run_id, "kpi": b.get("kpi")},
+                "comparable": comparable(a.get("kpi"), b.get("kpi")),
             }
         if run_id not in ARCHIVE_IDS and store.run(run_id)["state"] not in TERMINAL:
             return {
@@ -656,6 +879,8 @@ def create_app(settings=None):
     api.mount("/console-assets", StaticFiles(directory=static), name="console-assets")
     swagger_assets = str(files("fastapi_swagger").joinpath("resources"))
     api.mount("/swagger-assets", StaticFiles(directory=swagger_assets), name="swagger-assets")
+    # Phase 05B product UI (dashboard, citizen app, design system), same-origin with /v1.
+    api.mount("/ui", StaticFiles(directory=ROOT / "apps", html=True), name="product-ui")
 
     @api.get("/docs", include_in_schema=False)
     def swagger():

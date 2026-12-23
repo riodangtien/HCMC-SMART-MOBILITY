@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="vi" data-theme="light">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HCMC Smart Mobility · Trung tâm hệ thống</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%278%27 fill=%27%230A6CFF%27/%3E%3Cpath d=%27M8 22 16 8l8 14z%27 fill=%27%23fff%27/%3E%3C/svg%3E">
+<link rel="stylesheet" href="design-system/tokens.css">
+<link rel="stylesheet" href="design-system/soft-ui.css">
+<link rel="stylesheet" href="home.css">
+<script defer src="shared/hcmc-live.js"></script>
+<script defer src="home.js"></script>
+</head>
+<body>
+<main class="home">
+  <header class="hero raised">
+    <p class="eyebrow">Phase 07 · Tích hợp hệ thống</p>
+    <h1>HCMC Smart Mobility</h1>
+    <p class="muted">Nguyên mẫu nghiên cứu chạy cục bộ: SUMO/TraCI, dự báo, điều khiển tín hiệu, làn ưu tiên, Digital Twin và ứng dụng người dân. Dữ liệu là mô phỏng; định danh là mock.</p>
+    <p id="health" class="src-tag" data-src="UNAVAILABLE">Đang kiểm tra backend…</p>
+    <ul id="checks" class="checks"></ul>
+  </header>
+
+  <section class="apps" aria-label="Ứng dụng">
+    <a class="app raised" href="dashboard/index.html"><b>Dashboard điều hành</b><span>D1–D5: bản đồ, tín hiệu, làn ưu tiên, kịch bản, báo cáo. Chạy SUMO mới từ đây.</span></a>
+    <a class="app raised" href="citizen-app/app.html"><b>Citizen App</b><span>Ứng dụng người dân: tuyến, giờ đi, cảnh báo, phản ánh sự cố (mock).</span></a>
+    <a class="app raised" href="twin/"><b>Digital Twin 3D</b><span>Mạng SUMO 3D, xe và đèn theo bản ghi hoặc trực tiếp.</span></a>
+    <a class="app raised" href="design-system/index.html"><b>Design system</b><span>Màu, chữ, icon, thành phần Soft UI của Phase 05A.</span></a>
+    <a class="app raised" href="/docs"><b>API (Swagger)</b><span>Tài liệu và thử các endpoint /v1.</span></a>
+  </section>
+
+  <section class="defense raised" aria-labelledby="def-t">
+    <h2 id="def-t">Chế độ trình bày (Research Defense)</h2>
+    <p class="muted">Một nút chạy cặp so sánh cùng mạng, seed và tải bằng SUMO thật, rồi mở kết quả what-if, Digital Twin và gói bằng chứng có SHA-256.</p>
+    <div class="form">
+      <label>Cặp so sánh <select id="pair"></select></label>
+      <label>Seed <input id="seed" type="number" min="0" value="95321"></label>
+      <button class="primary" id="go" type="button" disabled>Chạy cặp so sánh</button>
+    </div>
+    <ol id="steps" class="steps" aria-live="polite"></ol>
+    <div id="result"></div>
+  </section>
+
+  <section class="recent raised" aria-labelledby="rec-t">
+    <h2 id="rec-t">Lượt chạy gần đây</h2>
+    <div id="runs" class="muted">—</div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "status": "PROVISIONAL",
+  "source": "OpenStreetMap Overpass",
+  "endpoint": "https://overpass-api.de/api/interpreter",
+  "query": "[out:json][timeout:600];\narea[\"boundary\"=\"administrative\"][\"admin_level\"=\"4\"][\"name\"=\"Thành phố Hồ Chí Minh\"]->.city;\nway[\"highway\"~\"^(motorway|trunk|primary|secondary|tertiary)(_link)?$\"](area.city);\nout body;\n>;\nout skel qt;\n",
+  "retrieved_utc": "2026-12-23T07:30:58.953724+00:00",
+  "osm_base": "2026-12-23T07:29:21Z",
+  "raw_sha256": "97d37d7199f8b658f6efb5384efcc32d44ee281a035565076ccc8093bead07fc",
+  "graph": "datasets/processed/hcmc-city-v1/graph.json.gz",
+  "graph_sha256": "ca52cd9955a6026a1945e4fde69d6b936fe4455bf666cef3d0a3e50c71925aba",
+  "ways": 20722,
+  "nodes": 162825,
+  "edges": 38863,
+  "license": "ODbL 1.0",
+  "attribution": "© OpenStreetMap contributors",
+  "data_class": "OBSERVED road geometry; free-flow speeds are assumptions"
+}
