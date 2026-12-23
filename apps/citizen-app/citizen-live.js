@@ -406,8 +406,13 @@
     const srcLine = observed
       ? tag("OBSERVED", "Kẹt xe thật") + " " + esc(snap.attribution) + ", lúc " + new Date(snap.fetched_utc_s * 1000).toLocaleTimeString("vi-VN", {hour: "2-digit", minute: "2-digit"})
       : tag("RECORDED REPLAY", "MÔ PHỎNG") + " Kẹt xe từ SUMO, lượt " + esc(snap.run_id) + " lúc " + hhmm(snap.as_of_s) + " (phút kẹt nhất, " + snap.congested_edges + " đoạn kẹt).";
-    const opts = sel => '<option value="">Chọn đường…</option>' + pl.list.map(p => '<option value="' + esc(p.id) + '"' + (p.id === sel ? " selected" : "") + ">" + esc(p.label) + "</option>").join("");
     const pick = snap.suggested_trip || {};
+    // the suggested trip may start or end on an edge the street list does not hold (an alley)
+    const list = [...pl.list];
+    for (const [id, name] of [[pick.o, pick.o_name], [pick.d, pick.d_name]]) {
+      if (id && !list.some(p => p.id === id)) list.unshift({id, name: name || id, label: name || id});
+    }
+    const opts = sel => '<option value="">Chọn đường…</option>' + list.map(p => '<option value="' + esc(p.id) + '"' + (p.id === sel ? " selected" : "") + ">" + esc(p.label) + "</option>").join("");
     el.innerHTML = '<p class="small">' + srcLine + "</p><p class='small muted'>" + portalNote + esc(snap.note) + "</p>" +
       '<div class="map-well well"><svg id="c11-map" class="mini-map" viewBox="0 0 320 240" role="img" aria-label="Bản đồ tuyến đi. Cam là đoạn kẹt, vàng là đoạn chậm."></svg></div>' +
       '<p class="small muted">Xanh dương: tuyến quen · Xanh lá: đường khác · Cam: kẹt · Vàng: chậm</p>' +
@@ -417,7 +422,7 @@
       '<button class="primary wide" id="c11-go" type="button">Bắt đầu đi thử</button><p class="small" id="c11-out" role="status">' +
       (pick.o ? "Đã chọn sẵn một chuyến đi qua chỗ kẹt nhất. Có thể đổi điểm đi, điểm đến." : "Chọn điểm đi và điểm đến.") + "</p>";
     const svg = document.getElementById("c11-map");
-    let view = simMap(svg, ctx.geo, snap.edge_states, [[pick.o, pick.d].filter(Boolean)]);
+    let view = simMap(svg, ctx.geo, snap.edge_states, [[pick.o, pick.d, ...Object.keys(snap.edge_states)].filter(Boolean)]);
     if (!view) view = simMap(svg, ctx.geo, snap.edge_states, [Object.keys(snap.edge_states).slice(0, 40)]);
     let timer = null;
     document.getElementById("c11-go").onclick = async () => {
@@ -443,6 +448,7 @@
         if (i >= rows.length) {
           clearInterval(timer);
           document.getElementById("c11-left").textContent = "0 phút";
+          document.getElementById("c11-street").textContent = (rows[rows.length - 1].name || "Điểm đến") + " · đã đến";
           const took = (switched ? alt.eta_s : planned.eta_s);
           out.textContent = "Đã đến nơi sau khoảng " + min(took) + "." + (switched ? " Nếu giữ đường cũ: khoảng " + min(planned.eta_s) + "." : alt ? " Đường khác sẽ mất khoảng " + min(alt.eta_s) + "." : "");
           return;
@@ -458,7 +464,7 @@
             drawRoutes(view, planned.edges.map(x => x.edge_id), alt.edges.map(x => x.edge_id), "planned");
             alertBox.hidden = false;
             alertBox.innerHTML = '<div class="card-head"><b>Phía trước đang kẹt</b>' + (observed ? tag("OBSERVED", "Thật") : tag("RECORDED REPLAY", "Mô phỏng")) + "</div>" +
-              (jam ? '<p class="small"><b>' + esc(jam.name || "Đoạn phía trước") + "</b> chỉ còn khoảng " + esc(jam.speed_kmh) + " km/h.</p>" : '<p class="small">Đoạn phía trước đông xe, đi chậm.</p>') +
+              (jam ? '<p class="small"><b>' + esc(jam.name || "Đoạn phía trước") + "</b> chỉ còn khoảng " + esc(Number(jam.speed_kmh).toLocaleString("vi-VN", {maximumFractionDigits: 1})) + " km/h.</p>" : '<p class="small">Đoạn phía trước đông xe, đi chậm.</p>') +
               '<p class="small">Đi qua <b>' + esc(streets(alt.edges.slice(alt.diverge_index), planned.edges).slice(0, 3).join(", ") || "đường khác") + "</b>: dài hơn " + km(Math.max(0, alt.extra_m)) +
               " nhưng nhanh hơn khoảng " + min(alt.saving_s) + " (" + min(alt.eta_s) + " so với " + min(planned.eta_s) + ").</p>" +
               '<button class="primary wide" id="c11-yes" type="button">Đổi sang đường này</button><button class="wide" id="c11-no" type="button">Đi tiếp đường cũ</button>';

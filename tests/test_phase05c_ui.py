@@ -165,7 +165,7 @@ def test_citizen_trip_through_jam_offers_detour(server):
         "edge_states": {"b": "CONGESTED"},
         "portal_status": "NO_JAM_ON_NETWORK",
         "note": "Đường thật, người đi là kịch bản.",
-        "suggested_trip": {"o": "o", "d": "d", "v": "motorcycle"},
+        "suggested_trip": {"o": "alley", "d": "d", "v": "motorcycle", "o_name": "Hẻm 1"},
     }
     import json as _json
 
@@ -188,16 +188,18 @@ def test_citizen_trip_through_jam_offers_detour(server):
         app.wait_for_selector("#c11-go")
         assert "MÔ PHỎNG" in app.text_content("#c11 .live-card")
         assert "không có vùng kẹt" in app.text_content("#c11 .live-card")
+        assert app.input_value("#c11-o") == "alley" and app.input_value("#c11-d") == "d"
         app.click("#c11-go")
         app.wait_for_selector("#c11-alert:not([hidden])")
         text = app.text_content("#c11-alert")
-        assert "Đường b" in text and "dài hơn 0,2 km" in text and "nhanh hơn" in text
+        assert "Đường b" in text and "dài hơn 0,2 km" in text and "3,6 km/h" in text
         app.click("#c11-yes")
         app.wait_for_function(
             "document.getElementById('c11-out').textContent.startsWith('Đã đến nơi')",
             timeout=15000,
         )
         assert "Nếu giữ đường cũ" in app.text_content("#c11-out")
+        assert app.text_content("#c11-street") == "Đường d · đã đến"
         assert app.evaluate("document.documentElement.scrollWidth") <= 390
         assert errors == []
         browser.close()

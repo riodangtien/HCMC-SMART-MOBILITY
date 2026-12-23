@@ -185,7 +185,9 @@ class Trip:
                         if nxt not in seen:
                             seen.add(nxt)
                             queue.append((nxt, depth + 1))
-            return found[::3][:4] or found[:4]
+            # main streets first: a trip from an alley is harder to recognise
+            found.sort(key=lambda e: self.names(e).startswith("Hẻm"))
+            return found[:4]
 
         best, used = None, 0
         for _, jam in jams[:6]:
@@ -204,7 +206,13 @@ class Trip:
                             best = o, d, alt["saving_s"]
         if best is None:
             return None
-        return {"o": best[0], "d": best[1], "v": v}
+        return {
+            "o": best[0],
+            "d": best[1],
+            "v": v,
+            "o_name": self.names(best[0]),
+            "d_name": self.names(best[1]),
+        }
 
 
 class TripService:
