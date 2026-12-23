@@ -347,7 +347,12 @@
      congested recorded SUMO minute (said on screen). The ride itself is a scenario. */
   const STATE_COLOR = {CONGESTED: "var(--color-traffic-congested-hex, #D64545)", SLOW: "var(--color-traffic-slow-hex, #E0A100)"};
   const km = m => (m / 1000).toLocaleString("vi-VN", {maximumFractionDigits: 1}) + " km";
-  const streets = (rows, not = []) => { const skip = new Set(not.map(r => r.name)); return [...new Set(rows.map(r => r.name).filter(n => n && !skip.has(n)))]; };
+  // streets of a stretch, longest first, main streets before alleys, leaving out the ones in `not`
+  const streets = (rows, not = []) => {
+    const skip = new Set(not.map(r => r.name)), len = new Map();
+    for (const r of rows) if (r.name && !skip.has(r.name)) len.set(r.name, (len.get(r.name) || 0) + r.length_m);
+    return [...len].sort((a, b) => (a[0].startsWith("Hẻm") - b[0].startsWith("Hẻm")) || b[1] - a[1]).map(x => x[0]);
+  };
 
   function simMap(svg, geo, states, routes) {
     const lines = new Map();
@@ -442,7 +447,7 @@
       const speedup = Math.max(1, planned.eta_s / (window.HCMC_RIDE_S || 40));  // the whole ride plays in about 40 s
       const jamAt = r.first_jam ? r.first_jam.index : alt ? alt.diverge_index : -1;
       const warnAt = jamAt < 0 ? -1 : Math.max(0, Math.min(alt ? alt.diverge_index : jamAt, jamAt) - 1);
-      out.textContent = "Đang đi theo tuyến quen: " + streets(planned.edges).slice(0, 3).join(" → ") + ".";
+      out.textContent = "Đang đi theo tuyến quen qua " + streets(planned.edges).slice(0, 3).join(", ") + ".";
       const left = () => rows.slice(i).reduce((a, x) => a + x.seconds, 0) - t;
       const step = () => {
         if (i >= rows.length) {
@@ -472,7 +477,7 @@
               alertBox.hidden = true;
               if (useAlt) { switched = true; rows = alt.edges; }
               drawRoutes(view, planned.edges.map(x => x.edge_id), alt.edges.map(x => x.edge_id), useAlt ? "alt" : "planned");
-              out.textContent = useAlt ? "Đã đổi tuyến. Đi tiếp qua " + streets(alt.edges.slice(alt.diverge_index), planned.edges).slice(0, 3).join(" → ") + "." : "Giữ đường cũ, sẽ đi qua đoạn kẹt.";
+              out.textContent = useAlt ? "Đã đổi tuyến. Đi tiếp qua " + streets(alt.edges.slice(alt.diverge_index), planned.edges).slice(0, 3).join(", ") + "." : "Giữ đường cũ, sẽ đi qua đoạn kẹt.";
               timer = setInterval(step, 100);
             };
             document.getElementById("c11-yes").onclick = () => resume(true);

@@ -620,7 +620,7 @@ def create_app(settings=None):
 
         def work():
             trip = trips.snapshot(source)
-            return TripService.public(trip) | {"suggested_trip": trip.suggest()}
+            return TripService.public(trip) | {"suggested_trip": trip.suggestion()}
 
         return await run_in_threadpool(work)
 

@@ -165,6 +165,12 @@ class Trip:
                 }
         return out
 
+    def suggestion(self):
+        """suggest(), worked out once per snapshot."""
+        if not hasattr(self, "_suggested"):
+            self._suggested = self.suggest()
+        return self._suggested
+
     def suggest(self, v="motorcycle", tries=48, lo=5, hi=30):
         """An origin and destination whose usual route crosses the worst jam and that a
         longer road beats: the scenario the app plays when the resident picks none."""
