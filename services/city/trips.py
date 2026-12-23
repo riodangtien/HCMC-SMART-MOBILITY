@@ -17,7 +17,7 @@ from services.unified.classification import speed_label
 
 MIN_SAVING_S = 30
 MIN_SAVING_SHARE = 0.10
-MAP_EDGES = 6000
+MAP_EDGES = 3500
 CLASS_ORDER = ("motorway", "trunk", "primary", "secondary", "tertiary")
 
 
@@ -34,6 +34,14 @@ def street_key(name):
         while words and any(ch.isdigit() for ch in words[0]):
             words = words[1:]
     return " ".join(words)
+
+
+def light(coords, keep=8):
+    """A box view for a phone: 5 decimals (about 1 m) and at most `keep` points a line."""
+    if len(coords) > keep:
+        step = (len(coords) - 1) / (keep - 1)
+        coords = [coords[round(k * step)] for k in range(keep)]
+    return [[round(x, 5), round(y, 5)] for x, y in coords]
 
 
 class CityTrips:
@@ -304,7 +312,7 @@ class CityTrips:
                     "type": "Feature",
                     "id": g.ids[i],
                     "properties": {"edge_id": g.ids[i], "name": g.street(i)},
-                    "geometry": {"type": "LineString", "coordinates": g.coords(i)},
+                    "geometry": {"type": "LineString", "coordinates": light(g.coords(i))},
                 }
                 for i in found
             ],

@@ -2,7 +2,7 @@ import pytest
 
 from services.backend.store import ServiceError
 from services.city.roads import CityGraph, build, direction, kmh, save
-from services.city.trips import CityTrips, fold, street_key
+from services.city.trips import CityTrips, fold, light, street_key
 
 ROWS = [
     "Điện Biên Phủ",
@@ -189,3 +189,10 @@ def test_map_keeps_the_bigger_roads_when_the_box_is_crowded(city, monkeypatch):
     names = {f["properties"]["name"] for f in m["features"]}
     assert m["truncated"] and len(m["features"]) == 30
     assert "Điện Biên Phủ" in names and not names & set(ROWS[1:])  # tertiary rows dropped
+
+
+def test_light_lines_keep_ends_and_round():
+    line = [[106.7 + k * 1e-4, 10.8] for k in range(20)]
+    out = light(line)
+    assert len(out) == 8 and out[0] == [106.7, 10.8] and out[-1] == [round(106.7 + 19e-4, 5), 10.8]
+    assert light([[106.1234567, 10.7654321]]) == [[106.12346, 10.76543]]

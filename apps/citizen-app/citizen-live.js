@@ -566,9 +566,11 @@
         geo = await API.cityMap(w, s, e, n);
         geo.frame = [w, s, e, n];
       } catch (e) { out.innerHTML = err(e); return; }
-      const have = new Set(geo.features.map(f => f.properties.edge_id));
+      // the route's own full lines: the box view is simplified and may leave small roads out
+      const byId = new Map(geo.features.map(f => [f.properties.edge_id, f]));
       for (const [id, coords] of Object.entries(r.geometry || {})) {
-        if (!have.has(id)) geo.features.push({properties: {edge_id: id}, geometry: {coordinates: coords}});
+        if (byId.has(id)) byId.get(id).geometry.coordinates = coords;
+        else geo.features.push({properties: {edge_id: id}, geometry: {coordinates: coords}});
       }
       const view = simMap(svg, geo, geo.edge_states, [r.planned.edges.map(x => x.edge_id), r.alternative ? r.alternative.edges.map(x => x.edge_id) : []], geo.frame);
       if (!view) { out.textContent = "Không vẽ được bản đồ cho chuyến này."; return; }
@@ -596,12 +598,13 @@
           : err(e);
       }
     };
-    document.getElementById("c11-city").onclick = () => show("city");
-    document.getElementById("c11-vt").onclick = () => show("vt");
+    let picked = false;  // once the resident picks a view, the automatic choice stays out
+    document.getElementById("c11-city").onclick = () => { picked = true; show("city"); };
+    document.getElementById("c11-vt").onclick = () => { picked = true; show("vt"); };
     // the city view first when the portal shows real jams; otherwise the Van Thanh simulation
     let first = "vt";
     try { if ((await API.citySnapshot()).portal_status === "JAM_IN_CITY") first = "city"; } catch { /* no city graph yet */ }
-    await show(first);
+    if (!picked) await show(first);
   }
 
   async function run(name, fn) {
