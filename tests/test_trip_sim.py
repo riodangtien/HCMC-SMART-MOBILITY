@@ -5,7 +5,7 @@ import pytest
 
 from services.backend.jams import JamFeed, areas, inside, match, rings
 from services.backend.store import ServiceError
-from services.backend.tripsim import Trip, worst_minute
+from services.backend.tripsim import Trip, street, worst_minute
 
 CONFIG = {"congested_below": 0.5, "slow_below": 0.75}
 POLICY = {"ttl_s": 60, "stopped_penalty_s": 45, "max_detour": 1.8}
@@ -144,3 +144,9 @@ def test_feed_errors_back_off_and_disabled_feed_refuses():
     with pytest.raises(ServiceError) as second:
         feed.current()
     assert second.value.code == "JAM_FEED_BACKOFF" and Down.calls == 1
+
+
+def test_street_names_are_compared_without_prefixes():
+    assert street("Đường Ngô Tất Tố") == street("Ngô Tất Tố") == street("Hẻm 142 Ngô Tất Tố")
+    assert street("Hẻm 219/3A Đường Ngô Tất Tố") == "ngô tất tố"
+    assert street("Điện Biên Phủ") != street("Ngô Tất Tố")

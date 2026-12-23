@@ -16,6 +16,7 @@ snapshot, not a calibrated prediction.
 
 import json
 import math
+import re
 import threading
 from collections import deque
 from dataclasses import replace
@@ -33,6 +34,15 @@ MIN_SAVING_S = 30
 MIN_SAVING_SHARE = 0.10
 MINUTES = "observation-minutes.jsonl"
 VN = timezone(timedelta(hours=7))
+
+
+def street(name):
+    """The street a name belongs to: "Đường Ngô Tất Tố" and "Hẻm 142 Ngô Tất Tố" are
+    both Ngô Tất Tố."""
+    name, prefix = name.strip().lower(), re.compile(r"^(đường|hẻm\s+[\d/]+\w*)\s+")
+    while prefix.match(name):
+        name = prefix.sub("", name, count=1)
+    return re.sub(r"\s+", " ", name)
 
 
 def edge_state(graph, edge, speeds, config):
@@ -155,7 +165,7 @@ class Trip:
                 }
         return out
 
-    def suggest(self, v="motorcycle", tries=36, lo=5, hi=14):
+    def suggest(self, v="motorcycle", tries=48, lo=5, hi=30):
         """An origin and destination whose usual route crosses the worst jam and that a
         longer road beats: the scenario the app plays when the resident picks none."""
         graph = self.graph
@@ -198,7 +208,7 @@ class Trip:
                 for d in ring(jam, forward):
                     if used >= tries:
                         break
-                    if self.names(o) == self.names(d):
+                    if street(self.names(o)) == street(self.names(d)):
                         continue
                     used += 1
                     try:
@@ -213,6 +223,8 @@ class Trip:
                             + trip["planned"]["eta_s"] / 10
                             - 20 * sum(r["name"].startswith("Hẻm") for r in new)
                             - 30 * (alley(o) + alley(d))
+                            # a trip of a kilometre or more is easier to follow on the map
+                            + 60 * min(1.0, trip["planned"]["distance_m"] / 1000)
                         )
                         if best is None or score > best[2]:
                             best = o, d, score
