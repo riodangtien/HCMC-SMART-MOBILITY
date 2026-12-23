@@ -354,16 +354,21 @@
     return [...len].sort((a, b) => (a[0].startsWith("Hẻm") - b[0].startsWith("Hẻm")) || b[1] - a[1]).map(x => x[0]);
   };
 
-  function simMap(svg, geo, states, routes) {
+  // frame: [west, south, east, north] to show exactly that box (already padded by the caller)
+  function simMap(svg, geo, states, routes, frame) {
     const lines = new Map();
     for (const f of geo.features) lines.set(f.properties.edge_id, f.geometry.coordinates);
     const pts = routes.flatMap(r => r.flatMap(e => lines.get(e) || []));
     if (!pts.length) return null;
     const lat0 = pts[0][1] * Math.PI / 180, kx = Math.cos(lat0);
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-    for (const [lng, lat] of pts) { x0 = Math.min(x0, lng * kx); x1 = Math.max(x1, lng * kx); y0 = Math.min(y0, lat); y1 = Math.max(y1, lat); }
-    const pad = Math.max(x1 - x0, y1 - y0) * 0.18 + 0.0006;
-    x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
+    if (frame) {
+      [x0, y0, x1, y1] = [frame[0] * kx, frame[1], frame[2] * kx, frame[3]];
+    } else {
+      for (const [lng, lat] of pts) { x0 = Math.min(x0, lng * kx); x1 = Math.max(x1, lng * kx); y0 = Math.min(y0, lat); y1 = Math.max(y1, lat); }
+      const pad = Math.max(x1 - x0, y1 - y0) * 0.18 + 0.0006;
+      x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
+    }
     const W = 320, H = 240, s = Math.min(W / (x1 - x0), H / (y1 - y0));
     const ox = (W - (x1 - x0) * s) / 2, oy = (H - (y1 - y0) * s) / 2;
     const xy = ([lng, lat]) => [ox + (lng * kx - x0) * s, H - oy - (lat - y0) * s];
@@ -559,12 +564,13 @@
         if (wide < tall * 4 / 3) { const grow = (tall * 4 / 3 / kx - (e - w)) / 2; w -= grow; e += grow; }
         else { const grow = (wide * 3 / 4 - tall) / 2; s -= grow; n += grow; }
         geo = await API.cityMap(w, s, e, n);
+        geo.frame = [w, s, e, n];
       } catch (e) { out.innerHTML = err(e); return; }
       const have = new Set(geo.features.map(f => f.properties.edge_id));
       for (const [id, coords] of Object.entries(r.geometry || {})) {
         if (!have.has(id)) geo.features.push({properties: {edge_id: id}, geometry: {coordinates: coords}});
       }
-      const view = simMap(svg, geo, geo.edge_states, [r.planned.edges.map(x => x.edge_id), r.alternative ? r.alternative.edges.map(x => x.edge_id) : []]);
+      const view = simMap(svg, geo, geo.edge_states, [r.planned.edges.map(x => x.edge_id), r.alternative ? r.alternative.edges.map(x => x.edge_id) : []], geo.frame);
       if (!view) { out.textContent = "Không vẽ được bản đồ cho chuyến này."; return; }
       ride(r, view, true);
     };

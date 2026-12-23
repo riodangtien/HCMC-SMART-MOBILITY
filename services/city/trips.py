@@ -17,6 +17,8 @@ from services.unified.classification import speed_label
 
 MIN_SAVING_S = 30
 MIN_SAVING_SHARE = 0.10
+MAP_EDGES = 6000
+CLASS_ORDER = ("motorway", "trunk", "primary", "secondary", "tertiary")
 
 
 def fold(text):
@@ -286,7 +288,11 @@ class CityTrips:
             _, speeds, _ = self.jams_now()
         except ServiceError:
             speeds = {}
-        found = g.in_box(west, south, east, north)
+        found = g.in_box(west, south, east, north, limit=10**7)
+        truncated = len(found) > MAP_EDGES
+        if truncated:
+            # too many for a phone: keep the bigger roads everywhere rather than cut a corner
+            found = sorted(found, key=lambda i: (g.cls[i] % len(CLASS_ORDER), g.cls[i]))[:MAP_EDGES]
         states = {}
         for i in found:
             label, _ = self.state(i, speeds)
@@ -303,7 +309,7 @@ class CityTrips:
                 for i in found
             ],
             "edge_states": states,
-            "truncated": len(found) >= 6000,
+            "truncated": truncated,
         }
 
     def places(self, q=None, lng=None, lat=None):

@@ -178,3 +178,14 @@ def test_map_places_and_errors(city):
 def test_text_folding():
     assert fold("Đường Điện Biên Phủ") == "duong dien bien phu"
     assert street_key("Hẻm 142 Đường Ngô Tất Tố") == street_key("Ngô Tất Tố")
+
+
+def test_map_keeps_the_bigger_roads_when_the_box_is_crowded(city, monkeypatch):
+    import services.city.trips as module
+
+    monkeypatch.setattr(module, "MAP_EDGES", 30)
+    trips = CityTrips(city, Feed([]), CONFIG)
+    m = trips.map(106.699, 10.779, 106.716, 10.795)
+    names = {f["properties"]["name"] for f in m["features"]}
+    assert m["truncated"] and len(m["features"]) == 30
+    assert "Điện Biên Phủ" in names and not names & set(ROWS[1:])  # tertiary rows dropped
