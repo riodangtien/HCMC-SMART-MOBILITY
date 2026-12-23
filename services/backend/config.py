@@ -54,6 +54,9 @@ class Settings:
     public_cameras: bool = False  # off unless loaded from the environment (tests never call out)
     camera_interval_s: int = 15
     jam_feed: bool = False  # live jam areas of the same portal, off in tests
+    city_graph: Path = field(
+        default_factory=lambda: ROOT / "datasets/processed/hcmc-city-v1/graph.json.gz"
+    )
 
     @classmethod
     def load(cls):

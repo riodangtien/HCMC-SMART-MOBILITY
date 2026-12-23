@@ -203,3 +203,64 @@ def test_citizen_trip_through_jam_offers_detour(server):
         assert app.evaluate("document.documentElement.scrollWidth") <= 390
         assert errors == []
         browser.close()
+
+
+def test_citizen_city_trip_uses_live_jams(server, tmp_path):
+    """C11 city view: the real CityTrips code on a small street grid with one live jam area;
+    the endpoints are stubbed so the test needs neither the city graph nor the portal."""
+    import json as _json
+
+    from services.city.roads import build, save
+    from services.city.trips import CityTrips  # noqa: I001
+    from tests.test_city_roads import CONFIG, Feed, jam_on_dbp, overpass
+
+    path = tmp_path / "graph.json.gz"
+    save(build(overpass()), path)
+    trips = CityTrips(path, Feed([jam_on_dbp()]), CONFIG)
+    snap = trips.snapshot() | {"attribution": "Sở Xây dựng TP.HCM"}
+    pick = snap["suggested_trip"]
+    plan = trips.plan(pick["o"], pick["d"], "motorcycle")
+    w, s, e, n = plan["bbox"]
+    box = trips.map(w - 0.003, s - 0.003, e + 0.003, n + 0.003)
+
+    def fulfil(body):
+        return lambda route: route.fulfill(
+            status=200, content_type="application/json", body=_json.dumps(body)
+        )
+
+    with sync_api.sync_playwright() as p:
+        browser = launch(p)
+        ctx = browser.new_context(viewport={"width": 390, "height": 844})
+        ctx.add_init_script("window.HCMC_RIDE_S = 2")
+        ctx.route("**/v1/city/snapshot*", fulfil(snap))
+        ctx.route("**/v1/city/trip", fulfil(plan))
+        ctx.route("**/v1/city/map*", fulfil(box))
+        ctx.route("**/v1/city/places*", fulfil(trips.places(q="dien")))
+        errors = []
+        app = ctx.new_page()
+        app.on("pageerror", lambda e: errors.append(str(e)))
+        app.goto(server + "/ui/citizen-app/app.html#c11")
+        app.wait_for_selector("#c11-go")
+        assert app.get_attribute("#c11-city", "aria-pressed") == "true"
+        assert "1 vùng kẹt" in app.text_content("#c11 .live-card")
+        assert app.input_value("#c11-o") == pick["o_name"]
+        app.click("#c11-go")
+        app.wait_for_selector("#c11-alert:not([hidden])")
+        assert "Điện Biên Phủ" in app.text_content("#c11-alert")
+        app.click("#c11-yes")
+        app.wait_for_function(
+            "document.getElementById('c11-out').textContent.startsWith('Đã đến nơi')",
+            timeout=15000,
+        )
+        # typing a street name finds it in the city graph
+        app.fill("#c11-o", "dien")
+        app.wait_for_function(
+            "document.querySelectorAll('#c11-o-list option').length > 0", timeout=5000
+        )
+        app.click("#c11-vt")
+        app.wait_for_function(
+            "document.getElementById('c11-vt').getAttribute('aria-pressed') === 'true'"
+        )
+        assert app.evaluate("document.documentElement.scrollWidth") <= 390
+        assert errors == []
+        browser.close()

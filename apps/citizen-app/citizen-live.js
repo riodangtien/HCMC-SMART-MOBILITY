@@ -399,17 +399,82 @@
     return view.xy(c[c.length - 1]);
   }
 
-  async function c11() {
-    const el = card("c11", "Đi thử trên đường Văn Thánh", tag("LIVE SIMULATION", "Đường thật"));
-    if (!el) return;
-    el.innerHTML = "<p class='small muted'>Đang đọc tình trạng kẹt xe…</p>";
+  // plays one trip: the dot rides the usual route, stops before the jam, offers the detour
+  function ride(r, view, observed) {
+    clearInterval(ctx.c11timer);
+    const out = document.getElementById("c11-out"), alertBox = document.getElementById("c11-alert");
+    alertBox.hidden = true;
+    const planned = r.planned, alt = r.alternative;
+    const ids = rows => rows.map(x => x.edge_id);
+    drawRoutes(view, ids(planned.edges), null, "planned");
+    let rows = planned.edges, i = 0, t = 0, asked = false, switched = false;
+    const dot = document.getElementById("c11-dot");
+    const speedup = Math.max(1, planned.eta_s / (window.HCMC_RIDE_S || 40));  // the whole ride plays in about 40 s
+    const jamAt = r.first_jam ? r.first_jam.index : alt ? alt.diverge_index : -1;
+    const warnAt = jamAt < 0 ? -1 : Math.max(0, Math.min(alt ? alt.diverge_index : jamAt, jamAt) - 1);
+    out.textContent = "Đang đi theo tuyến quen qua " + streets(planned.edges).slice(0, 3).join(", ") + ".";
+    const left = () => rows.slice(i).reduce((a, x) => a + x.seconds, 0) - t;
+    const step = () => {
+      if (i >= rows.length) {
+        clearInterval(ctx.c11timer);
+        document.getElementById("c11-left").textContent = "0 phút";
+        document.getElementById("c11-street").textContent = (rows[rows.length - 1].name || "Điểm đến") + " · đã đến";
+        const took = (switched ? alt.eta_s : planned.eta_s);
+        out.textContent = "Đã đến nơi sau khoảng " + min(took) + "." + (switched ? " Nếu giữ đường cũ: khoảng " + min(planned.eta_s) + "." : alt ? " Đường khác sẽ mất khoảng " + min(alt.eta_s) + "." : "");
+        return;
+      }
+      const row = rows[i];
+      const p = pointAt(view, row.edge_id, Math.min(1, row.seconds ? t / row.seconds : 1));
+      if (p) { dot.setAttribute("cx", p[0].toFixed(1)); dot.setAttribute("cy", p[1].toFixed(1)); }
+      if (warnAt >= 0 && i >= warnAt && !asked) {
+        asked = true;
+        const jam = r.first_jam;
+        if (alt) {
+          clearInterval(ctx.c11timer);
+          drawRoutes(view, ids(planned.edges), ids(alt.edges), "planned");
+          alertBox.hidden = false;
+          alertBox.innerHTML = '<div class="card-head"><b>Phía trước đang kẹt</b>' + (observed ? tag("OBSERVED", "Thật") : tag("RECORDED REPLAY", "Mô phỏng")) + "</div>" +
+            (jam ? '<p class="small"><b>' + esc(jam.name || "Đoạn phía trước") + "</b> chỉ còn khoảng " + esc(Number(jam.speed_kmh).toLocaleString("vi-VN", {maximumFractionDigits: 1})) + " km/h.</p>" : '<p class="small">Đoạn phía trước đông xe, đi chậm.</p>') +
+            '<p class="small">Đi qua <b>' + esc(streets(alt.edges.slice(alt.diverge_index), planned.edges).slice(0, 3).join(", ") || "đường khác") + "</b>: " + (alt.extra_m >= 50 ? "dài hơn " + km(alt.extra_m) + " nhưng" : "dài gần bằng tuyến quen,") +
+            " nhanh hơn khoảng " + min(alt.saving_s) + " (" + min(alt.eta_s) + " so với " + min(planned.eta_s) + ").</p>" +
+            '<button class="primary wide" id="c11-yes" type="button">Đổi sang đường này</button><button class="wide" id="c11-no" type="button">Đi tiếp đường cũ</button>';
+          const resume = useAlt => {
+            alertBox.hidden = true;
+            if (useAlt) { switched = true; rows = alt.edges; }
+            drawRoutes(view, ids(planned.edges), ids(alt.edges), useAlt ? "alt" : "planned");
+            out.textContent = useAlt ? "Đã đổi tuyến. Đi tiếp qua " + streets(alt.edges.slice(alt.diverge_index), planned.edges).slice(0, 3).join(", ") + "." : "Giữ đường cũ, sẽ đi qua đoạn kẹt.";
+            ctx.c11timer = setInterval(step, 100);
+          };
+          document.getElementById("c11-yes").onclick = () => resume(true);
+          document.getElementById("c11-no").onclick = () => resume(false);
+          document.getElementById("c11-yes").focus();
+          return;
+        }
+        if (jam) out.textContent = "Phía trước " + (jam.name || "có đoạn") + " đang kẹt, nhưng không có đường nào nhanh hơn.";
+      }
+      document.getElementById("c11-street").textContent = (row.name || "Đoạn không tên") + (row.state === "CONGESTED" ? " · kẹt" : row.state === "SLOW" ? " · chậm" : "");
+      document.getElementById("c11-left").textContent = min(Math.max(0, left()));
+      t += speedup * 0.1;
+      while (i < rows.length && t >= rows[i].seconds && (asked || i !== warnAt)) { t -= rows[i].seconds; i++; }
+    };
+    ctx.c11timer = setInterval(step, 100);
+  }
+
+  const RIDE_UI = '<div class="map-well well"><svg id="c11-map" class="mini-map" viewBox="0 0 320 240" role="img" aria-label="Bản đồ tuyến đi. Cam là đoạn kẹt, vàng là đoạn chậm."></svg></div>' +
+    '<p class="small muted">Xanh dương: tuyến quen · Xanh lá: đường khác · Cam: kẹt · Vàng: chậm</p>' +
+    '<div id="c11-alert" class="card raised" role="alert" hidden></div>' +
+    '<div class="trip-row"><div><small class="muted">Đang ở</small><p class="small" id="c11-street">—</p></div><div class="right"><small class="muted">Còn lại</small><p class="mono mid" id="c11-left">—</p></div></div>';
+  const clock = s => new Date(s * 1000).toLocaleTimeString("vi-VN", {hour: "2-digit", minute: "2-digit"});
+
+  async function vanThanh(el) {
+    el.innerHTML = "<p class='small muted'>Đang đọc tình trạng kẹt xe khu Văn Thánh…</p>";
     const [snap, pl] = await Promise.all([API.tripSnapshot(), places()]);
     const observed = snap.source === "OBSERVED_PUBLIC_PORTAL";
     const portalNote = observed ? "" : snap.portal_status === "NO_JAM_ON_NETWORK"
       ? "Bản đồ kẹt xe của Sở hiện không có vùng kẹt nào trên khu Văn Thánh, nên đang dùng mô phỏng. "
       : snap.portal_status ? "Chưa đọc được bản đồ kẹt xe của Sở (" + esc(snap.portal_status) + "), nên đang dùng mô phỏng. " : "";
     const srcLine = observed
-      ? tag("OBSERVED", "Kẹt xe thật") + " " + esc(snap.attribution) + ", lúc " + new Date(snap.fetched_utc_s * 1000).toLocaleTimeString("vi-VN", {hour: "2-digit", minute: "2-digit"})
+      ? tag("OBSERVED", "Kẹt xe thật") + " " + esc(snap.attribution) + ", lúc " + clock(snap.fetched_utc_s)
       : tag("RECORDED REPLAY", "MÔ PHỎNG") + " Kẹt xe từ SUMO, lượt " + esc(snap.run_id) + " lúc " + hhmm(snap.as_of_s) + " (phút kẹt nhất, " + snap.congested_edges + " đoạn kẹt).";
     const pick = snap.suggested_trip || {};
     // the suggested trip may start or end on an edge the street list does not hold (an alley)
@@ -418,82 +483,107 @@
       if (id && !list.some(p => p.id === id)) list.unshift({id, name: name || id, label: name || id});
     }
     const opts = sel => '<option value="">Chọn đường…</option>' + list.map(p => '<option value="' + esc(p.id) + '"' + (p.id === sel ? " selected" : "") + ">" + esc(p.label) + "</option>").join("");
-    el.innerHTML = '<p class="small">' + srcLine + "</p><p class='small muted'>" + portalNote + esc(snap.note) + "</p>" +
-      '<div class="map-well well"><svg id="c11-map" class="mini-map" viewBox="0 0 320 240" role="img" aria-label="Bản đồ tuyến đi. Cam là đoạn kẹt, vàng là đoạn chậm."></svg></div>' +
-      '<p class="small muted">Xanh dương: tuyến quen · Xanh lá: đường khác · Cam: kẹt · Vàng: chậm</p>' +
-      '<div id="c11-alert" class="card raised" role="alert" hidden></div>' +
-      '<div class="trip-row"><div><small class="muted">Đang ở</small><p class="small" id="c11-street">—</p></div><div class="right"><small class="muted">Còn lại</small><p class="mono mid" id="c11-left">—</p></div></div>' +
+    el.innerHTML = '<p class="small">' + srcLine + "</p><p class='small muted'>" + portalNote + esc(snap.note) + "</p>" + RIDE_UI +
       '<div class="live-form"><label>Điểm đi <select id="c11-o">' + opts(pick.o) + '</select></label><label>Điểm đến <select id="c11-d">' + opts(pick.d) + "</select></label></div>" +
       '<button class="primary wide" id="c11-go" type="button">Bắt đầu đi thử</button><p class="small" id="c11-out" role="status">' +
       (pick.o ? "Đã chọn sẵn một chuyến đi qua chỗ kẹt nhất. Có thể đổi điểm đi, điểm đến." : "Chọn điểm đi và điểm đến.") + "</p>";
     const svg = document.getElementById("c11-map");
-    let view = simMap(svg, ctx.geo, snap.edge_states, [[pick.o, pick.d, ...Object.keys(snap.edge_states)].filter(Boolean)]);
-    if (!view) view = simMap(svg, ctx.geo, snap.edge_states, [Object.keys(snap.edge_states).slice(0, 40)]);
-    let timer = null;
+    simMap(svg, ctx.geo, snap.edge_states, [[pick.o, pick.d, ...Object.keys(snap.edge_states)].filter(Boolean)]) ||
+      simMap(svg, ctx.geo, snap.edge_states, [Object.keys(snap.edge_states).slice(0, 40)]);
     document.getElementById("c11-go").onclick = async () => {
       const o = document.getElementById("c11-o").value, d = document.getElementById("c11-d").value, out = document.getElementById("c11-out");
-      const alertBox = document.getElementById("c11-alert");
       if (!o || !d) { out.textContent = "Chọn điểm đi và điểm đến."; return; }
-      clearInterval(timer); alertBox.hidden = true; out.textContent = "Đang tính tuyến…";
+      clearInterval(ctx.c11timer); out.textContent = "Đang tính tuyến…";
       let r;
       try { r = await API.tripSim({o, d, v: "motorcycle", source: observed ? "portal" : "sumo"}); } catch (e) { out.innerHTML = err(e); return; }
       if (r.status !== "OK") { out.textContent = NO_ROUTE; return; }
-      const planned = r.planned, alt = r.alternative;
-      view = simMap(svg, ctx.geo, r.snapshot.edge_states, [planned.edges.map(x => x.edge_id), alt ? alt.edges.map(x => x.edge_id) : []]);
+      const view = simMap(svg, ctx.geo, r.snapshot.edge_states, [r.planned.edges.map(x => x.edge_id), r.alternative ? r.alternative.edges.map(x => x.edge_id) : []]);
       if (!view) { out.textContent = NO_ROUTE; return; }
-      drawRoutes(view, planned.edges.map(x => x.edge_id), null, "planned");
-      let rows = planned.edges, i = 0, t = 0, asked = false, switched = false;
-      const dot = document.getElementById("c11-dot");
-      const speedup = Math.max(1, planned.eta_s / (window.HCMC_RIDE_S || 40));  // the whole ride plays in about 40 s
-      const jamAt = r.first_jam ? r.first_jam.index : alt ? alt.diverge_index : -1;
-      const warnAt = jamAt < 0 ? -1 : Math.max(0, Math.min(alt ? alt.diverge_index : jamAt, jamAt) - 1);
-      out.textContent = "Đang đi theo tuyến quen qua " + streets(planned.edges).slice(0, 3).join(", ") + ".";
-      const left = () => rows.slice(i).reduce((a, x) => a + x.seconds, 0) - t;
-      const step = () => {
-        if (i >= rows.length) {
-          clearInterval(timer);
-          document.getElementById("c11-left").textContent = "0 phút";
-          document.getElementById("c11-street").textContent = (rows[rows.length - 1].name || "Điểm đến") + " · đã đến";
-          const took = (switched ? alt.eta_s : planned.eta_s);
-          out.textContent = "Đã đến nơi sau khoảng " + min(took) + "." + (switched ? " Nếu giữ đường cũ: khoảng " + min(planned.eta_s) + "." : alt ? " Đường khác sẽ mất khoảng " + min(alt.eta_s) + "." : "");
-          return;
-        }
-        const row = rows[i];
-        const p = pointAt(view, row.edge_id, Math.min(1, row.seconds ? t / row.seconds : 1));
-        if (p) { dot.setAttribute("cx", p[0].toFixed(1)); dot.setAttribute("cy", p[1].toFixed(1)); }
-        if (warnAt >= 0 && i >= warnAt && !asked) {
-          asked = true;
-          const jam = r.first_jam;
-          if (alt) {
-            clearInterval(timer);
-            drawRoutes(view, planned.edges.map(x => x.edge_id), alt.edges.map(x => x.edge_id), "planned");
-            alertBox.hidden = false;
-            alertBox.innerHTML = '<div class="card-head"><b>Phía trước đang kẹt</b>' + (observed ? tag("OBSERVED", "Thật") : tag("RECORDED REPLAY", "Mô phỏng")) + "</div>" +
-              (jam ? '<p class="small"><b>' + esc(jam.name || "Đoạn phía trước") + "</b> chỉ còn khoảng " + esc(Number(jam.speed_kmh).toLocaleString("vi-VN", {maximumFractionDigits: 1})) + " km/h.</p>" : '<p class="small">Đoạn phía trước đông xe, đi chậm.</p>') +
-              '<p class="small">Đi qua <b>' + esc(streets(alt.edges.slice(alt.diverge_index), planned.edges).slice(0, 3).join(", ") || "đường khác") + "</b>: dài hơn " + km(Math.max(0, alt.extra_m)) +
-              " nhưng nhanh hơn khoảng " + min(alt.saving_s) + " (" + min(alt.eta_s) + " so với " + min(planned.eta_s) + ").</p>" +
-              '<button class="primary wide" id="c11-yes" type="button">Đổi sang đường này</button><button class="wide" id="c11-no" type="button">Đi tiếp đường cũ</button>';
-            const resume = useAlt => {
-              alertBox.hidden = true;
-              if (useAlt) { switched = true; rows = alt.edges; }
-              drawRoutes(view, planned.edges.map(x => x.edge_id), alt.edges.map(x => x.edge_id), useAlt ? "alt" : "planned");
-              out.textContent = useAlt ? "Đã đổi tuyến. Đi tiếp qua " + streets(alt.edges.slice(alt.diverge_index), planned.edges).slice(0, 3).join(", ") + "." : "Giữ đường cũ, sẽ đi qua đoạn kẹt.";
-              timer = setInterval(step, 100);
-            };
-            document.getElementById("c11-yes").onclick = () => resume(true);
-            document.getElementById("c11-no").onclick = () => resume(false);
-            document.getElementById("c11-yes").focus();
-            return;
-          }
-          if (jam) out.textContent = "Phía trước " + (jam.name || "có đoạn") + " đang kẹt, nhưng không có đường nào nhanh hơn trong khu này.";
-        }
-        document.getElementById("c11-street").textContent = (row.name || "Đoạn không tên") + (row.state === "CONGESTED" ? " · kẹt" : row.state === "SLOW" ? " · chậm" : "");
-        document.getElementById("c11-left").textContent = min(Math.max(0, left()));
-        t += speedup * 0.1;
-        while (i < rows.length && t >= rows[i].seconds && (asked || i !== warnAt)) { t -= rows[i].seconds; i++; }
-      };
-      timer = setInterval(step, 100);
+      ride(r, view, observed);
     };
+  }
+
+  // a street box: type a name, pick one of the matches the backend finds in the city graph
+  function streetBox(id, label, preset) {
+    return '<label>' + label + ' <input id="' + id + '" list="' + id + '-list" autocomplete="off" placeholder="Gõ tên đường, ví dụ Điện Biên Phủ" value="' + esc(preset?.name || "") + '" data-edge="' + esc(preset?.id || "") + '"><datalist id="' + id + '-list"></datalist></label>';
+  }
+  function wireStreetBox(id) {
+    const input = document.getElementById(id), list = document.getElementById(id + "-list");
+    let found = [], wait = null;
+    input.addEventListener("input", () => {
+      const hit = found.find(p => p.name === input.value);
+      input.dataset.edge = hit ? hit.id : "";
+      clearTimeout(wait);
+      if (hit || input.value.trim().length < 2) return;
+      wait = setTimeout(async () => {
+        try { found = (await API.cityPlaces(input.value.trim())).places; } catch { found = []; }
+        list.innerHTML = found.map(p => '<option value="' + esc(p.name) + '"></option>').join("");
+        const exact = found.find(p => p.name === input.value);
+        if (exact) input.dataset.edge = exact.id;
+      }, 250);
+    });
+  }
+
+  async function city(el) {
+    el.innerHTML = "<p class='small muted'>Đang đọc bản đồ kẹt xe của Sở cho toàn TP.HCM…</p>";
+    const snap = await API.citySnapshot();
+    const pick = snap.suggested_trip || {};
+    const jammed = snap.portal_status === "JAM_IN_CITY";
+    const status = jammed
+      ? tag("OBSERVED", "Kẹt xe thật") + " " + esc(snap.attribution) + ", lúc " + clock(snap.fetched_utc_s) + ": " + snap.areas.length + " vùng kẹt trên đường lớn."
+      : snap.portal_status === "NO_JAM_IN_CITY"
+        ? tag("OBSERVED", "Kẹt xe thật") + " Lúc " + clock(snap.fetched_utc_s) + " bản đồ kẹt xe của Sở không có vùng kẹt nào trên đường lớn TP.HCM. Vẫn tìm tuyến được; muốn xem cảnh báo kẹt khi chưa có kẹt thật, chọn chế độ Văn Thánh (mô phỏng)."
+        : tag("UNAVAILABLE") + " Chưa đọc được bản đồ kẹt xe của Sở (" + esc(snap.portal_status) + ").";
+    const areas = (snap.areas || []).slice(0, 4).map(a => "<li>" + esc(a.description || "Vùng kẹt") + (a.speed_kmh != null ? " · khoảng " + a.speed_kmh.toLocaleString("vi-VN") + " km/h" : "") + (a.time ? " · " + esc(a.time) : "") + "</li>").join("");
+    el.innerHTML = '<p class="small">' + status + "</p>" + (areas ? '<ul class="small">' + areas + "</ul>" : "") +
+      "<p class='small muted'>" + esc(snap.note || "") + "</p>" + RIDE_UI +
+      '<div class="live-form">' + streetBox("c11-o", "Điểm đi", pick.o ? {id: pick.o, name: pick.o_name} : null) + streetBox("c11-d", "Điểm đến", pick.d ? {id: pick.d, name: pick.d_name} : null) + "</div>" +
+      '<button class="primary wide" id="c11-go" type="button">Bắt đầu đi thử</button><p class="small" id="c11-out" role="status">' +
+      (pick.o ? "Đã chọn sẵn một chuyến đi vào chỗ đang kẹt thật. Có thể đổi điểm đi, điểm đến." : "Gõ tên đường cho điểm đi và điểm đến, rồi chọn trong danh sách.") + "</p>";
+    wireStreetBox("c11-o"); wireStreetBox("c11-d");
+    const svg = document.getElementById("c11-map");
+    document.getElementById("c11-go").onclick = async () => {
+      const o = document.getElementById("c11-o").dataset.edge, d = document.getElementById("c11-d").dataset.edge, out = document.getElementById("c11-out");
+      if (!o || !d) { out.textContent = "Chọn điểm đi và điểm đến trong danh sách gợi ý tên đường."; return; }
+      clearInterval(ctx.c11timer); out.textContent = "Đang tính tuyến trên toàn thành phố…";
+      let r, geo;
+      try {
+        r = await API.cityTrip({o, d, v: "motorcycle"});
+        if (r.status !== "OK") { out.textContent = "Không có đường lớn nối hai điểm này. Hãy chọn điểm khác."; return; }
+        const [w, s, e, n] = r.bbox, pad = Math.max(e - w, n - s) * 0.15 + 0.002;
+        geo = await API.cityMap(w - pad, s - pad, e + pad, n + pad);
+      } catch (e) { out.innerHTML = err(e); return; }
+      const have = new Set(geo.features.map(f => f.properties.edge_id));
+      for (const [id, coords] of Object.entries(r.geometry || {})) {
+        if (!have.has(id)) geo.features.push({properties: {edge_id: id}, geometry: {coordinates: coords}});
+      }
+      const view = simMap(svg, geo, geo.edge_states, [r.planned.edges.map(x => x.edge_id), r.alternative ? r.alternative.edges.map(x => x.edge_id) : []]);
+      if (!view) { out.textContent = "Không vẽ được bản đồ cho chuyến này."; return; }
+      ride(r, view, true);
+    };
+  }
+
+  async function c11() {
+    const el = card("c11", "Đi thử khi kẹt xe", tag("LIVE SIMULATION", "Đường thật"));
+    if (!el) return;
+    el.innerHTML = '<div class="segmented" role="group" aria-label="Phạm vi"><button type="button" id="c11-city" aria-pressed="false">Toàn TP.HCM</button><button type="button" id="c11-vt" aria-pressed="false">Văn Thánh (mô phỏng)</button></div><div id="c11-body"></div>';
+    const body = document.getElementById("c11-body");
+    const show = async mode => {
+      clearInterval(ctx.c11timer);
+      document.getElementById("c11-city").setAttribute("aria-pressed", String(mode === "city"));
+      document.getElementById("c11-vt").setAttribute("aria-pressed", String(mode !== "city"));
+      try { await (mode === "city" ? city(body) : vanThanh(body)); } catch (e) {
+        body.innerHTML = e.code === "CITY_GRAPH_UNAVAILABLE"
+          ? "<p class='small'>Máy chủ chưa có bản đồ đường lớn toàn TP.HCM. Người quản trị chạy <span class='mono'>python -m scripts.build_city_roads --fetch</span> một lần để tải từ OpenStreetMap.</p>"
+          : err(e);
+      }
+    };
+    document.getElementById("c11-city").onclick = () => show("city");
+    document.getElementById("c11-vt").onclick = () => show("vt");
+    // the city view first when the portal shows real jams; otherwise the Van Thanh simulation
+    let first = "vt";
+    try { if ((await API.citySnapshot()).portal_status === "JAM_IN_CITY") first = "city"; } catch { /* no city graph yet */ }
+    await show(first);
   }
 
   async function run(name, fn) {

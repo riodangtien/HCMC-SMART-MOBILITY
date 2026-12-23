@@ -122,3 +122,9 @@ class TripSimInput(Input):
     v: Literal["motorcycle", "car", "bus"] = "motorcycle"
     # auto: the portal's live jams when they touch the network, else a recorded SUMO minute
     source: Literal["auto", "portal", "sumo"] = "auto"
+
+
+class CityTripInput(Input):
+    o: Annotated[str, Field(min_length=3, max_length=40, pattern=r"^-?\d+:\d+$")]
+    d: Annotated[str, Field(min_length=3, max_length=40, pattern=r"^-?\d+:\d+$")]
+    v: Literal["motorcycle", "car", "bus"] = "motorcycle"

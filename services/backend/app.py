@@ -29,6 +29,7 @@ from services.backend.config import ARCHIVE_IDS, Settings
 from services.backend.domain import Domain
 from services.backend.dto import (
     AccountInput,
+    CityTripInput,
     ConsentInput,
     DepartureInput,
     ForecastInput,
@@ -50,6 +51,7 @@ from services.backend.jobs import Jobs, last_event
 from services.backend.security import LocalGuard
 from services.backend.store import TERMINAL, ServiceError, Store
 from services.backend.tripsim import TripService
+from services.city.trips import CityTrips
 from services.cms.policy import Registry
 from services.unified.common import ROOT, read
 from services.unified.contracts import KINDS, schema
@@ -110,7 +112,9 @@ def create_app(settings=None):
 
     cameras = PublicCameras(s.public_cameras, s.camera_interval_s)
     evidence = Evidence(s, store, domain)
-    trips = TripService(domain, store, evidence, JamFeed(s.jam_feed))
+    feed = JamFeed(s.jam_feed)
+    trips = TripService(domain, store, evidence, feed)
+    city = CityTrips(s.city_graph, feed, domain.plan["classification"])
     ws_slots = asyncio.Semaphore(s.max_subscribers)
 
     @asynccontextmanager
@@ -635,6 +639,27 @@ def create_app(settings=None):
             return plan | {"snapshot": TripService.public(trip)}
 
         return await run_in_threadpool(work)
+
+    @api.get("/v1/city/snapshot")
+    async def city_snapshot() -> dict:
+        """Live jam areas on the city main-road graph and a trip through the worst one."""
+        return await run_in_threadpool(city.snapshot)
+
+    @api.post("/v1/city/trip")
+    async def city_trip(q: CityTripInput) -> dict:
+        return await run_in_threadpool(city.plan, q.o, q.d, q.v)
+
+    @api.get("/v1/city/map")
+    async def city_map(west: float, south: float, east: float, north: float) -> dict:
+        return await run_in_threadpool(city.map, west, south, east, north)
+
+    @api.get("/v1/city/places")
+    async def city_places(
+        q: Annotated[str | None, Query(max_length=60)] = None,
+        lng: float | None = None,
+        lat: float | None = None,
+    ) -> dict:
+        return await run_in_threadpool(city.places, q, lng, lat)
 
     @api.get("/v1/research/run-history")
     def run_history(limit: Limit = 50) -> dict:
