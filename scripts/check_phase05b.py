@@ -39,7 +39,7 @@ def main():
     dashboards = re.findall(r'\{id:"(d\d)"', dash)
     screens = re.findall(r'\{id:"(c\d+)"', citizen)
     assert dashboards == [f"d{i}" for i in range(1, 6)], dashboards
-    assert screens == [f"c{i}" for i in range(1, 11)], screens
+    assert screens == [f"c{i}" for i in range(1, 12)], screens
     used = set(re.findall(r'srcTag\("([A-Z ]+)"', dash))
     used |= set(re.findall(r'src\("([A-Z ]+)"', citizen))
     assert used and used <= LABELS, used - LABELS

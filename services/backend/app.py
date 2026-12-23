@@ -39,14 +39,17 @@ from services.backend.dto import (
     RunStatus,
     SessionInput,
     TripInput,
+    TripSimInput,
 )
 from services.backend.evidence import Evidence, public_manifest
 from services.backend.fs import child
 from services.backend.identity import SESSION_COOKIE, Identity
 from services.backend.incidents import Incidents
+from services.backend.jams import JamFeed
 from services.backend.jobs import Jobs, last_event
 from services.backend.security import LocalGuard
 from services.backend.store import TERMINAL, ServiceError, Store
+from services.backend.tripsim import TripService
 from services.cms.policy import Registry
 from services.unified.common import ROOT, read
 from services.unified.contracts import KINDS, schema
@@ -107,6 +110,7 @@ def create_app(settings=None):
 
     cameras = PublicCameras(s.public_cameras, s.camera_interval_s)
     evidence = Evidence(s, store, domain)
+    trips = TripService(domain, store, evidence, JamFeed(s.jam_feed))
     ws_slots = asyncio.Semaphore(s.max_subscribers)
 
     @asynccontextmanager
@@ -606,6 +610,31 @@ def create_app(settings=None):
                 "X-Fetched-Utc-S": str(int(fetched)),
             },
         )
+
+    @api.get("/v1/trip-sim/snapshot")
+    async def trip_snapshot(source: str = "auto") -> dict:
+        """Congestion now on Van Thanh: portal jams if any, else a recorded SUMO minute,
+        plus a trip whose usual route crosses the worst jam (see services/backend/tripsim.py)."""
+        if source not in ("auto", "portal", "sumo"):
+            raise ServiceError("INVALID_TRIP_SOURCE", 422)
+
+        def work():
+            trip = trips.snapshot(source)
+            return TripService.public(trip) | {"suggested_trip": trip.suggest()}
+
+        return await run_in_threadpool(work)
+
+    @api.post("/v1/trip-sim")
+    async def trip_sim(q: TripSimInput) -> dict:
+        def work():
+            trip = trips.snapshot(q.source)
+            try:
+                plan = trip.plan(q.o, q.d, q.v)
+            except ValueError as exc:
+                raise ServiceError("INVALID_ROUTE_QUERY", 422) from exc
+            return plan | {"snapshot": TripService.public(trip)}
+
+        return await run_in_threadpool(work)
 
     @api.get("/v1/research/run-history")
     def run_history(limit: Limit = 50) -> dict:

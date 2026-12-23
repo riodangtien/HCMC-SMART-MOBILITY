@@ -40,7 +40,7 @@
   // edges as places a resident can read: street name when the network has one, else the edge id
   async function places() {
     if (ctx.places) return ctx.places;
-    const geo = await API.map("van-thanh-v2");
+    const geo = ctx.geo = await API.map("van-thanh-v2");
     ctx.sha = geo.network_sha256;
     const all = geo.features.filter(f => !String(f.properties?.edge_id || f.id).startsWith(":"));
     const seen = new Map();
@@ -342,6 +342,149 @@
     await refreshReports();
   }
 
+  /* C11: a resident rides their usual route at rush hour. Roads, names and turn rules are the real
+     Van Thanh network; congestion is the portal's live jam map when it has jams here, else the most
+     congested recorded SUMO minute (said on screen). The ride itself is a scenario. */
+  const STATE_COLOR = {CONGESTED: "var(--color-traffic-congested-hex, #D64545)", SLOW: "var(--color-traffic-slow-hex, #E0A100)"};
+  const km = m => (m / 1000).toLocaleString("vi-VN", {maximumFractionDigits: 1}) + " km";
+  const streets = (rows, not = []) => { const skip = new Set(not.map(r => r.name)); return [...new Set(rows.map(r => r.name).filter(n => n && !skip.has(n)))]; };
+
+  function simMap(svg, geo, states, routes) {
+    const lines = new Map();
+    for (const f of geo.features) lines.set(f.properties.edge_id, f.geometry.coordinates);
+    const pts = routes.flatMap(r => r.flatMap(e => lines.get(e) || []));
+    if (!pts.length) return null;
+    const lat0 = pts[0][1] * Math.PI / 180, kx = Math.cos(lat0);
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (const [lng, lat] of pts) { x0 = Math.min(x0, lng * kx); x1 = Math.max(x1, lng * kx); y0 = Math.min(y0, lat); y1 = Math.max(y1, lat); }
+    const pad = Math.max(x1 - x0, y1 - y0) * 0.18 + 0.0006;
+    x0 -= pad; x1 += pad; y0 -= pad; y1 += pad;
+    const W = 320, H = 240, s = Math.min(W / (x1 - x0), H / (y1 - y0));
+    const ox = (W - (x1 - x0) * s) / 2, oy = (H - (y1 - y0) * s) / 2;
+    const xy = ([lng, lat]) => [ox + (lng * kx - x0) * s, H - oy - (lat - y0) * s];
+    const d = coords => "M" + coords.map(p => xy(p).map(v => v.toFixed(1)).join(" ")).join("L");
+    let base = "", jam = "";
+    for (const [id, c] of lines) {
+      const inView = c.some(([lng, lat]) => lng * kx >= x0 && lng * kx <= x1 && lat >= y0 && lat <= y1);
+      if (!inView) continue;
+      base += d(c);
+      if (states[id]) jam += '<path d="' + d(c) + '" stroke="' + STATE_COLOR[states[id]] + '" stroke-width="4" fill="none" stroke-linecap="round"/>';
+    }
+    // routes under the jam colours, so a jammed stretch of the route still shows red
+    svg.innerHTML = '<path d="' + base + '" stroke="var(--line)" stroke-width="2" fill="none"/><g id="c11-routes"></g>' + jam +
+      '<circle id="c11-dot" r="6" fill="var(--primaryBg)" stroke="var(--surface)" stroke-width="3"/>';
+    return {lines, xy, d};
+  }
+
+  function drawRoutes(view, planned, alt, active) {
+    const g = document.getElementById("c11-routes");
+    const path = (edges, color, dash, width) => '<path d="' + edges.map(e => view.lines.get(e)).filter(Boolean).map(view.d).join("") +
+      '" stroke="' + color + '" stroke-width="' + width + '" fill="none" stroke-linecap="round" stroke-linejoin="round"' + (dash ? ' stroke-dasharray="7 5"' : "") + "/>";
+    g.innerHTML = (alt ? path(alt, "var(--color-traffic-free-hex, #1F9D55)", active !== "alt", active === "alt" ? 5 : 4) : "") +
+      path(planned, "var(--color-brand-primary, #0A6CFF)", active === "alt", active === "alt" ? 3 : 5);
+  }
+
+  function pointAt(view, edge, frac) {
+    const c = view.lines.get(edge);
+    if (!c) return null;
+    const seg = []; let total = 0;
+    for (let i = 1; i < c.length; i++) { const p = view.xy(c[i - 1]), q = view.xy(c[i]); const l = Math.hypot(q[0] - p[0], q[1] - p[1]); seg.push([p, q, l]); total += l; }
+    let left = frac * total;
+    for (const [p, q, l] of seg) { if (left <= l || l === 0) { const t = l ? left / l : 0; return [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]; } left -= l; }
+    return view.xy(c[c.length - 1]);
+  }
+
+  async function c11() {
+    const el = card("c11", "Đi thử trên đường Văn Thánh", tag("LIVE SIMULATION", "Đường thật"));
+    if (!el) return;
+    el.innerHTML = "<p class='small muted'>Đang đọc tình trạng kẹt xe…</p>";
+    const [snap, pl] = await Promise.all([API.tripSnapshot(), places()]);
+    const observed = snap.source === "OBSERVED_PUBLIC_PORTAL";
+    const portalNote = observed ? "" : snap.portal_status === "NO_JAM_ON_NETWORK"
+      ? "Bản đồ kẹt xe của Sở hiện không có vùng kẹt nào trên khu Văn Thánh, nên đang dùng mô phỏng. "
+      : snap.portal_status ? "Chưa đọc được bản đồ kẹt xe của Sở (" + esc(snap.portal_status) + "), nên đang dùng mô phỏng. " : "";
+    const srcLine = observed
+      ? tag("OBSERVED", "Kẹt xe thật") + " " + esc(snap.attribution) + ", lúc " + new Date(snap.fetched_utc_s * 1000).toLocaleTimeString("vi-VN", {hour: "2-digit", minute: "2-digit"})
+      : tag("RECORDED REPLAY", "MÔ PHỎNG") + " Kẹt xe từ SUMO, lượt " + esc(snap.run_id) + " lúc " + hhmm(snap.as_of_s) + " (phút kẹt nhất, " + snap.congested_edges + " đoạn kẹt).";
+    const opts = sel => '<option value="">Chọn đường…</option>' + pl.list.map(p => '<option value="' + esc(p.id) + '"' + (p.id === sel ? " selected" : "") + ">" + esc(p.label) + "</option>").join("");
+    const pick = snap.suggested_trip || {};
+    el.innerHTML = '<p class="small">' + srcLine + "</p><p class='small muted'>" + portalNote + esc(snap.note) + "</p>" +
+      '<div class="map-well well"><svg id="c11-map" class="mini-map" viewBox="0 0 320 240" role="img" aria-label="Bản đồ tuyến đi. Cam là đoạn kẹt, vàng là đoạn chậm."></svg></div>' +
+      '<p class="small muted">Xanh dương: tuyến quen · Xanh lá: đường khác · Cam: kẹt · Vàng: chậm</p>' +
+      '<div id="c11-alert" class="card raised" role="alert" hidden></div>' +
+      '<div class="trip-row"><div><small class="muted">Đang ở</small><p class="small" id="c11-street">—</p></div><div class="right"><small class="muted">Còn lại</small><p class="mono mid" id="c11-left">—</p></div></div>' +
+      '<div class="live-form"><label>Điểm đi <select id="c11-o">' + opts(pick.o) + '</select></label><label>Điểm đến <select id="c11-d">' + opts(pick.d) + "</select></label></div>" +
+      '<button class="primary wide" id="c11-go" type="button">Bắt đầu đi thử</button><p class="small" id="c11-out" role="status">' +
+      (pick.o ? "Đã chọn sẵn một chuyến đi qua chỗ kẹt nhất. Có thể đổi điểm đi, điểm đến." : "Chọn điểm đi và điểm đến.") + "</p>";
+    const svg = document.getElementById("c11-map");
+    let view = simMap(svg, ctx.geo, snap.edge_states, [[pick.o, pick.d].filter(Boolean)]);
+    if (!view) view = simMap(svg, ctx.geo, snap.edge_states, [Object.keys(snap.edge_states).slice(0, 40)]);
+    let timer = null;
+    document.getElementById("c11-go").onclick = async () => {
+      const o = document.getElementById("c11-o").value, d = document.getElementById("c11-d").value, out = document.getElementById("c11-out");
+      const alertBox = document.getElementById("c11-alert");
+      if (!o || !d) { out.textContent = "Chọn điểm đi và điểm đến."; return; }
+      clearInterval(timer); alertBox.hidden = true; out.textContent = "Đang tính tuyến…";
+      let r;
+      try { r = await API.tripSim({o, d, v: "motorcycle", source: observed ? "portal" : "sumo"}); } catch (e) { out.innerHTML = err(e); return; }
+      if (r.status !== "OK") { out.textContent = NO_ROUTE; return; }
+      const planned = r.planned, alt = r.alternative;
+      view = simMap(svg, ctx.geo, r.snapshot.edge_states, [planned.edges.map(x => x.edge_id), alt ? alt.edges.map(x => x.edge_id) : []]);
+      if (!view) { out.textContent = NO_ROUTE; return; }
+      drawRoutes(view, planned.edges.map(x => x.edge_id), null, "planned");
+      let rows = planned.edges, i = 0, t = 0, asked = false, switched = false;
+      const dot = document.getElementById("c11-dot");
+      const speedup = Math.max(1, planned.eta_s / (window.HCMC_RIDE_S || 40));  // the whole ride plays in about 40 s
+      const jamAt = r.first_jam ? r.first_jam.index : alt ? alt.diverge_index : -1;
+      const warnAt = jamAt < 0 ? -1 : Math.max(0, Math.min(alt ? alt.diverge_index : jamAt, jamAt) - 1);
+      out.textContent = "Đang đi theo tuyến quen: " + streets(planned.edges).slice(0, 3).join(" → ") + ".";
+      const left = () => rows.slice(i).reduce((a, x) => a + x.seconds, 0) - t;
+      const step = () => {
+        if (i >= rows.length) {
+          clearInterval(timer);
+          document.getElementById("c11-left").textContent = "0 phút";
+          const took = (switched ? alt.eta_s : planned.eta_s);
+          out.textContent = "Đã đến nơi sau khoảng " + min(took) + "." + (switched ? " Nếu giữ đường cũ: khoảng " + min(planned.eta_s) + "." : alt ? " Đường khác sẽ mất khoảng " + min(alt.eta_s) + "." : "");
+          return;
+        }
+        const row = rows[i];
+        const p = pointAt(view, row.edge_id, Math.min(1, row.seconds ? t / row.seconds : 1));
+        if (p) { dot.setAttribute("cx", p[0].toFixed(1)); dot.setAttribute("cy", p[1].toFixed(1)); }
+        if (warnAt >= 0 && i >= warnAt && !asked) {
+          asked = true;
+          const jam = r.first_jam;
+          if (alt) {
+            clearInterval(timer);
+            drawRoutes(view, planned.edges.map(x => x.edge_id), alt.edges.map(x => x.edge_id), "planned");
+            alertBox.hidden = false;
+            alertBox.innerHTML = '<div class="card-head"><b>Phía trước đang kẹt</b>' + (observed ? tag("OBSERVED", "Thật") : tag("RECORDED REPLAY", "Mô phỏng")) + "</div>" +
+              (jam ? '<p class="small"><b>' + esc(jam.name || "Đoạn phía trước") + "</b> chỉ còn khoảng " + esc(jam.speed_kmh) + " km/h.</p>" : '<p class="small">Đoạn phía trước đông xe, đi chậm.</p>') +
+              '<p class="small">Đi qua <b>' + esc(streets(alt.edges.slice(alt.diverge_index), planned.edges).slice(0, 3).join(", ") || "đường khác") + "</b>: dài hơn " + km(Math.max(0, alt.extra_m)) +
+              " nhưng nhanh hơn khoảng " + min(alt.saving_s) + " (" + min(alt.eta_s) + " so với " + min(planned.eta_s) + ").</p>" +
+              '<button class="primary wide" id="c11-yes" type="button">Đổi sang đường này</button><button class="wide" id="c11-no" type="button">Đi tiếp đường cũ</button>';
+            const resume = useAlt => {
+              alertBox.hidden = true;
+              if (useAlt) { switched = true; rows = alt.edges; }
+              drawRoutes(view, planned.edges.map(x => x.edge_id), alt.edges.map(x => x.edge_id), useAlt ? "alt" : "planned");
+              out.textContent = useAlt ? "Đã đổi tuyến. Đi tiếp qua " + streets(alt.edges.slice(alt.diverge_index), planned.edges).slice(0, 3).join(" → ") + "." : "Giữ đường cũ, sẽ đi qua đoạn kẹt.";
+              timer = setInterval(step, 100);
+            };
+            document.getElementById("c11-yes").onclick = () => resume(true);
+            document.getElementById("c11-no").onclick = () => resume(false);
+            document.getElementById("c11-yes").focus();
+            return;
+          }
+          if (jam) out.textContent = "Phía trước " + (jam.name || "có đoạn") + " đang kẹt, nhưng không có đường nào nhanh hơn trong khu này.";
+        }
+        document.getElementById("c11-street").textContent = (row.name || "Đoạn không tên") + (row.state === "CONGESTED" ? " · kẹt" : row.state === "SLOW" ? " · chậm" : "");
+        document.getElementById("c11-left").textContent = min(Math.max(0, left()));
+        t += speedup * 0.1;
+        while (i < rows.length && t >= rows[i].seconds && (asked || i !== warnAt)) { t -= rows[i].seconds; i++; }
+      };
+      timer = setInterval(step, 100);
+    };
+  }
+
   async function run(name, fn) {
     try { await fn(); } catch (e) {
       const el = document.querySelector("#" + name + " .live-body");
@@ -355,6 +498,6 @@
     const badge = document.getElementById("live-state");
     if (badge) { badge.hidden = false; badge.textContent = "Đã nối hệ thống · " + location.host; }
     addEventListener("hashchange", () => { if (location.hash === "#c10") refreshReports().catch(() => {}); });
-    [["c1", c1], ["c2", c2], ["c3", c3], ["c4", c4], ["c5", c5], ["c6", c6], ["c7", c7], ["c8", refreshPrivacy], ["c10", c10]].forEach(([n, f]) => run(n, f));
+    [["c1", c1], ["c2", c2], ["c3", c3], ["c4", c4], ["c5", c5], ["c6", c6], ["c7", c7], ["c8", refreshPrivacy], ["c10", c10], ["c11", c11]].forEach(([n, f]) => run(n, f));
   });
 })();

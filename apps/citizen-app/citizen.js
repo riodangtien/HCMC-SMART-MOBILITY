@@ -38,6 +38,7 @@ const SCREENS = [
     '<div class="screen-body">' + '<header class="home-head"><div><p class="muted small">' + new Date().toLocaleDateString("vi-VN", {weekday: "long", day: "numeric", month: "numeric"}) + '</p><h2 class="big-title left">' + (new Date().getHours() < 11 ? "Chào buổi sáng" : new Date().getHours() < 18 ? "Chào buổi chiều" : "Chào buổi tối") + '</h2></div><span class="avatar raised">' + icon("guest") + "</span></header>" +
     '<section class="card raised demo"><div class="card-head"><b>Nhà → Cơ quan</b>' + src("DEMO") + '</div><div class="map-well well">' + miniMap() + '</div><div class="trip-row"><div><small class="muted">Nên đi lúc</small><p class="mono huge">07:40</p></div><div class="right"><small class="muted">Dự kiến</small><p class="mono mid">32 phút</p></div></div><p class="reason">' + icon("forecast") + " Đoạn Điện Biên Phủ thường chậm sau 07:55 (dự báo H15, mạng mô phỏng).</p></section>" +
     '<div class="shortcuts">' + [["detour", "Tìm tuyến", "c3"], ["priority-lane", "Làn ưu tiên", "c4"], ["incident-report", "Phản ánh", "c10"]].map(([i, t, to]) => '<a class="shortcut raised" href="#' + to + '">' + '<span class="sc-icon pressed">' + icon(i) + "</span>" + t + "</a>").join("") + "</div>" +
+    '<a class="data-row raised" href="#c11"><span class="sc-icon pressed">' + icon("traffic-congested") + '</span><div><b>Đi thử giờ kẹt xe</b><small>Xem app báo kẹt phía trước và gợi ý đường khác</small></div><span aria-hidden="true">›</span></a>' +
     '<p class="updated muted small demo">' + icon("clock") + " Cập nhật 07:12 · bản ghi mô phỏng</p></div>" + tabbar("home")},
 
   {id:"c3", title:"Tuyến và giờ đi", task:"So sánh ba loại tuyến và dời giờ đi ±30 phút", render:() =>
@@ -88,7 +89,7 @@ const SCREENS = [
       '<div class="data-row raised demo"><span class="sc-icon pressed">' + icon(i) + "</span><div><b>" + t + "</b><small>" + m + '</small></div><span class="state ' + (on ? "on" : "") + '">' + (on ? "Đang chia sẻ" : "Đã tắt") + "</span>" + (on ? '<button class="small-btn" type="button">Thu hồi</button>' : "") + "</div>").join("") +
     '<section class="card pressed"><div class="card-head"><b>' + icon("access-log") + " Nhật ký truy cập</b>" + src("BLOCKED") + '</div><p class="small">Nhật ký chi tiết chưa có backend. Khi có, mỗi dòng ghi ai đọc, lúc nào, vì sao.</p></section>' +
     '<section class="card raised danger"><div class="card-head"><b>' + icon("delete-data") + ' Xóa dữ liệu</b></div><p class="small">Xóa lịch trình quen trên máy này (mock). Xóa toàn bộ dữ liệu hiện ' + src("BLOCKED") + '.</p><button class="wide danger-btn" type="button" id="c8-del">Xóa lịch trình quen</button><p class="small" id="c8-out" role="status"></p></section>' +
-    '<nav class="more" aria-label="Mục khác">' + [["pedestrian-crossing", "Chế độ tiếp cận", "c9"], ["priority-lane", "Điểm chuyến đi (CMS)", "c7"], ["metro", "Hành trình kết hợp", "c5"], ["incident-report", "Phản ánh sự cố", "c10"], ["mock-shield", "Phiên và đồng thuận", "c1"]].map(([i, t, to]) =>
+    '<nav class="more" aria-label="Mục khác">' + [["pedestrian-crossing", "Chế độ tiếp cận", "c9"], ["priority-lane", "Điểm chuyến đi (CMS)", "c7"], ["metro", "Hành trình kết hợp", "c5"], ["incident-report", "Phản ánh sự cố", "c10"], ["traffic-congested", "Đi thử giờ kẹt xe", "c11"], ["mock-shield", "Phiên và đồng thuận", "c1"]].map(([i, t, to]) =>
       '<a class="data-row raised" href="#' + to + '"><span class="sc-icon pressed">' + icon(i) + "</span><div><b>" + t + '</b></div><span aria-hidden="true">›</span></a>').join("") + "</nav></div>" + tabbar("me")},
 
   {id:"c9", title:"Chế độ tiếp cận", task:"Chữ lớn, đọc thành tiếng, tương phản và hỗ trợ", render:() =>
@@ -107,7 +108,13 @@ const SCREENS = [
       '<button type="button" role="radio" data-cat="' + cat + '" aria-checked="' + (k === 1) + '" class="type' + (k === 1 ? " on" : "") + '">' + icon(i) + "<span>" + t + "</span></button>").join("") + "</div>" +
     '<div class="loc pressed">' + icon("junction") + '<div><b>Vị trí</b><small id="c10-loc">Nút H · không gian giả lập</small></div>' + src("DEMO") + "</div>" +
     '<label class="note-label" for="c10-note"><b>Mô tả ngắn</b><small>Không ghi số điện thoại, email, số giấy tờ.</small></label><textarea id="c10-note" maxlength="280" rows="3"></textarea>' +
-    '<button class="primary wide" id="c10-send" type="button" disabled aria-describedby="c10-why">Gửi phản ánh</button><p class="small muted" id="c10-why" role="status">Mở ứng dụng qua backend (/ui/citizen-app/) để gửi phản ánh mock thật. Phản ánh không được chuyển cho cơ quan nào.</p></div>'}
+    '<button class="primary wide" id="c10-send" type="button" disabled aria-describedby="c10-why">Gửi phản ánh</button><p class="small muted" id="c10-why" role="status">Mở ứng dụng qua backend (/ui/citizen-app/) để gửi phản ánh mock thật. Phản ánh không được chuyển cho cơ quan nào.</p></div>'},
+
+  {id:"c11", title:"Đi thử giờ kẹt xe", task:"Đi theo tuyến quen, thấy đoạn phía trước kẹt, chọn đường khác dài hơn nhưng nhanh hơn", render:() =>
+    head("Đi thử giờ kẹt xe", true) + '<div class="screen-body">' +
+    '<section class="card raised demo"><div class="card-head"><b>' + icon("traffic-congested") + " Chuyến đi thử</b>" + src("DEMO") + '</div><div class="map-well well">' + miniMap() + '</div>' +
+    '<p class="reason">' + icon("detour") + " Phía trước: Điện Biên Phủ đang kẹt. Đi Nguyễn Hữu Cảnh dài hơn 0,4 km nhưng nhanh hơn 3 phút.</p></section>" +
+    '<p class="small muted demo">Mở ứng dụng qua backend (/ui/citizen-app/app.html#c11) để đi thử trên mạng đường Văn Thánh thật, với kẹt xe từ bản đồ kẹt xe của Sở Xây dựng hoặc lượt mô phỏng SUMO.</p></div>' + tabbar("route")}
 ];
 
 function render() {

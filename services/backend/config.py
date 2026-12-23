@@ -53,6 +53,7 @@ class Settings:
     registration: bool = True  # residents may create their own citizen accounts
     public_cameras: bool = False  # off unless loaded from the environment (tests never call out)
     camera_interval_s: int = 15
+    jam_feed: bool = False  # live jam areas of the same portal, off in tests
 
     @classmethod
     def load(cls):
@@ -81,6 +82,7 @@ class Settings:
             registration=os.environ.get("HCMC_REGISTRATION", "1") == "1",
             public_cameras=os.environ.get("HCMC_PUBLIC_CAMERAS", "1") == "1",
             camera_interval_s=env_int("CAMERA_INTERVAL_S", 15, 10, 300),
+            jam_feed=os.environ.get("HCMC_JAM_FEED", "1") == "1",
         )
 
     @property

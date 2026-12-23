@@ -129,3 +129,75 @@ def test_twin_page_loads_without_errors(server):
         assert "Chưa có bản ghi" in page.text_content("#overlay") or page.is_visible("#scene")
         assert errors == []
         browser.close()
+
+
+def test_citizen_trip_through_jam_offers_detour(server):
+    """C11 on a tiny stand-in network: the planner is the real Trip code, the network
+    and snapshot endpoints are stubbed because the registered net is not in every checkout."""
+    from tests.test_trip_sim import trip
+
+    sim = trip({"b": 1.0})
+    plan = sim.plan("o", "d", "motorcycle")
+    coords = {
+        "o": [[106.700, 10.800], [106.701, 10.800]],
+        "a": [[106.701, 10.800], [106.702, 10.800]],
+        "b": [[106.702, 10.800], [106.704, 10.800]],
+        "d": [[106.704, 10.800], [106.705, 10.800]],
+        "c1": [[106.702, 10.800], [106.703, 10.802]],
+        "c2": [[106.703, 10.802], [106.704, 10.800]],
+    }
+    geo = {
+        "network_sha256": "sha-test",
+        "features": [
+            {
+                "id": e,
+                "properties": {"edge_id": e, "name": "Đường " + e},
+                "geometry": {"type": "LineString", "coordinates": c},
+            }
+            for e, c in coords.items()
+        ],
+    }
+    snapshot = {
+        "source": "SIMULATED_SUMO",
+        "run_id": "run-test",
+        "as_of_s": 27600,
+        "congested_edges": 1,
+        "edge_states": {"b": "CONGESTED"},
+        "portal_status": "NO_JAM_ON_NETWORK",
+        "note": "Đường thật, người đi là kịch bản.",
+        "suggested_trip": {"o": "o", "d": "d", "v": "motorcycle"},
+    }
+    import json as _json
+
+    def fulfil(body):
+        return lambda route: route.fulfill(
+            status=200, content_type="application/json", body=_json.dumps(body)
+        )
+
+    with sync_api.sync_playwright() as p:
+        browser = launch(p)
+        ctx = browser.new_context(viewport={"width": 390, "height": 844})
+        ctx.add_init_script("window.HCMC_RIDE_S = 2")
+        ctx.route("**/v1/networks/van-thanh-v2/map*", fulfil(geo))
+        ctx.route("**/v1/trip-sim/snapshot*", fulfil(snapshot))
+        ctx.route("**/v1/trip-sim", fulfil(plan | {"snapshot": snapshot}))
+        errors = []
+        app = ctx.new_page()
+        app.on("pageerror", lambda e: errors.append(str(e)))
+        app.goto(server + "/ui/citizen-app/app.html#c11")
+        app.wait_for_selector("#c11-go")
+        assert "MÔ PHỎNG" in app.text_content("#c11 .live-card")
+        assert "không có vùng kẹt" in app.text_content("#c11 .live-card")
+        app.click("#c11-go")
+        app.wait_for_selector("#c11-alert:not([hidden])")
+        text = app.text_content("#c11-alert")
+        assert "Đường b" in text and "dài hơn 0,2 km" in text and "nhanh hơn" in text
+        app.click("#c11-yes")
+        app.wait_for_function(
+            "document.getElementById('c11-out').textContent.startsWith('Đã đến nơi')",
+            timeout=15000,
+        )
+        assert "Nếu giữ đường cũ" in app.text_content("#c11-out")
+        assert app.evaluate("document.documentElement.scrollWidth") <= 390
+        assert errors == []
+        browser.close()

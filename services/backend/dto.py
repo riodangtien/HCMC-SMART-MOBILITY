@@ -114,3 +114,11 @@ class TripInput(Input):
     d: Edge
     v: Literal["motorcycle", "car", "bus"]
     depart: Clock
+
+
+class TripSimInput(Input):
+    o: Edge
+    d: Edge
+    v: Literal["motorcycle", "car", "bus"] = "motorcycle"
+    # auto: the portal's live jams when they touch the network, else a recorded SUMO minute
+    source: Literal["auto", "portal", "sumo"] = "auto"
