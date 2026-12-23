@@ -155,7 +155,7 @@ class Trip:
                 }
         return out
 
-    def suggest(self, v="motorcycle", tries=24, lo=4, hi=9):
+    def suggest(self, v="motorcycle", tries=36, lo=5, hi=14):
         """An origin and destination whose usual route crosses the worst jam and that a
         longer road beats: the scenario the app plays when the resident picks none."""
         graph = self.graph
@@ -174,20 +174,23 @@ class Trip:
             ),
         )
 
+        alley = lambda e: self.names(e).startswith("Hẻm")  # noqa: E731
+
         def ring(start, links):
-            seen, queue, found = {start}, deque([(start, 0)]), []
+            seen, queue, found = {start}, deque([(start, 0)]), {}
             while queue:
                 edge, depth = queue.popleft()
-                if lo <= depth <= hi and self.names(edge):
-                    found.append(edge)
+                name = self.names(edge)
+                if lo <= depth <= hi and name:
+                    found[name] = edge, depth  # one edge per street, the farthest one
                 if depth < hi:
                     for nxt in links.get(edge, ()):
                         if nxt not in seen:
                             seen.add(nxt)
                             queue.append((nxt, depth + 1))
-            # main streets first: a trip from an alley is harder to recognise
-            found.sort(key=lambda e: self.names(e).startswith("Hẻm"))
-            return found[:4]
+            # main streets, then the farther ones: a longer trip on known streets reads better
+            order = sorted(found.values(), key=lambda x: (alley(x[0]), -x[1]))
+            return [e for e, _ in order[:6]]
 
         best, used = None, 0
         for _, jam in jams[:6]:
@@ -195,6 +198,8 @@ class Trip:
                 for d in ring(jam, forward):
                     if used >= tries:
                         break
+                    if self.names(o) == self.names(d):
+                        continue
                     used += 1
                     try:
                         trip = self.plan(o, d, v)
@@ -202,8 +207,15 @@ class Trip:
                         continue
                     alt = trip.get("alternative")
                     if trip["status"] == "OK" and alt and trip["first_jam"]:
-                        if best is None or alt["saving_s"] > best[2]:
-                            best = o, d, alt["saving_s"]
+                        new = alt["edges"][alt["diverge_index"] :]
+                        score = (
+                            alt["saving_s"]
+                            + trip["planned"]["eta_s"] / 10
+                            - 20 * sum(r["name"].startswith("Hẻm") for r in new)
+                            - 30 * (alley(o) + alley(d))
+                        )
+                        if best is None or score > best[2]:
+                            best = o, d, score
         if best is None:
             return None
         return {

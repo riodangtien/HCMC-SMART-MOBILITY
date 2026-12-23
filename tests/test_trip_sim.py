@@ -68,10 +68,10 @@ def test_suggest_finds_a_trip_across_the_jam():
     t = trip({"b": 1.0})
     assert t.suggest() is None  # the tiny graph has nothing 4-9 edges from the jam
     assert t.suggest(lo=1, hi=3) == {
-        "o": "a",
+        "o": "o",
         "d": "d",
         "v": "motorcycle",
-        "o_name": "Đường a",
+        "o_name": "Đường o",
         "d_name": "Đường d",
     }
     assert trip({}).suggest(lo=1, hi=3) is None

@@ -372,7 +372,7 @@
     }
     // routes under the jam colours, so a jammed stretch of the route still shows red
     svg.innerHTML = '<path d="' + base + '" stroke="var(--line)" stroke-width="2" fill="none"/><g id="c11-routes"></g>' + jam +
-      '<circle id="c11-dot" r="6" fill="var(--primaryBg)" stroke="var(--surface)" stroke-width="3"/>';
+      '<circle id="c11-dot" cx="-20" cy="-20" r="6" fill="var(--primaryBg)" stroke="var(--surface)" stroke-width="3"/>';
     return {lines, xy, d};
   }
 
